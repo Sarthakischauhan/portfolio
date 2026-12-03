@@ -2,39 +2,33 @@ import { BlogHeader } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 
 <BlogHeader date='2026-12-03'>
-  # A visual guide to the Symphony harness
-  ## How my agent loop works, and how the same loop turns into a coding agent, a browser agent, and a server
+  # A visual guide to agent harnesses
+  ## What sits around the model, how each piece works, and how one harness becomes many agents
   <p className="tag">Agents</p>
   <p className="tag">Engineering</p>
-  <p className="tag">12 min read</p>
+  <p className="tag">10 min read</p>
 </BlogHeader>
 
 <div className="mt-10">
 
-Maarten Grootendorst recently published [A Visual Guide to Agent Harnesses](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses). He compares Pi, OpenCode, Hermes, and OpenClaw by reading their source and drawing what he found. It's a great read, and it made me want to do the same for the harness I've been building: [Symphony](https://github.com/Sarthakischauhan/symphony).
+Maarten Grootendorst recently wrote [A Visual Guide to Agent Harnesses](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses), comparing Pi, OpenCode, Hermes, and OpenClaw. It's a great read, and it made me want to explain what I learned building my own harness, [Symphony](https://github.com/Sarthakischauhan/symphony).
 
-This post goes from the bottom up: what a harness is, how one Symphony run works, and then the part I care about most, which is **porting the same harness to different tasks**. The coding agent, the browser agent, and the HTTP server all run the exact same loop. The only things that change are the tools, the prompt, and the add-ons.
+This isn't a tour of my codebase. It's a walk through the parts every harness has to solve: the loop, tools, context, memory, subagents, guardrails, and interfaces. I'll use Symphony as the running example, and end with the part I find most interesting: **taking one harness and turning it into agents for completely different tasks.**
 
 </div>
 
-## What is a harness?
+## The model is not the agent
 
-An LLM is text in, text out. It cannot read a file, run a command, or remember yesterday. Everything that turns its tokens into actions lives outside the model, in the **harness**.
+An LLM is text in, text out. It can't open a file, click a button, or remember yesterday. It doesn't even know a conversation happened unless someone sends it the whole history again.
+
+Everything that turns those tokens into actions lives outside the model. That's the **harness**.
 
 <SketchDiagram
-  caption="The model reasons. The harness does everything else."
+  caption="Model + harness = agent."
   chart={`
 flowchart TB
-  U(["You: fix the failing test"]) --> H
-  subgraph AGENT["the agent"]
-    direction TB
-    H["Harness<br/>prompts · tools · sessions · limits · events"]
-    M["Model weights<br/>stateless, text in, text out"]
-    H -- "messages + tool schemas" --> M
-    M -- "text + tool calls" --> H
-  end
-  H --> W[("The world<br/>files, shell, browser, APIs")]
-  W --> H
+  M["🧠 Model<br/>reasons"] <--> H["🧰 Harness<br/>does everything else"]
+  H <--> W["🌍 World<br/>files · web · apps"]
   classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
   classDef harness fill:#1f2a20,stroke:#799e7c,color:#EDEDED
   class M model
@@ -42,326 +36,236 @@ flowchart TB
 `}
 />
 
-Put the same model into two harnesses and you get two different agents. A harness decides which tools exist, what goes into the prompt, when old context is thrown away, who can approve a shell command, and where the conversation is saved. Those choices matter as much as which model you pick.
+The harness builds the prompt, runs tools, saves the conversation, enforces limits, and decides what the model gets to see. Put the same model in two different harnesses and you get two different agents. That's why I think the harness deserves as much attention as the model.
 
-## Symphony in five packages
+## 1. The loop
 
-Symphony is a Python [uv](https://docs.astral.sh/uv/) workspace with five packages. Dependencies only point one way: providers, then the loop, then products.
-
-<SketchDiagram
-  caption="Strict dependency direction. The harness never imports a product."
-  chart={`
-flowchart TB
-  AI["core_ai<br/>providers + stream types<br/>~8.8k lines"]
-  HA["core_harness<br/>the agent loop<br/>~2.5k lines"]
-  CA["coding_agent<br/>symphony TUI, web, ACP<br/>~27.9k lines"]
-  SV["core_server<br/>HTTP + SSE<br/>~0.9k lines"]
-  BA["browser_agent<br/>Playwright tools<br/>~0.8k lines"]
-  AI --> HA
-  HA --> CA
-  HA --> SV
-  HA --> BA
-  classDef core fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  classDef prod fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class AI core
-  class HA loop
-  class CA,SV,BA prod
-`}
-/>
-
-- **`core_ai`** turns each provider (OpenAI, Anthropic, Gemini, Grok, OpenRouter, Vercel, Ollama, local servers) into the same `Message` and `StreamEvent` types. A model is just a `provider:model` string.
-- **`core_harness`** is the loop: turns, tool dispatch, limits, cancellation, context, compaction hooks, subagents, and typed events. It knows nothing about files, terminals, or session folders.
-- **`coding_agent`**, **`core_server`**, and **`browser_agent`** are products. Each one is a harness plus its own tools, prompt, and add-ons.
-
-The line counts are the point. The loop is about 2.5k lines. The coding product is ten times that, because that's where all the product behavior goes: workspace tools, approvals, sessions, memory, the TUI. The browser agent is under a thousand lines because it reuses everything else.
-
-## The loop, one turn at a time
-
-Here is all of `CoreHarness.run()`, simplified from `harness.py`. Every product goes through this.
+At its core, every harness is a loop. Ask the model what to do, do it, show it the result, and repeat until it stops asking.
 
 <SketchDiagram
-  caption="One run of CoreHarness: loop until the model stops asking for tools, or a limit stops it."
+  caption="The agent loop. Everything else is decoration on this."
   chart={`
 flowchart TB
-  S(["run(task)"]) --> BR["before_run add-ons<br/>can add tools, swap model"]
-  BR --> L{"turn limit,<br/>time limit, token limit OK?"}
-  L -- no --> LX(["run_limit_exceeded"])
-  L -- yes --> IN["inject queued user input<br/>+ finished subagent results"]
-  IN --> BT["before_turn add-ons<br/>add per-turn context"]
-  BT --> CP{"context near<br/>the limit?"}
-  CP -- yes --> CM["compact<br/>summarize old turns"]
-  CP -- no --> ST
-  CM --> ST["stream the model<br/>text, reasoning, tool calls"]
-  ST --> TC{"tool calls?"}
-  TC -- yes --> RT["run tools<br/>results join the conversation"]
-  RT --> SAVE["checkpoint session"]
-  SAVE --> L
-  TC -- no --> DONE(["run_completed + run_summary"])
-  classDef hook fill:#2a2418,stroke:#cda059,color:#EDEDED
+  T(["task"]) --> A["ask the model"]
+  A --> D{"wants a tool?"}
+  D -- yes --> R["run the tool"]
+  R -- "result goes back" --> A
+  D -- no --> F(["answer"])
   classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
-  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
   classDef ok fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  class BR,BT hook
-  class ST model
-  class LX stop
-  class DONE ok
-`}
-/>
-
-A few details that matter in practice:
-
-- **Limits are first-class.** `HarnessConfig` has `max_turns` (default 8), `max_tool_calls`, `max_runtime_seconds`, and `max_tokens`. Hitting one ends the run with a typed `run_limit_exceeded` event instead of a silent hang.
-- **Every outcome is explicit.** A run ends with exactly one of `run_completed`, `run_cancelled`, `run_limit_exceeded`, or `run_failed`, followed by `run_summary`. Text output alone never tells you whether the agent finished.
-- **It checkpoints every turn.** The conversation, usage, and status are saved after each turn, so a crash doesn't lose the session.
-- **You can steer it mid-run.** New user messages and finished subagent results are queued and injected at the start of the next turn, so you can redirect the agent without cancelling it.
-
-## What happens when the model calls a tool
-
-Tools are ordinary Python functions wrapped in `Tool(...)`. Type hints and docstrings become the JSON schema the model sees. Running a tool is never just "call the function", though:
-
-<SketchDiagram
-  caption="Each tool call goes through validation and add-on gates before it runs."
-  chart={`
-flowchart TB
-  C["model emits tool calls"] --> B["group into batches<br/>parallel-safe tools run together, max 3"]
-  B --> V{"valid JSON?<br/>registered tool?"}
-  V -- no --> ER["error result back to the model"]
-  V -- yes --> G{"before_tool add-ons<br/>e.g. approval policy"}
-  G -- "deny reason" --> DN["tool_denied<br/>reason goes back to the model"]
-  G -- allow --> X["execute<br/>tool_execution_started / completed"]
-  X --> BD["cap output at 32k chars"]
-  BD --> OT["on_tool add-ons"]
-  ER --> R
-  DN --> R
-  OT --> R["results appended in call order"]
-  R --> N(["next model turn"])
-  classDef hook fill:#2a2418,stroke:#cda059,color:#EDEDED
-  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
-  class G,OT hook
-  class DN,ER stop
-`}
-/>
-
-Two design choices here. First, errors go **back to the model** as tool results instead of crashing the run, so the agent can fix its own bad call. Second, the harness has no opinion about safety. It asks the `before_tool` hooks, and products decide. The coding agent installs an approval add-on, and the browser agent just doesn't register dangerous tools.
-
-## Add-ons: how products change the loop
-
-This is the extension point that makes porting possible. An `Addon` overrides only the hooks it needs:
-
-<SketchDiagram
-  caption="Add-on hooks around one run. Products plug in here, never by editing the loop."
-  chart={`
-sequenceDiagram
-  autonumber
-  participant P as Product
-  participant H as CoreHarness
-  participant A as Add-ons
-  participant M as Model
-  P->>H: run(task)
-  H->>A: before_run
-  loop each turn
-    H->>A: before_turn (add context)
-    H->>M: stream messages + tools
-    M-->>H: text + tool calls
-    H->>A: after_turn
-    H->>A: before_tool (allow or deny)
-    H->>A: on_tool
-    Note over H,A: on_compact when old turns get summarized
-  end
-  H->>A: after_run (reflect, save)
-  H-->>P: HarnessResult + events
-`}
-/>
-
-Most of the coding agent's behavior lives in add-ons:
-
-| Add-on | Hooks it uses | What it does |
-| --- | --- | --- |
-| `ApprovalAddon` | `before_tool` | Path- and command-aware rules. Deny, ask, or always allow. `../` and symlinks get normalized so they can't dodge a rule. |
-| `AiCompactionAddon` | `attach`, `fork_for_child` | Mounts a compactor that keeps recent turns and has the model summarize the rest. |
-| `LearningAddon` | `before_turn`, `after_run`, `on_compact` | Adds relevant memory to each request, then reflects on the finished run in the background. |
-| `ArtifactsAddon` | lifecycle hooks | Tracks files and HTML artifacts the agent creates. |
-| `SubagentAddon` (harness) | `fork_for_child` | Gives the model a `spawn_agent` tool. Each add-on decides what a child inherits. |
-
-Sessions and skills aren't add-ons. Each session gets its own folder with a `messages.jsonl` transcript through the harness persistence store, so you can resume it. Skills are `SKILL.md` files listed in the system prompt under a token budget, and the model reads one when it matches the task.
-
-Users can write their own add-ons too: a folder in `~/.symphony/addons/` with a `setup(api)` function that registers tools, slash commands, and event handlers. `/reload` hot-swaps them, and a broken add-on is skipped instead of crashing the TUI.
-
-## Context: what's in the window
-
-Before you type anything, the window already holds the system prompt, `AGENTS.md`, the skill catalog, memory, and tool schemas. As the session grows, Symphony manages context in three layers:
-
-<SketchDiagram
-  caption="Three layers that keep a long session inside the context window."
-  chart={`
-flowchart TB
-  T["every tool result"] --> C1["1. capped at 32k chars<br/>before it enters history"]
-  C1 --> W["conversation grows"]
-  W --> E{"used tokens over<br/>80% of the model limit?"}
-  E -- no --> K(["keep going"])
-  E -- yes --> C2["2. keep/drop plan<br/>keep recent tool results"]
-  C2 --> C3["3. model writes a summary<br/>of the dropped turns"]
-  C3 --> NM["new history:<br/>summary + recent turns"]
-  NM --> K
-  classDef warn fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class E,C2,C3 warn
-`}
-/>
-
-The harness owns steps 1 and 2 and the 80% trigger (`context_compact_ratio`). The coding agent supplies step 3 through its compaction add-on, so another product could plug in a cheaper summarizer or none at all. The harness estimates tokens before each turn and also trusts the provider's real usage numbers from the previous turn. It uses whichever is larger, so it doesn't under-count. A `context` event every turn reports exactly how full the window is, and that's what drives the context meter in the TUI.
-
-## Events: one stream, many UIs
-
-The harness never prints. Everything it does becomes a typed event with a sequence number, timestamp, run id, and agent id: `turn_started`, `text_delta`, `tool_call_arguments`, `usage`, `compaction_completed`, `agent_spawned`, and about 40 more.
-
-<SketchDiagram
-  caption="Every interface reads the same event stream. None of them parse stdout."
-  chart={`
-flowchart TB
-  H["CoreHarness"] --> S["EventSink<br/>ordered, typed events"]
-  S --> T["Terminal UI<br/>Textual"]
-  S --> W["Symphony Web<br/>browser"]
-  S --> A["ACP<br/>Zed and other editors"]
-  S --> SSE["core_server<br/>Server-Sent Events"]
-  S --> F["Langfuse / traces"]
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  classDef ui fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
-  class H,S loop
-  class T,W,A,SSE,F ui
-`}
-/>
-
-Same idea as OpenCode's shared server in Maarten's post, but at the event level. Symphony Web, the terminal UI, and the [Agent Client Protocol](https://agentclientprotocol.com) host for editors are all translators. ACP, for example, turns events into `session/update` notifications and turns the editor's prompt, cancel, and permission replies into harness ops. Adding a new interface means writing a new translator, not touching the loop.
-
-## Subagents
-
-The model can call `spawn_agent` to delegate a scoped subtask to a child harness, optionally on a different model. Children run in the background, and their results are injected into the parent's next turn.
-
-<SketchDiagram
-  caption="Children are full harnesses with their own limits. Results flow back as messages."
-  chart={`
-flowchart TB
-  P["Parent harness"] -- "spawn_agent(prompt, model)" --> C1["Child A<br/>e.g. inspect auth"]
-  P -- "spawn_agent" --> C2["Child B<br/>e.g. write tests"]
-  C1 -- "agent_completed" --> Q["result queue"]
-  C2 -- "agent_completed" --> Q
-  Q -- "injected next turn" --> P
-  D["max_spawn_depth = 1<br/>children cannot spawn"] -.- C1
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  classDef child fill:#1a2826,stroke:#5a9a95,color:#EDEDED
-  class P loop
-  class C1,C2 child
-`}
-/>
-
-Each add-on chooses what a child inherits through `fork_for_child`. Compaction gives each child a fresh copy, and learning stays with the parent. Approvals are a deliberate trust-model choice: interactive children skip the prompt, while unattended runs give children a deny-only copy of the rules. That's documented in `SECURITY.md`, because it's behavior, not decoration. If a child's shell command sits silent for two minutes, a `child_progress` event tells both the UI and the parent.
-
-## Porting the harness to a different task
-
-This is why I separated the layers. **A Symphony product is the same harness with three things swapped:**
-
-<SketchDiagram
-  caption="Same loop, three products. Only the three inputs change."
-  chart={`
-flowchart TB
-  subgraph IN["what you provide"]
-    direction LR
-    TL["tools"]
-    PR["system prompt"]
-    AD["add-ons"]
-  end
-  IN --> H["CoreHarness<br/>same loop, limits, events"]
-  H --> CO["Coding agent<br/>read, write, patch, search, bash,<br/>web search, artifacts, ask user<br/>+ approvals, memory, sessions"]
-  H --> BR["Browser agent<br/>observe, click, type, select,<br/>scroll, press enter, wait<br/>+ max_turns as step cap"]
-  H --> SV["core_server<br/>any harness behind<br/>POST /runs + SSE events"]
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  classDef prod fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class H loop
-  class CO,BR,SV prod
-`}
-/>
-
-The browser agent is the clearest example. This is basically its whole integration with the harness:
-
-```python
-harness = CoreHarness(
-    registry=self.registry,
-    model_id=self.model_id,
-    system_prompt=SYSTEM_PROMPT,
-    config=HarnessConfig(max_turns=self.max_steps),
-    tools=browser_tools(session),   # observe, click, type_text, ...
-    sink=self.sink,
-    agent_id="browser",
-)
-result = await harness.run(goal)
-```
-
-There's no browser logic in the loop, and no loop logic in the browser tools. Turn limits, streaming, retries, events, and cancellation all come for free. The browser package only defines what a page action looks like and maps exceptions to `done`, `limited`, `blocked`, or `error`.
-
-### A recipe for your own agent
-
-Say you want a support-triage agent that reads tickets and drafts replies. That's not in the repo, but the port follows the same steps:
-
-<SketchDiagram
-  caption="Porting checklist: tools, prompt, policy, interface."
-  chart={`
-flowchart TB
-  A["1. Write tools<br/>plain Python functions:<br/>get_ticket, search_docs, draft_reply"] --> B["2. Write the system prompt<br/>role, tone, when to escalate"]
-  B --> C["3. Pick limits<br/>max_turns, max_runtime_seconds"]
-  C --> D["4. Add policy as add-ons<br/>before_tool: block send_reply<br/>unless a human approves"]
-  D --> E["5. Choose an interface<br/>consume events in a UI,<br/>or mount core_server for HTTP"]
-  E --> F(["Same harness, new product"])
-  classDef step fill:#171717,stroke:#A3A3A3,color:#EDEDED
-  classDef ok fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  class A,B,C,D,E step
+  class A model
   class F ok
 `}
 />
 
-```python
-from core_ai import build_default_registry, default_model_id
-from core_harness import Addon, CoreHarness, HarnessConfig, Tool
+The simple version fits in twenty lines. The hard part is everything that goes wrong in a real run:
 
-class HumanSends(Addon):
-    async def before_tool(self, **payload):
-        if payload["tool_name"] == "send_reply":
-            return "Draft only. A human sends replies."
-        return None
+- **It never stops.** The model keeps calling tools forever. You need limits on turns, time, tokens, and tool calls.
+- **It stops silently.** Did it finish, hit a limit, get cancelled, or crash? A good harness ends every run with exactly one clear outcome.
+- **You want to change its mind.** Halfway through, you notice it's going the wrong way. Symphony queues your message and adds it at the start of the next turn, so you can steer without killing the run.
 
-registry = build_default_registry()
-harness = CoreHarness(
-    registry=registry,
-    model_id=default_model_id(registry),
-    system_prompt="You triage support tickets. Draft, never send.",
-    config=HarnessConfig(max_turns=6, max_runtime_seconds=120),
-    tools=[Tool(get_ticket), Tool(search_docs), Tool(draft_reply), Tool(send_reply)],
-    addons=[HumanSends()],
-)
-result = await harness.run("Triage ticket #4521")
-```
+## 2. Tools
 
-Want it as an API? Mount it behind `core_server`: `POST /runs` returns a run id, `GET /runs/{id}/events` streams the same events over SSE with resume support, and `POST /runs/{id}/answer` answers the agent's questions. Want it in the terminal? Write a user add-on and use the coding agent's TUI.
+Tools are how the model touches the world. To the model, a tool is just a name, a description, and a list of arguments. To the harness, it's a function to run.
 
-## Rules that keep it portable
+<SketchDiagram
+  caption="Every tool call passes through the harness before it runs."
+  chart={`
+flowchart TB
+  C["model asks for a tool"] --> V{"valid and allowed?"}
+  V -- no --> E["explain why,<br/>back to the model"]
+  V -- yes --> X["run it"]
+  X --> S["trim huge output"]
+  S --> B(["result back to the model"])
+  E --> B
+  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
+  class E stop
+`}
+/>
 
-These are in the repo's `AGENTS.md`, and they're the reason the porting story works:
+Two lessons here:
 
-- **The harness stays product-agnostic.** Anything that knows about files, shells, TUIs, or session folders goes in a product package.
-- **Providers are replaceable.** Products use shared message and stream types, never vendor response objects.
-- **Tools are explicit capabilities.** A harness only gets the tools you give it. There's no hidden default toolset, and no pretend sandbox.
-- **Events are the only interface for observers.** UIs never scrape stdout.
-- **Tests never call a live API.** Providers are mocked, so the suite runs without keys.
+- **Errors are information.** If the model calls a tool with bad arguments, don't crash. Send the error back as the result, and the model usually fixes its own mistake on the next turn.
+- **Tools are capabilities, not decoration.** An agent with a shell can do anything you can do. The tool list *is* the security model, so only give an agent the tools its task needs.
 
-## Where it stands
+## 3. Context
 
-`symphony-core`, `symphony-harness`, and `symphony-code` are on PyPI:
+The context window is the agent's working memory, and it fills up fast. Before you type a word, it already holds the system prompt, project instructions, tool descriptions, and skills. Every file the agent reads and every command output makes it bigger.
 
-```bash
-pip install symphony-code
-symphony --workspace /path/to/project
-```
+<SketchDiagram
+  caption="What fills the window, roughly in order of arrival."
+  chart={`
+flowchart TB
+  subgraph W["context window"]
+    direction TB
+    P["system prompt + rules"]
+    T["tool descriptions + skills"]
+    H["conversation so far"]
+    R["tool results 📈 the big one"]
+    P ~~~ T ~~~ H ~~~ R
+  end
+  classDef big fill:#2a2418,stroke:#cda059,color:#EDEDED
+  class R big
+`}
+/>
 
-Maarten ends his guide by saying the harness has as much influence on an agent as the model. Building Symphony convinced me of that. The model is the part I can swap with a string. The harness is the part I actually designed.
+When the window is nearly full, the harness has to forget something. This is called **compaction**:
 
-The code is on [GitHub](https://github.com/Sarthakischauhan/symphony), and there's a [project page](/projects/symphony) with demos. If you build something on the harness, I'd love to see it.
+<SketchDiagram
+  caption="Compaction: keep the recent turns, summarize the old ones."
+  chart={`
+flowchart TB
+  F["window ~80% full"] --> K["keep recent turns"]
+  K --> S["summarize the rest"]
+  S --> N(["room to keep going"])
+  classDef warn fill:#2a2418,stroke:#cda059,color:#EDEDED
+  class F warn
+`}
+/>
+
+Every harness picks a different trade-off here. Compact early and you lose detail. Compact late and you risk a request that no longer fits. Symphony also caps each tool result before it enters the conversation, because one huge log file can use up the budget faster than an hour of chat.
+
+## 4. Memory
+
+Context is short-term memory. It disappears when the session ends. To make an agent better over time, the harness needs long-term memory that survives across sessions.
+
+<SketchDiagram
+  caption="Learning loop: reflect after a run, recall before the next one."
+  chart={`
+flowchart TB
+  R["finish a run"] --> X["reflect: what's worth<br/>remembering?"]
+  X --> M[("memory files")]
+  M --> N["next run: add the<br/>relevant memories"]
+  N --> R
+  classDef mem fill:#1a2826,stroke:#5a9a95,color:#EDEDED
+  class M mem
+`}
+/>
+
+Symphony does this in the background after each run. It asks the model to pick out lessons that aren't already in the code, like your preferences, corrections, and decisions. It stores them as markdown, per session and globally, much like Hermes's `MEMORY.md` and `USER.md` in Maarten's post.
+
+The catch: memory is written by a model, so it can be wrong or stale. Treat it as hints, never as rules.
+
+## 5. Subagents
+
+Some tasks are too big for one context window. Instead of one agent reading the whole codebase, the main agent can hand scoped pieces to **subagents**. Each child starts with a clean window and its own limits, and only its final answer comes back to the parent.
+
+<SketchDiagram
+  caption="Children do the reading. The parent only sees their answers."
+  chart={`
+flowchart TB
+  P["parent agent"] --> A["child: inspect auth"]
+  P --> B["child: write tests"]
+  A -- "short answer" --> P
+  B -- "short answer" --> P
+  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  classDef child fill:#1a2826,stroke:#5a9a95,color:#EDEDED
+  class P loop
+  class A,B child
+`}
+/>
+
+That keeps the parent's context clean. The design questions are what a child inherits (tools? memory? approval rules?) and how deep the nesting can go. In Symphony, children can't spawn children of their own. That one rule prevents a lot of chaos.
+
+## 6. Guardrails
+
+The harness is the last thing between a model's decision and your machine. Where you put the gate matters.
+
+<SketchDiagram
+  caption="A gate before every tool call: allow, ask, or deny."
+  chart={`
+flowchart TB
+  C["tool call"] --> G{"policy"}
+  G -- "safe" --> X["run"]
+  G -- "risky" --> H["ask the human"]
+  G -- "blocked" --> D["deny + tell the model why"]
+  classDef hook fill:#2a2418,stroke:#cda059,color:#EDEDED
+  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
+  class G hook
+  class D stop
+`}
+/>
+
+Symphony's coding agent asks before writing files or running shell commands, unless you've allowed them. Rules match the actual path, so a sneaky `../` can't slip past one. I'm careful about wording here, though: this is an approval layer, **not a sandbox**. Being honest about what a guardrail doesn't protect against matters as much as building it.
+
+## 7. One loop, many screens
+
+Maarten points out that OpenCode puts a server in front of its agent so different clients can share one session. Symphony solves the same problem one level lower: the harness never prints anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
+
+<SketchDiagram
+  caption="Every interface reads the same event stream."
+  chart={`
+flowchart TB
+  H["harness"] --> E(["event stream"])
+  E --> T["terminal"]
+  E --> W["web app"]
+  E --> Z["code editors"]
+  E --> S["HTTP API"]
+  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  class H,E loop
+`}
+/>
+
+The terminal UI, the web app, editor integrations, and the HTTP server are all just listeners. Adding a new screen doesn't touch the agent at all.
+
+## Porting one harness to different tasks
+
+Here's what I think matters most. Look back at sections 1 to 7: **none of them are about coding.** The loop, limits, context management, subagents, guardrail hooks, and events work the same whether the agent edits code, browses the web, or answers support tickets.
+
+So I split Symphony that way. The generic harness lives at the bottom, and each agent is just the harness plus three things:
+
+<SketchDiagram
+  caption="Same harness. Swap the tools, the prompt, and the policies."
+  chart={`
+flowchart TB
+  K["generic harness<br/>loop · context · events"] --> C["💻 coding agent"]
+  K --> B["🌐 browser agent"]
+  K --> S["🔌 API server"]
+  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  classDef prod fill:#2a2418,stroke:#cda059,color:#EDEDED
+  class K loop
+  class C,B,S prod
+`}
+/>
+
+| | Coding agent | Browser agent |
+| --- | --- | --- |
+| **Tools** | read, edit, search, shell, web search | look at page, click, type, scroll |
+| **Prompt** | "you're working in this repo" | "you're operating this web page" |
+| **Policies** | ask before writes and commands | step limit, http(s) only |
+| **Extras** | memory, sessions, terminal UI | none needed |
+
+The browser agent is under a thousand lines, because it doesn't build a loop, retries, streaming, limits, or events. It describes what a page action looks like and borrows everything else.
+
+### Porting it yourself
+
+Say you want an agent that triages support tickets. You don't need a new framework. You need answers to four questions:
+
+<SketchDiagram
+  caption="Four questions turn a generic harness into a specific agent."
+  chart={`
+flowchart TB
+  A["1. What can it touch?<br/>→ tools"] --> B["2. Who is it?<br/>→ system prompt"]
+  B --> C["3. What must it never do?<br/>→ guardrails + limits"]
+  C --> D["4. Where do people see it?<br/>→ an event listener"]
+  classDef step fill:#171717,stroke:#A3A3A3,color:#EDEDED
+  class A,B,C,D step
+`}
+/>
+
+For the support agent:
+
+1. **Tools:** read a ticket, search the help docs, draft a reply.
+2. **Prompt:** be concise, escalate billing issues.
+3. **Guardrails:** it can draft but never send, and a person approves every reply.
+4. **Screen:** stream its events into your existing dashboard.
+
+Everything that makes it reliable is inherited, not rebuilt: knowing when to stop, staying inside the context window, recovering from bad tool calls, being cancellable mid-thought, and leaving a clear record.
+
+## What I took away
+
+Building Symphony convinced me of what Maarten's guide shows across four harnesses: **the harness shapes the agent as much as the model does.** The model is the part I can swap with one config string. The harness is where all the design decisions live: what to remember, what to forget, what to allow, and what to show.
+
+And once you separate the generic parts from the task-specific ones, a new agent stops being a new project. It's a new set of tools and a new prompt.
+
+Symphony is open source on [GitHub](https://github.com/Sarthakischauhan/symphony), and you can install it with `pip install symphony-code`. There's a [project page](/projects/symphony) with demos. If you build an agent on it, I'd love to see what you make.

@@ -61,6 +61,23 @@ const loadMermaid = () => {
 
 let queue = Promise.resolve();
 
+const MAX_HEIGHT = 420;
+
+// Mermaid emits width="100%", which blows tall diagrams up to the column width.
+// Pin an explicit size from the viewBox instead: never wider than the drawing,
+// never taller than MAX_HEIGHT. CSS max-width keeps it inside narrow screens.
+function fitSvg(svg) {
+  const match = svg.match(/viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) ([\d.]+)"/);
+  if (!match) return svg;
+  const [w, h] = [parseFloat(match[1]), parseFloat(match[2])];
+  const scale = Math.min(1, MAX_HEIGHT / h);
+  const width = Math.round(w * scale);
+  return svg
+    .replace(/<svg([^>]*?)\swidth="[^"]*"/, "<svg$1")
+    .replace(/<svg([^>]*?)\sstyle="[^"]*"/, "<svg$1")
+    .replace("<svg", `<svg width="${width}" style="max-width:100%;height:auto"`);
+}
+
 export default function SketchDiagram({ chart, caption }) {
   const id = `sketch-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [svg, setSvg] = useState("");
@@ -73,7 +90,7 @@ export default function SketchDiagram({ chart, caption }) {
       try {
         const mermaid = await loadMermaid();
         const { svg: out } = await mermaid.render(id, chart.trim());
-        if (alive) setSvg(out);
+        if (alive) setSvg(fitSvg(out));
       } catch (err) {
         if (alive) setError(String(err?.message || err));
       }
@@ -90,7 +107,7 @@ export default function SketchDiagram({ chart, caption }) {
           <pre className="whitespace-pre-wrap text-xs text-red-300">{error}</pre>
         ) : svg ? (
           <div
-            className="sketch-diagram flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
+            className="sketch-diagram flex justify-center"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : (

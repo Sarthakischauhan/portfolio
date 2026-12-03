@@ -52,10 +52,10 @@
   ],
   "blogData": [
     {
-      "title": "A visual guide to the Symphony harness",
+      "title": "A visual guide to agent harnesses",
       "date_posted": "2026-12-03",
       "tags": ["Agents", "Engineering"],
-      "desc": "How my agent loop works, and how the same harness becomes a coding agent, a browser agent, and a server.",
+      "desc": "What sits around the model, how each piece works, and how one harness becomes many agents.",
       "slug": "symphony-harness"
     },
     {
