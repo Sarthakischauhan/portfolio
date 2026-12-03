@@ -52,6 +52,13 @@
   ],
   "blogData": [
     {
+      "title": "A visual guide to the Symphony harness",
+      "date_posted": "2026-12-03",
+      "tags": ["Agents", "Engineering"],
+      "desc": "How my agent loop works, and how the same harness becomes a coding agent, a browser agent, and a server.",
+      "slug": "symphony-harness"
+    },
+    {
       "title": "My plans for future and ambitions with engineering",
       "date_posted": "2024-12-10",
       "tags": ["Thoughts", "Future", "Engineering"],
