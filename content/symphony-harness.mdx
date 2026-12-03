@@ -2,30 +2,46 @@ import { BlogHeader } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
+import Code from "../app/components/blog/Code";
 
 <BlogHeader date='2026-12-03'>
   # A visual guide to agent harnesses
   ## What sits around the model, how each piece works, and how one harness becomes many agents
   <p className="tag">Agents</p>
   <p className="tag">Engineering</p>
-  <p className="tag">10 min read</p>
+  <p className="tag">7 min read</p>
 </BlogHeader>
 
 <div className="mt-10">
 
-I've spent the last few months building my own agent harness, [Symphony](https://github.com/Sarthakischauhan/symphony). This post explains what I learned along the way.
+**Takeaway:** Put the same language model inside two different harnesses and you get two different agents. The model supplies reasoning; the harness controls every action, memory, limit, and interface around it.
 
-This isn't a tour of my codebase. It's a walk through the parts every harness has to solve: the run cycle, tools, context, memory, subagents, guardrails, and interfaces. I'll use Symphony as the running example, and end with the part I find most interesting: **taking one harness and turning it into agents for completely different tasks.**
+Over the past few months I built [Symphony](https://github.com/Sarthakischauhan/symphony), an open-source agent harness in Python. This guide walks through the seven problems every harness has to solve—using Symphony as the running example—and ends with how one generic harness powers three completely different products.
+
+<nav aria-label="In this guide" className="not-prose my-6 rounded-[3px] border border-white/10 bg-[#0d0d0d] px-4 py-3 text-xs leading-relaxed text-white/65">
+  <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-white/40">In this guide</p>
+  <ol className="grid grid-cols-1 gap-y-1 sm:grid-cols-2 sm:gap-x-6">
+    <li><a href="#model-vs-harness" className="transition-colors hover:text-white">0. Model vs. harness</a></li>
+    <li><a href="#run-cycle" className="transition-colors hover:text-white">1. The run cycle</a></li>
+    <li><a href="#tools" className="transition-colors hover:text-white">2. Tools and error feedback</a></li>
+    <li><a href="#context" className="transition-colors hover:text-white">3. Context and compaction</a></li>
+    <li><a href="#memory" className="transition-colors hover:text-white">4. Cross-session memory</a></li>
+    <li><a href="#subagents" className="transition-colors hover:text-white">5. Subagents</a></li>
+    <li><a href="#guardrails" className="transition-colors hover:text-white">6. Guardrails vs. sandboxes</a></li>
+    <li><a href="#events" className="transition-colors hover:text-white">7. Event streams and UIs</a></li>
+    <li><a href="#porting" className="transition-colors hover:text-white">8. Porting one harness</a></li>
+  </ol>
+</nav>
 
 </div>
 
-<div className="[&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-white/40">
+<div className="[&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-white/40 [&_h2]:scroll-mt-20">
 
-## The model is not the agent
+<h2 id="model-vs-harness">The model is not the agent</h2>
 
-An LLM is text in, text out. It can't open a file, click a button, or remember yesterday. It doesn't even know a conversation happened unless someone sends it the whole history again.
+A large language model (LLM) is stateless: text goes in, text comes out. A model cannot open a file, run a shell command, or remember yesterday's session unless external code executes those actions and feeds the history back on every request.
 
-Everything that turns those tokens into actions lives outside the model. That's the **harness**.
+Everything that turns tokens into real-world actions lives outside the model. That outer runtime is the **harness**.
 
 <SketchDiagram
   caption="Model + harness = agent."
@@ -40,53 +56,59 @@ flowchart TB
 `}
 />
 
-The harness builds the prompt, runs tools, saves the conversation, enforces limits, and decides what the model gets to see. Put the same model in two different harnesses and you get two different agents. That's why I think the harness deserves as much attention as the model.
+The harness assembles the prompt, runs tools, persists conversations, enforces budgets, and decides what enters the context window. Swapping the model is one config string; designing the harness is where an agent's reliability is won or lost.
 
-## 1. The run cycle
+<h2 id="run-cycle">1. The run cycle: one loop, many ways to fail</h2>
 
-At its core, every harness runs one cycle. Ask the model what to do, do it, show it the result, and repeat until it stops asking.
+Every agent harness runs one core loop: ask the model what to do, execute any requested tools, append the tool results to the conversation, and repeat until the model stops requesting tools or hits a limit. In a single turn, a model can also request multiple tools to run in parallel.
 
 <SketchDiagram
-  caption="The run cycle. Everything else is decoration on this."
+  caption="The run cycle. Limits and stop conditions keep the loop bounded."
   steps={[
-    { nodes: ["T", "A"], edges: ["T_A"], note: "A task arrives. The harness asks the model what to do." },
-    { nodes: ["A", "D"], edges: ["A_D"], note: "Did the model ask for a tool?" },
-    { nodes: ["D", "R"], edges: ["D_R"], note: "Yes: the harness runs the tool." },
-    { nodes: ["R", "A"], edges: ["R_A"], note: "The result goes back, and the model is asked again." },
-    { nodes: ["D", "F"], edges: ["D_F"], note: "No more tools: the model's reply is the answer." },
+    { nodes: ["T", "A"], edges: ["T_A"], note: "A task arrives. The harness sends the prompt and history to the model." },
+    { nodes: ["A", "D"], edges: ["A_D"], note: "Did the model request one or more tools?" },
+    { nodes: ["D", "L"], edges: ["D_L"], note: "Yes: check turn, token, time, and tool-call limits before running." },
+    { nodes: ["L", "R"], edges: ["L_R"], note: "Within budget: the harness runs the tool calls." },
+    { nodes: ["R", "A"], edges: ["R_A"], note: "Tool results go back into history, and the model runs again." },
+    { nodes: ["L", "S"], edges: ["L_S"], note: "Over budget or cancelled: stop cleanly with an explicit status." },
+    { nodes: ["D", "F"], edges: ["D_F"], note: "No tool calls: the model's reply finishes the run." },
   ]}
   chart={`
 flowchart TB
   T(["task"]) --> A["ask the model"]
-  A --> D{"wants a tool?"}
-  D -- yes --> R["run the tool"]
-  R -- "result goes back" --> A
+  A --> D{"wants tools?"}
+  D -- yes --> L{"within limits?"}
+  L -- yes --> R["run tools"]
+  R -- "results back" --> A
+  L -- no --> S(["stop with reason"])
   D -- no --> F(["answer"])
   classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
   classDef ok fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
   class A model
   class F ok
+  class S stop
 `}
 />
 
-The simple version fits in twenty lines. The hard part is everything that goes wrong in a real run:
+The happy-path loop fits in twenty lines of code. Production reliability lives in the failure modes:
 
-- **It never stops.** The model keeps calling tools forever. You need limits on turns, time, tokens, and tool calls.
-- **It stops silently.** Did it finish, hit a limit, get cancelled, or crash? A good harness ends every run with exactly one clear outcome.
-- **You want to change its mind.** Halfway through, you notice it's going the wrong way. Symphony queues your message and adds it at the start of the next turn, so you can steer without killing the run.
+- **Runaway loops:** Models can retry failing calls forever. Enforce explicit caps on turns, wall-clock time, token spend, and total tool calls.
+- **Ambiguous exits:** Callers need to know whether a run finished, hit a budget cap, was cancelled, or crashed. Symphony ends every run with one explicit terminal status (`completed`, `limit exceeded`, `cancelled`, or `error`).
+- **Mid-run steering:** When you spot the agent heading down a bad path, killing the run wastes all gathered context. Symphony queues incoming user messages and injects them at the start of the next turn so you can steer without restarting.
 
-## 2. Tools
+<h2 id="tools">2. Tools: capabilities and error feedback</h2>
 
-Tools are how the model touches the world. To the model, a tool is just a name, a description, and a list of arguments. To the harness, it's a function to run.
+Tools are the contract between the model and the environment. To the model, a tool is a name, a description, and a typed parameter schema. To the harness, a tool is a function guarded by validation and output caps.
 
 <SketchDiagram
-  caption="Every tool call passes through the harness before it runs."
+  caption="Every tool call passes through validation, execution, and output capping."
   chart={`
 flowchart TB
   C["model asks for a tool"] --> V{"valid and allowed?"}
-  V -- no --> E["explain why,<br/>back to the model"]
-  V -- yes --> X["run it"]
-  X --> S["trim huge output"]
+  V -- no --> E["return error message<br/>to the model"]
+  V -- yes --> X["run tool"]
+  X --> S["cap huge output"]
   S --> B(["result back to the model"])
   E --> B
   classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
@@ -94,32 +116,37 @@ flowchart TB
 `}
 />
 
-Two lessons here:
+Two design principles matter most for tool interfaces:
 
-- **Errors are information.** If the model calls a tool with bad arguments, don't crash. Send the error back as the result, and the model usually fixes its own mistake on the next turn.
-- **Tools are capabilities, not decoration.** An agent with a shell can do anything you can do. The tool list *is* the security model, so only give an agent the tools its task needs.
+- **Return errors to the model instead of crashing.** When a model passes a missing path or invalid argument, sending a clear error message back as the tool result lets the model self-correct on the next turn.
+- **Treat the tool list as the capability boundary.** An agent with a shell tool can do almost anything your user account can do. Keep each agent's tool set minimal: fewer tools mean smaller attack surface, lower token overhead, and fewer ambiguous choices for the model.
 
-## 3. Context
+<h2 id="context">3. Context: managing a finite window</h2>
 
-The context window is the agent's working memory, and it fills up fast. Before you type a word, it already holds the system prompt, project instructions, tool descriptions, and skills. Every file the agent reads and every command output makes it bigger.
+The context window is the agent's working memory, and it degrades before it overflows. Before you type a prompt, the window already holds the system prompt, project instructions, tool schemas, and skill listings. Every file read and command output shrinks the remaining budget—and as token count grows, models lose recall precision on earlier details.
 
-When the window is nearly full, the harness has to forget something. This is called **compaction**. Here's what it looks like, in the same view Symphony shows in its terminal (each square is 1% of the window):
+When usage approaches the limit, the harness runs **compaction**: summarizing older turns while keeping the system prompt and recent turns intact. The animation illustrates compaction on a 200,000-token window (actual limits vary by model), matching the 10 × 10 grid Symphony renders in its terminal where each square represents 1% of the window:
 
-<ContextGrid caption="Compaction: fill the window, cross 80%, summarize old turns, keep recent ones." />
+<ContextGrid caption="Illustrative 200,000-token window: cross 80%, summarize older turns, keep recent context." />
 
-Every harness picks a different trade-off here. Compact early and you lose detail. Compact late and you risk a request that no longer fits. Symphony also caps each tool result before it enters the conversation, because one huge log file can use up the budget faster than an hour of chat.
+Compaction is always a trade-off between signal and space:
 
-## 4. Memory
+- **Compact too early** and the agent forgets subtle constraints or why an earlier approach failed.
+- **Compact too late** and the next tool result pushes the request past the model's hard token limit.
 
-Context is short-term memory. It disappears when the session ends. To make an agent better over time, the harness needs long-term memory that survives across sessions.
+Before compaction even triggers, Symphony caps individual tool outputs as they enter history. One unguarded `cat` of a build log can burn more tokens than thirty turns of real work.
+
+<h2 id="memory">4. Memory: cross-session hints, not rules</h2>
+
+Context is short-term memory; it disappears when a session ends. Cross-session memory lets an agent retain durable facts—such as your workflow preferences, past corrections, and architectural choices—without forcing you to repeat them every day.
 
 <SketchDiagram
-  caption="Learning cycle: reflect after a run, recall before the next one."
+  caption="Learning cycle: reflect after a run, recall relevant notes before the next one."
   steps={[
-    { nodes: ["R", "X"], edges: ["R_X"], note: "A run finishes. In the background, the model reflects on it." },
-    { nodes: ["X", "M"], edges: ["X_M"], note: "Lessons worth keeping are written to memory files." },
-    { nodes: ["M", "N"], edges: ["M_N"], note: "Next run: the relevant memories are added to the context." },
-    { nodes: ["N", "R"], edges: ["N_R"], note: "That run finishes too, and the cycle repeats." },
+    { nodes: ["R", "X"], edges: ["R_X"], note: "A run finishes. In the background, a reflection pass reviews what happened." },
+    { nodes: ["X", "M"], edges: ["X_M"], note: "Durable lessons not already in the repo are written to Markdown memory files." },
+    { nodes: ["M", "N"], edges: ["M_N"], note: "Before the next run, relevant memories are retrieved and injected into context." },
+    { nodes: ["N", "R"], edges: ["N_R"], note: "That run finishes too, feeding new observations back into the cycle." },
   ]}
   chart={`
 flowchart TB
@@ -132,22 +159,22 @@ flowchart TB
 `}
 />
 
-Symphony does this in the background after each run. It asks the model to pick out lessons that aren't already in the code, like your preferences, corrections, and decisions. It stores them as markdown, per session and globally, so you can open and edit them like any other note.
+Symphony runs reflection in the background after each run and stores memories as plain Markdown files, scoped per session and globally, so you can inspect or edit them directly.
 
-The catch: memory is written by a model, so it can be wrong or stale. Treat it as hints, never as rules.
+**The failure mode:** model-written memory can go stale or capture a one-off preference as a blanket habit—for example, remembering "always use `npm`" when a new repo uses `pnpm`. Symphony labels recalled memories explicitly as untrusted reference data to verify before use. Treat memory as hints, never as authority.
 
-## 5. Subagents
+<h2 id="subagents">5. Subagents: isolated windows for big tasks</h2>
 
-Some tasks are too big for one context window. Instead of one agent reading the whole codebase, the main agent can hand scoped pieces to **subagents**. Each child starts with a clean window and its own limits, and only its final answer comes back to the parent.
+Large investigations fill a single context window quickly. Instead of letting one agent read forty files into its main history, the parent agent delegates scoped subtasks to **subagents**. Each child starts with a clean context window and its own limits, then returns only its concise answer.
 
 <SketchDiagram
-  caption="Forking: children do the reading, the parent only sees their answers."
+  caption="Forking: children absorb the heavy reading; the parent keeps only their answers."
   steps={[
-    { nodes: ["P"], edges: [], note: "The parent gets a task too big for one context window." },
-    { nodes: ["P", "A", "B"], edges: ["P_A", "P_B"], note: "It forks two children, each with a narrow, scoped prompt." },
-    { nodes: ["A", "B", "AW", "BW"], edges: ["A_AW", "B_BW"], note: "Children work in parallel, each in a fresh window of its own." },
-    { nodes: ["AW", "BW", "Q"], edges: ["AW_Q", "BW_Q"], note: "Only their final answers come back. The 40 files stay with the child." },
-    { nodes: ["Q", "P2"], edges: ["Q_P2"], note: "Answers join the parent's next turn, and its window stays small." },
+    { nodes: ["P"], edges: [], note: "The parent receives a task too broad for one clean context window." },
+    { nodes: ["P", "A", "B"], edges: ["P_A", "P_B"], note: "It forks two children, each with a narrow, self-contained prompt." },
+    { nodes: ["A", "B", "AW", "BW"], edges: ["A_AW", "B_BW"], note: "Children work in parallel inside fresh context windows." },
+    { nodes: ["AW", "BW", "Q"], edges: ["AW_Q", "BW_Q"], note: "Only short final answers return; the 40 read files stay inside child A." },
+    { nodes: ["Q", "P2"], edges: ["Q_P2"], note: "Results land in the parent's next turn while its window stays small." },
   ]}
   chart={`
 flowchart TB
@@ -165,14 +192,16 @@ flowchart TB
 `}
 />
 
-That keeps the parent's context clean. The design questions are what a child inherits (tools? memory? approval rules?) and how deep the nesting can go. In Symphony, children can't spawn children of their own. That one rule prevents a lot of chaos.
+Isolating child context keeps the parent's window small and focused. Every harness still has to decide what a child inherits (tools, approval rules, memory) and how deep delegation can go. In Symphony, children cannot spawn further children—one simple rule that prevents recursive fan-out and runaway token spend.
 
-## 6. Guardrails
+**When not to fork:** Subagents add latency, duplicate startup tokens, and cannot see each other's intermediate state. Skip subagents when two steps edit the same files or depend tightly on each other's discoveries.
 
-The harness is the last thing between a model's decision and your machine. Where you put the gate matters.
+<h2 id="guardrails">6. Guardrails: approval gates, not a sandbox</h2>
+
+The harness is the last checkpoint between a model's tool call and your machine. Putting a policy gate directly in front of tool execution ensures every risky action is checked consistently, regardless of which UI triggered it.
 
 <SketchDiagram
-  caption="A gate before every tool call: allow, ask, or deny."
+  caption="A policy gate before every tool call: allow, ask, or deny."
   chart={`
 flowchart TB
   C["tool call"] --> G{"policy"}
@@ -186,21 +215,29 @@ flowchart TB
 `}
 />
 
-Symphony's coding agent asks before writing files or running shell commands, unless you've allowed them. Rules match the actual path, so a sneaky `../` can't slip past one. I'm careful about wording here, though: this is an approval layer, **not a sandbox**. Being honest about what a guardrail doesn't protect against matters as much as building it.
+Symphony's coding agent prompts before writing files or running shell commands unless you have saved an allow rule. Before matching a path rule, Symphony resolves relative segments and symlinks—so a path like `../secrets.env` cannot dodge a workspace rule.
 
-## 7. One event stream, multiple form factors
+**Be honest about the boundary:** an approval gate is **not a sandbox**. Once you approve a shell command, that process still runs with your user permissions and network access. If you need true isolation against untrusted code or prompt injection, run the agent inside a container or virtual machine.
 
-The same agent should run wherever you are: a terminal UI, Zed over ACP, the web, and your phone. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
+<h2 id="events">7. Events: one stream, multiple form factors</h2>
 
-<DeviceFanout caption="One event stream, multiple form factors. Each one only draws; the harness does the work." />
+An agent harness should never print directly to stdout or assume a single screen. Symphony emits structured **events** for everything that happens—turns starting, text streaming, tool calls running, and token usage updating.
 
-The TUI, Zed (through ACP), and the web app are all just listeners on that stream, and a mobile client is one more. Adding a form factor doesn't touch the agent at all.
+<Code language="json">{`
+{"event": "turn_started", "turn": 2, "message_count": 6}
+{"event": "tool_execution_started", "tool_name": "read_file", "arguments": {"path": "README.md"}}
+{"event": "usage", "turn": 2, "input_tokens": 11420, "output_tokens": 318}
+`}</Code>
 
-## Porting one harness to different tasks
+<DeviceFanout caption="One event stream, multiple interfaces. Clients only render events; the harness does the work." />
 
-Here's what I think matters most. Look back at sections 1 to 7: **none of them are about coding.** The run cycle, limits, context management, subagents, guardrail hooks, and events work the same for any task.
+Today, Symphony ships three listeners on that same event stream: the terminal UI (TUI), editors such as Zed over the Agent Client Protocol (ACP), and a web interface. Because the harness knows nothing about layout, adding a new client—such as a mobile app—requires zero changes to the agent loop.
 
-So a generic harness is a supporting framework, not a coding tool. The coding agent is just one product on top of it. The same harness also carries two products that don't edit code at all:
+<h2 id="porting">Porting one harness to different products</h2>
+
+Look back at sections 1 through 7: the core mechanics—the run loop, budgets, compaction, memory, subagents, policy hooks, and event streams—are not coding-specific. Only the tools, approval policies, and editor clients are.
+
+Separating the generic harness from product logic turns a new agent into a thin layer of tools and prompts instead of a new codebase. Symphony's harness powers three distinct products:
 
 <SketchDiagram
   caption="One harness, three products. Only the tools and the prompt change."
@@ -216,27 +253,55 @@ flowchart TB
 `}
 />
 
-**A voice assistant.** [Osmo](https://osmo.sarchauhan.dev) is a conversation you have out loud. You talk, it answers, and when the question needs real work it hands that off to a background agent while the conversation keeps going. The harness underneath is the same one: the tools are voice, a canvas, and background tasks instead of file edits.
+<div className="not-prose my-6 overflow-x-auto rounded-[3px] border border-white/10 bg-[#0d0d0d]">
+  <table className="w-full border-collapse text-left text-xs leading-relaxed">
+    <thead>
+      <tr className="border-b border-white/10 font-mono text-[10px] uppercase tracking-wider text-white/45">
+        <th className="px-3.5 py-2.5 font-medium">Product</th>
+        <th className="px-3.5 py-2.5 font-medium">Shared harness</th>
+        <th className="px-3.5 py-2.5 font-medium">What changes</th>
+      </tr>
+    </thead>
+    <tbody className="divide-y divide-white/10 text-white/75">
+      <tr>
+        <td className="px-3.5 py-2.5 font-medium text-white">Symphony Code</td>
+        <td className="px-3.5 py-2.5">Loop, compaction, hooks, events</td>
+        <td className="px-3.5 py-2.5">File/shell tools, workspace approvals, TUI / ACP / Web</td>
+      </tr>
+      <tr>
+        <td className="px-3.5 py-2.5 font-medium text-white">Osmo</td>
+        <td className="px-3.5 py-2.5">Same runtime &amp; delegation</td>
+        <td className="px-3.5 py-2.5">Live voice, notes canvas, background research</td>
+      </tr>
+      <tr>
+        <td className="px-3.5 py-2.5 font-medium text-white">Somnia</td>
+        <td className="px-3.5 py-2.5">Same reflection &amp; memory loop</td>
+        <td className="px-3.5 py-2.5">Scheduled dreaming passes, cross-agent handoffs</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-**A dreaming agent.** [Somnia](https://somnia.sarchauhan.dev) is shared memory for coding agents. Agents post what they did, and while they sleep a dreaming pass turns those sessions into durable memories and a checkpoint. The next agent on the same repo starts from that instead of from nothing. It's the memory section above, running on its own, shared across agents.
+- **A voice workspace.** [Osmo](https://osmo.sarchauhan.dev) is a voice-first assistant you run locally. You talk, Osmo answers immediately, and when a question needs deep work it delegates to a background agent while the conversation continues. The harness underneath is unchanged—the tools are voice, a notes canvas, and background runs instead of file patches.
+- **A dreaming agent.** [Somnia](https://somnia.sarchauhan.dev) is shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint so the next agent starts with context. It extracts the memory cycle from Section 4 into a standalone service shared across agents.
 
 <div className="not-prose my-8 space-y-8">
   <a href="https://osmo.sarchauhan.dev" className="block space-y-3">
     <img src="/blog/osmo.webp" alt="Osmo, a voice assistant delegating work to Symphony" width="1600" height="1000" className="h-auto w-full rounded-[3px] border border-white/10" />
-    <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Osmo ↗</span> · 1 min read<br/>You talk, it answers, and it hands the heavy work to a background agent without stopping the conversation.</p>
+    <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Osmo ↗</span> · Voice workspace<br/>Talk through a problem while a background agent handles research without interrupting the conversation.</p>
   </a>
   <a href="https://somnia.sarchauhan.dev" className="block space-y-3">
     <img src="/blog/somnia.webp" alt="Somnia dashboard with session handoffs between agents" width="960" height="540" className="h-auto w-full rounded-[3px] border border-white/10" />
-    <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Somnia ↗</span> · 1 min read<br/>While agents sleep, it dreams their sessions into memories and a checkpoint the next agent picks up.</p>
+    <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Somnia ↗</span> · Shared agent memory<br/>Turns completed agent sessions into searchable memories and handoff checkpoints while your agents sleep.</p>
   </a>
 </div>
 
-## What I took away
+<h2 id="takeaways">What I took away</h2>
 
-Building Symphony convinced me of one thing: **the harness shapes the agent as much as the model does.** The model is the part I can swap with one config string. The harness is where all the design decisions live: what to remember, what to forget, what to allow, and what to show.
+Building Symphony convinced me of one principle: **the harness shapes the agent as much as the model does.** Models are swappable with a single config string. The harness holds every real engineering decision—what enters context, what gets compacted, what requires approval, and what every client sees.
 
-And once you separate the generic parts from the task-specific ones, a new agent stops being a new project. It's a new set of tools and a new prompt.
+Once you isolate those generic mechanics from task-specific tools and prompts, building a new agent stops being a rewrite.
 
-Symphony is open source on [GitHub](https://github.com/Sarthakischauhan/symphony), and you can install it with `pip install symphony-code`. There's a [project page](/projects/symphony) with demos. If you build an agent on it, I'd love to see what you make.
+Symphony is open source on [GitHub](https://github.com/Sarthakischauhan/symphony) (Python 3.11+ and a configured model provider required). Install it with `pip install symphony-code` or see the [Symphony project page](/projects/symphony) for demos, `uv` one-line setup, and editor configuration.
 
 </div>

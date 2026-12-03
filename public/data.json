@@ -54,7 +54,7 @@
     {
       "title": "A visual guide to agent harnesses",
       "date_posted": "2026-12-03",
-      "tags": ["Agents", "Engineering"],
+      "tags": ["Agents", "Engineering", "7 min read"],
       "desc": "What sits around the model, how each piece works, and how one harness becomes many agents.",
       "slug": "symphony-harness"
     },

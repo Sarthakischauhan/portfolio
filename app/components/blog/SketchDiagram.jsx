@@ -156,19 +156,64 @@ export default function SketchDiagram({ chart, caption, steps, interval = 1640 }
     };
   }, [chart, id]);
 
+  const stepNote = animated ? steps[index]?.note : null;
+
+  const stepBy = (delta) => {
+    setPlaying(false);
+    setIndex((i) => (i + delta + steps.length) % steps.length);
+  };
+
   return (
     <figure className="not-prose my-8 space-y-3" ref={frame}>
-      <div className="overflow-x-auto rounded-[3px] border border-white/10 bg-[#0d0d0d] p-4">
-        {error ? (
-          <pre className="whitespace-pre-wrap text-xs text-red-300">{error}</pre>
-        ) : svg ? (
-          <div
-            ref={holder}
-            className="sketch-diagram flex justify-center"
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
-        ) : (
-          <div className="h-48 animate-pulse rounded-[3px] bg-white/5" />
+      <div className="overflow-hidden rounded-[3px] border border-white/10 bg-[#0d0d0d]">
+        <div className="overflow-x-auto p-4">
+          {error ? (
+            <pre className="whitespace-pre-wrap text-xs text-red-300">{error}</pre>
+          ) : svg ? (
+            <div
+              ref={holder}
+              className="sketch-diagram flex justify-center"
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+          ) : (
+            <div className="h-48 animate-pulse rounded-[3px] bg-white/5" />
+          )}
+        </div>
+        {animated && svg && stepNote && (
+          <div className="flex items-start justify-between gap-3 border-t border-white/10 bg-[#0a0a0a] px-4 py-2.5 text-[11px] leading-relaxed text-white/70">
+            <p className="min-h-[2.25rem] flex-1" aria-live="polite">
+              <span className="mr-2 font-mono text-[10px] text-[#cda059]">
+                {index + 1}/{steps.length}
+              </span>
+              {stepNote}
+            </p>
+            <div className="flex shrink-0 items-center gap-1 pt-0.5 font-mono text-[11px] text-white/40">
+              <button
+                type="button"
+                onClick={() => stepBy(-1)}
+                aria-label="Previous step"
+                className="px-1 transition-colors hover:text-white"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                aria-label={playing ? "Pause steps" : "Play steps"}
+                className="px-1 text-[10px] transition-colors hover:text-white"
+              >
+                {playing ? "pause" : "play"}
+              </button>
+              <button
+                type="button"
+                onClick={() => stepBy(1)}
+                aria-label="Next step"
+                className="px-1 transition-colors hover:text-white"
+              >
+                ›
+              </button>
+            </div>
+          </div>
         )}
       </div>
       {caption && (
