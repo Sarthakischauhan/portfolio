@@ -70,15 +70,22 @@ const SCREENS = [
 ];
 
 // Vertical stack: harness on the left, a spine of events, one row per screen.
-const ROW = 84; // row pitch
-const TOP = 22; // first row top
-const SCALE = 0.5; // screens drawn at 56% so the tallest (116) is ~65px
+const ROW = 72; // row pitch
+const TOP = 18; // first row top
+const SCALE = 0.5; // screens drawn at half size so the tallest (116) is 58px
+const LABEL_W = 84; // room for the longest name, "Zed (ACP)"
 
+// The whole drawing is centred in the frame so neither side is left empty.
 function layout(width) {
   const narrow = width < 420;
-  const harness = { x: 14, y: TOP + ROW * 2 - 32, w: narrow ? 100 : 140, h: 64 };
-  const spineX = harness.x + harness.w + (narrow ? 18 : 30);
-  const deviceX = spineX + (narrow ? 22 : 30);
+  const harnessW = narrow ? 100 : 140;
+  const toSpine = narrow ? 18 : 30;
+  const toDevice = narrow ? 22 : 30;
+  const content = harnessW + toSpine + toDevice + 176 * SCALE + 14 + LABEL_W;
+  const left = Math.max(12, (width - content) / 2);
+  const harness = { x: left, y: TOP + ROW * 2 - 32, w: harnessW, h: 64 };
+  const spineX = harness.x + harness.w + toSpine;
+  const deviceX = spineX + toDevice;
   const rows = SCREENS.map((_, i) => TOP + ROW * i + ROW / 2);
   const height = TOP * 2 + ROW * SCREENS.length;
   return { narrow, harness, spineX, deviceX, rows, height };
