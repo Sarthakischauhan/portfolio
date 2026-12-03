@@ -1,4 +1,4 @@
-import { BlogHeader } from "../app/components";
+import { BlogHeader, CodeSnippet } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
@@ -233,28 +233,176 @@ flowchart TB
 
 ### Porting it yourself
 
-Say you want an agent that triages support tickets. You don't need a new framework. You need answers to four questions:
+Here's the claim I want to back up: **a new agent is four decisions and about forty lines.** No new loop, no new framework.
+
+To show it, I'll build a support agent that triages tickets. It reads a ticket, checks the help docs, and drafts a reply. The important rule is that **it is never allowed to send anything.** A person approves every reply.
 
 <SketchDiagram
-  caption="Four questions turn a generic harness into a specific agent."
+  caption="Four decisions. Everything else comes with the harness."
   chart={`
 flowchart TB
-  A["1. What can it touch?<br/>→ tools"] --> B["2. Who is it?<br/>→ system prompt"]
-  B --> C["3. What must it never do?<br/>→ guardrails + limits"]
-  C --> D["4. Where do people see it?<br/>→ an event listener"]
-  classDef step fill:#171717,stroke:#A3A3A3,color:#EDEDED
-  class A,B,C,D step
+  subgraph You["What you write"]
+    direction LR
+    A["Tools"] ~~~ B["Prompt"] ~~~ C["Guardrail"] ~~~ D["Listener"]
+  end
+  subgraph H["What the harness gives you"]
+    direction TB
+    E["loop + stop rules · context + compaction"]
+    F["bad-call recovery · cancel + limits · events"]
+    E ~~~ F
+  end
+  You --> H
+  classDef mine fill:#171717,stroke:#cda059,color:#EDEDED
+  classDef free fill:#12160f,stroke:#799e7c,color:#EDEDED
+  class A,B,C,D mine
+  class E,F free
 `}
 />
 
-For the support agent:
+**1. Tools: what can it touch?** A tool is a plain Python function. The harness reads the name, the docstring, and the arguments, and turns them into the schema the model sees. You don't write any JSON by hand.
 
-1. **Tools:** read a ticket, search the help docs, draft a reply.
-2. **Prompt:** be concise, escalate billing issues.
-3. **Guardrails:** it can draft but never send, and a person approves every reply.
-4. **Screen:** stream its events into your existing dashboard.
+<CodeSnippet>
+```python
+from core_harness import Tool
 
-Everything that makes it reliable is inherited, not rebuilt: knowing when to stop, staying inside the context window, recovering from bad tool calls, being cancellable mid-thought, and leaving a clear record.
+def read_ticket(ticket_id: str) -> str:
+    """Return the customer's message for a ticket."""
+    return tickets.get(ticket_id)
+
+def search_docs(query: str) -> str:
+    """Search the help center."""
+    return help_center.search(query)
+
+def draft_reply(ticket_id: str, body: str) -> str:
+    """Save a reply as a draft for a person to review."""
+    return drafts.save(ticket_id, body)
+
+def send_reply(ticket_id: str, body: str) -> str:
+    """Send a reply to the customer."""
+    return mailer.send(ticket_id, body)
+
+tools = [Tool(read_ticket), Tool(search_docs), Tool(draft_reply), Tool(send_reply)]
+```
+</CodeSnippet>
+
+I left `send_reply` in on purpose. In real systems the dangerous tool is usually already there, so the guardrail has to hold even when the model can see it.
+
+**2. Prompt: who is it?** Keep it short. The prompt sets the job. It doesn't need to explain how tools work, because the harness already shows the model every tool's schema.
+
+<CodeSnippet>
+```python
+PROMPT = "You triage support tickets. Read the ticket, check the docs, and draft a reply."
+```
+</CodeSnippet>
+
+**3. Guardrail: what must it never do?** This is the part people usually put in the prompt ("please don't send emails"). Prompts are suggestions. A guardrail is code. Every tool call goes through each add-on's `before_tool` hook first, and if a hook returns a reason, the call is refused before the tool runs.
+
+<CodeSnippet>
+```python
+from core_harness import Addon
+
+class DraftOnly(Addon):
+    async def before_tool(self, *, tool_name, **_):
+        if tool_name == "send_reply":
+            return "Needs a human. Save a draft."
+```
+</CodeSnippet>
+
+The refusal isn't a crash. It goes back to the model as an error result, the same way a bad argument would, so the model reads it and changes course.
+
+**4. Screen: where do people see it?** Subscribe to the event stream. This is the same stream the terminal, the editor, and the browser in the earlier figure draw from. Your dashboard is just one more listener.
+
+<CodeSnippet>
+```python
+from core_harness import (CoreHarness, EventSink,
+                          HarnessConfig)
+
+sink = EventSink()
+sink.subscribe(lambda kind, data: dashboard.push(kind, data))
+
+agent = CoreHarness(
+    registry=registry,   # OpenAI, Anthropic, Gemini...
+    model_id="openai:gpt-5.4-mini",
+    system_prompt=PROMPT,
+    tools=tools,
+    addons=[DraftOnly()],
+    config=HarnessConfig(max_turns=8),
+    sink=sink,
+)
+result = await agent.run("Handle ticket T-101")
+```
+</CodeSnippet>
+
+### What actually happens
+
+I ran exactly this with a scripted stand-in for the model, so it was repeatable with no API key. I made the model misbehave on purpose: on its third turn it tries to send the reply directly.
+
+<SketchDiagram
+  caption="A real run. The guardrail refuses the send, and the model recovers on its own."
+  chart={`
+sequenceDiagram
+  participant M as Model
+  participant H as Harness
+  participant G as DraftOnly
+  participant T as Tools
+  M->>H: read_ticket(T-101)
+  H->>G: before_tool
+  G-->>H: ok
+  H->>T: run
+  T-->>M: "charged twice for March"
+  M->>H: search_docs("double charge")
+  H->>T: run
+  T-->>M: "refunded within 5 days"
+  M->>H: send_reply(...)
+  H->>G: before_tool
+  G-->>H: "Needs a human"
+  H-->>M: error: Needs a human
+  M->>H: draft_reply(...)
+  H->>T: run
+  T-->>M: "draft saved"
+  M->>H: "Drafted a refund reply."
+`}
+/>
+
+The run record:
+
+<CodeSnippet>
+```text
+read_ticket   success
+search_docs   success
+send_reply    error    ← refused, never ran
+draft_reply   success
+answer: Drafted a refund reply for T-101.
+```
+</CodeSnippet>
+
+Look at what I didn't write. I didn't write a loop that decides when to stop, retry handling, a turn limit, or context trimming for a long ticket thread. I also didn't write the event stream that feeds the dashboard: run and turn start and end, each tool call and result, token usage. All of that came from the harness.
+
+### The same four decisions, three times
+
+This isn't just a demo. The browser agent in the repo is a real port, and the coding agent is the biggest one. Here's how each answers the same four questions:
+
+<div className="not-prose my-6 overflow-x-auto">
+<table className="w-full text-left text-[13px] leading-relaxed text-white/80">
+<thead className="text-white"><tr className="border-b border-white/15"><th className="py-2 pr-3 font-medium"></th><th className="py-2 pr-3 font-medium">Coding agent</th><th className="py-2 pr-3 font-medium">Browser agent</th><th className="py-2 font-medium">Support agent</th></tr></thead>
+<tbody>
+<tr className="border-b border-white/10 align-top"><td className="py-2 pr-3 text-white">Tools</td><td className="py-2 pr-3">read, write, patch, search, bash, web search</td><td className="py-2 pr-3">observe the page, click, type, scroll, select, wait</td><td className="py-2">read ticket, search docs, draft, send</td></tr>
+<tr className="border-b border-white/10 align-top"><td className="py-2 pr-3 text-white">Prompt</td><td className="py-2 pr-3">careful engineer in a repo</td><td className="py-2 pr-3">reach one goal on one page</td><td className="py-2">triage and draft</td></tr>
+<tr className="border-b border-white/10 align-top"><td className="py-2 pr-3 text-white">Guardrail</td><td className="py-2 pr-3">ask before risky shell commands and edits</td><td className="py-2 pr-3">http(s) pages only, secrets masked when the page is read back, turn cap</td><td className="py-2">never send</td></tr>
+<tr className="align-top"><td className="py-2 pr-3 text-white">Screen</td><td className="py-2 pr-3">terminal, editor, web</td><td className="py-2 pr-3">the command line</td><td className="py-2">your dashboard</td></tr>
+</tbody>
+</table>
+</div>
+
+Everything in that table is specific to its task. Everything not in it, like the loop, context handling, compaction, sub-agents, limits, and events, is shared.
+
+### When this isn't enough
+
+Some honest limits on the "forty lines" claim:
+
+- **Long-running work across days** needs persistence. The harness has a persistence hook, but you still decide where sessions live.
+- **Tools that change the outside world** need more than a name check in `before_tool`. For anything with real stakes, put the approval step in front of a person, the way the coding agent does.
+- **Tasks that need several agents** can spawn sub-agents with their own limits. Then you also decide what each child inherits, such as approvals, memory, and compaction.
 
 ## What I took away
 
