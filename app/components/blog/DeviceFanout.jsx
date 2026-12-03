@@ -152,7 +152,7 @@ export default function DeviceFanout({ caption }) {
             Symphony harness
           </text>
           <text x={width / 2} y="72" textAnchor="middle" fill={DIM} fontFamily="Kalam, cursive" fontSize="12">
-            same loop · same tools · same memory
+            one event stream · many form factors
           </text>
           <text x={width / 2 + 12} y="122" fill={WIRE} fontFamily="Kalam, cursive" fontSize="13">
             events
@@ -166,7 +166,7 @@ export default function DeviceFanout({ caption }) {
             fontSize="13"
             style={{ opacity: visible ? 1 : 0, transition: "opacity 300ms" }}
           >
-            {`rendered in ${screen.label}: ${screen.name}`}
+            {`form factor: ${screen.name}`}
           </text>
         </svg>
       </div>

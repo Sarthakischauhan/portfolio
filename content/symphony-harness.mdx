@@ -15,7 +15,7 @@ import DeviceFanout from "../app/components/blog/DeviceFanout";
 
 I've spent the last few months building my own agent harness, [Symphony](https://github.com/Sarthakischauhan/symphony). This post explains what I learned along the way.
 
-This isn't a tour of my codebase. It's a walk through the parts every harness has to solve: the loop, tools, context, memory, subagents, guardrails, and interfaces. I'll use Symphony as the running example, and end with the part I find most interesting: **taking one harness and turning it into agents for completely different tasks.**
+This isn't a tour of my codebase. It's a walk through the parts every harness has to solve: the run cycle, tools, context, memory, subagents, guardrails, and interfaces. I'll use Symphony as the running example, and end with the part I find most interesting: **taking one harness and turning it into agents for completely different tasks.**
 
 </div>
 
@@ -42,12 +42,12 @@ flowchart TB
 
 The harness builds the prompt, runs tools, saves the conversation, enforces limits, and decides what the model gets to see. Put the same model in two different harnesses and you get two different agents. That's why I think the harness deserves as much attention as the model.
 
-## 1. The loop
+## 1. The run cycle
 
-At its core, every harness is a loop. Ask the model what to do, do it, show it the result, and repeat until it stops asking.
+At its core, every harness runs one cycle. Ask the model what to do, do it, show it the result, and repeat until it stops asking.
 
 <SketchDiagram
-  caption="The agent loop. Everything else is decoration on this."
+  caption="The run cycle. Everything else is decoration on this."
   steps={[
     { nodes: ["T", "A"], edges: ["T_A"], note: "A task arrives. The harness asks the model what to do." },
     { nodes: ["A", "D"], edges: ["A_D"], note: "Did the model ask for a tool?" },
@@ -114,12 +114,12 @@ Every harness picks a different trade-off here. Compact early and you lose detai
 Context is short-term memory. It disappears when the session ends. To make an agent better over time, the harness needs long-term memory that survives across sessions.
 
 <SketchDiagram
-  caption="Learning loop: reflect after a run, recall before the next one."
+  caption="Learning cycle: reflect after a run, recall before the next one."
   steps={[
     { nodes: ["R", "X"], edges: ["R_X"], note: "A run finishes. In the background, the model reflects on it." },
     { nodes: ["X", "M"], edges: ["X_M"], note: "Lessons worth keeping are written to memory files." },
     { nodes: ["M", "N"], edges: ["M_N"], note: "Next run: the relevant memories are added to the context." },
-    { nodes: ["N", "R"], edges: ["N_R"], note: "That run finishes too, and the loop repeats." },
+    { nodes: ["N", "R"], edges: ["N_R"], note: "That run finishes too, and the cycle repeats." },
   ]}
   chart={`
 flowchart TB
@@ -158,9 +158,9 @@ flowchart TB
   AW -- "short answer" --> Q["results inbox"]
   BW -- "short answer" --> Q
   Q -- "next turn" --> P2(["parent continues<br/>with 2 short answers"])
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  classDef core fill:#1f2a20,stroke:#799e7c,color:#EDEDED
   classDef child fill:#1a2826,stroke:#5a9a95,color:#EDEDED
-  class P,P2 loop
+  class P,P2 core
   class A,B,AW,BW child
 `}
 />
@@ -188,30 +188,30 @@ flowchart TB
 
 Symphony's coding agent asks before writing files or running shell commands, unless you've allowed them. Rules match the actual path, so a sneaky `../` can't slip past one. I'm careful about wording here, though: this is an approval layer, **not a sandbox**. Being honest about what a guardrail doesn't protect against matters as much as building it.
 
-## 7. One loop, many screens
+## 7. One event stream, multiple form factors
 
 An agent is useful in more than one place: a terminal, a browser tab, a code editor, another program. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
 
-<DeviceFanout caption="One harness, many screens. The screen only draws; the harness does the work." />
+<DeviceFanout caption="One event stream, multiple form factors. Each one only draws; the harness does the work." />
 
 The terminal UI, the web app, editor integrations, and the HTTP server are all just listeners. Adding a new screen doesn't touch the agent at all.
 
 ## Porting one harness to different tasks
 
-Here's what I think matters most. Look back at sections 1 to 7: **none of them are about coding.** The loop, limits, context management, subagents, guardrail hooks, and events work the same for any task.
+Here's what I think matters most. Look back at sections 1 to 7: **none of them are about coding.** The run cycle, limits, context management, subagents, guardrail hooks, and events work the same for any task.
 
-So a generic harness is a supporting framework, not a coding tool. The coding agent is just one product on top of it. The same loop also carries two products that don't edit code at all:
+So a generic harness is a supporting framework, not a coding tool. The coding agent is just one product on top of it. The same harness also carries two products that don't edit code at all:
 
 <SketchDiagram
   caption="One harness, three products. Only the tools and the prompt change."
   chart={`
 flowchart TB
-  K["generic harness<br/>loop · context · events"] --> C["💻 coding agent<br/>reads and edits files"]
+  K["generic harness<br/>runs · context · events"] --> C["💻 coding agent<br/>reads and edits files"]
   K --> V["🎙️ voice assistant<br/>talks, delegates work"]
   K --> D["🌙 dreaming agent<br/>turns sessions into memory"]
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  classDef core fill:#1f2a20,stroke:#799e7c,color:#EDEDED
   classDef prod fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class K loop
+  class K core
   class C,V,D prod
 `}
 />
@@ -233,7 +233,7 @@ flowchart TB
 
 ### Porting it yourself
 
-Here's the claim I want to back up: **a new agent is four decisions and about forty lines.** No new loop, no new framework.
+Here's the claim I want to back up: **a new agent is four decisions and about forty lines.** No new runtime, no new framework.
 
 To show it, I'll build a support agent that triages tickets. It reads a ticket, checks the help docs, and drafts a reply. The important rule is that **it is never allowed to send anything.** A person approves every reply.
 
@@ -247,7 +247,7 @@ flowchart TB
   end
   subgraph H["What the harness gives you"]
     direction TB
-    E["loop + stop rules · context + compaction"]
+    E["run cycle + stop rules · context + compaction"]
     F["bad-call recovery · cancel + limits · events"]
     E ~~~ F
   end
@@ -376,7 +376,7 @@ answer: Drafted a refund reply for T-101.
 ```
 </CodeSnippet>
 
-Look at what I didn't write. I didn't write a loop that decides when to stop, retry handling, a turn limit, or context trimming for a long ticket thread. I also didn't write the event stream that feeds the dashboard: run and turn start and end, each tool call and result, token usage. All of that came from the harness.
+Look at what I didn't write. I didn't write code that decides when to stop, retry handling, a turn limit, or context trimming for a long ticket thread. I also didn't write the event stream that feeds the dashboard: run and turn start and end, each tool call and result, token usage. All of that came from the harness.
 
 ### The same four decisions, three times
 
@@ -394,7 +394,7 @@ This isn't just a demo. The browser agent in the repo is a real port, and the co
 </table>
 </div>
 
-Everything in that table is specific to its task. Everything not in it, like the loop, context handling, compaction, sub-agents, limits, and events, is shared.
+Everything in that table is specific to its task. Everything not in it, like the run cycle, context handling, compaction, sub-agents, limits, and events, is shared.
 
 ### When this isn't enough
 
