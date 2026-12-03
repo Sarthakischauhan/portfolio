@@ -2,7 +2,8 @@ import { BlogHeader } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
-import Code from "../app/components/blog/Code";
+import EventStream from "../app/components/blog/EventStream";
+import ProductTable from "../app/components/blog/ProductTable";
 
 <BlogHeader date='2026-12-03'>
   # A visual guide to agent harnesses
@@ -223,11 +224,7 @@ Symphony's coding agent prompts before writing files or running shell commands u
 
 An agent harness should never print directly to stdout or assume a single screen. Symphony emits structured **events** for everything that happens—turns starting, text streaming, tool calls running, and token usage updating.
 
-<Code language="json">{`
-{"event": "turn_started", "turn": 2, "message_count": 6}
-{"event": "tool_execution_started", "tool_name": "read_file", "arguments": {"path": "README.md"}}
-{"event": "usage", "turn": 2, "input_tokens": 11420, "output_tokens": 318}
-`}</Code>
+<EventStream caption="Every turn, tool call, and usage update flows down the stream as structured events." />
 
 <DeviceFanout caption="One event stream, multiple interfaces. Clients only render events; the harness does the work." />
 
@@ -253,34 +250,7 @@ flowchart TB
 `}
 />
 
-<div className="not-prose my-6 overflow-x-auto rounded-[3px] border border-white/10 bg-[#0d0d0d]">
-  <table className="w-full border-collapse text-left text-xs leading-relaxed">
-    <thead>
-      <tr className="border-b border-white/10 font-mono text-[10px] uppercase tracking-wider text-white/45">
-        <th className="px-3.5 py-2.5 font-medium">Product</th>
-        <th className="px-3.5 py-2.5 font-medium">Shared harness</th>
-        <th className="px-3.5 py-2.5 font-medium">What changes</th>
-      </tr>
-    </thead>
-    <tbody className="divide-y divide-white/10 text-white/75">
-      <tr>
-        <td className="px-3.5 py-2.5 font-medium text-white">Symphony Code</td>
-        <td className="px-3.5 py-2.5">Loop, compaction, hooks, events</td>
-        <td className="px-3.5 py-2.5">File/shell tools, workspace approvals, TUI / ACP / Web</td>
-      </tr>
-      <tr>
-        <td className="px-3.5 py-2.5 font-medium text-white">Osmo</td>
-        <td className="px-3.5 py-2.5">Same runtime &amp; delegation</td>
-        <td className="px-3.5 py-2.5">Live voice, notes canvas, background research</td>
-      </tr>
-      <tr>
-        <td className="px-3.5 py-2.5 font-medium text-white">Somnia</td>
-        <td className="px-3.5 py-2.5">Same reflection &amp; memory loop</td>
-        <td className="px-3.5 py-2.5">Scheduled dreaming passes, cross-agent handoffs</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<ProductTable />
 
 - **A voice workspace.** [Osmo](https://osmo.sarchauhan.dev) is a voice-first assistant you run locally. You talk, Osmo answers immediately, and when a question needs deep work it delegates to a background agent while the conversation continues. The harness underneath is unchanged—the tools are voice, a notes canvas, and background runs instead of file patches.
 - **A dreaming agent.** [Somnia](https://somnia.sarchauhan.dev) is shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint so the next agent starts with context. It extracts the memory cycle from Section 4 into a standalone service shared across agents.
