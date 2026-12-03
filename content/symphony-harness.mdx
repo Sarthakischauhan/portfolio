@@ -335,7 +335,7 @@ result = await agent.run("Handle ticket T-101")
 
 ### What actually happens
 
-I ran exactly this with a scripted stand-in for the model, so it was repeatable with no API key. I made the model misbehave on purpose: on its third turn it tries to send the reply directly.
+I ran this code with fake ticket data and a scripted stand-in for the model, so it was repeatable with no API key. I made the model misbehave on purpose: on its third turn it tries to send the reply directly.
 
 <SketchDiagram
   caption="A real run. The guardrail refuses the send, and the model recovers on its own."
