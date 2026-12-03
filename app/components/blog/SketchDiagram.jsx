@@ -158,7 +158,7 @@ export default function SketchDiagram({ chart, caption, steps, interval = 1640 }
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frame}>
-      <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0d0d0d] p-4">
+      <div className="overflow-x-auto rounded-[3px] border border-white/10 bg-[#0d0d0d] p-4">
         {error ? (
           <pre className="whitespace-pre-wrap text-xs text-red-300">{error}</pre>
         ) : svg ? (
@@ -168,7 +168,7 @@ export default function SketchDiagram({ chart, caption, steps, interval = 1640 }
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : (
-          <div className="h-48 animate-pulse rounded-lg bg-white/5" />
+          <div className="h-48 animate-pulse rounded-[3px] bg-white/5" />
         )}
       </div>
       {caption && (
