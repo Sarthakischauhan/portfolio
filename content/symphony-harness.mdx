@@ -1,7 +1,4 @@
 import { BlogHeader } from "../app/components";
-import Code from "../app/components/blog/Code";
-import SketchPair from "../app/components/blog/SketchPair";
-import { sqlAgent, sqlRun } from "./symphony-harness-code";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
@@ -233,48 +230,6 @@ flowchart TB
     <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Somnia ↗</span> · 1 min read<br/>While agents sleep, it dreams their sessions into memories and a checkpoint the next agent picks up.</p>
   </a>
 </div>
-
-### Porting it yourself
-
-The parts above aren't specific to coding, so a new agent should be cheap. To check, I built one the post hasn't covered: **a data analyst that answers questions from a SQL database.** The one rule that matters is that it can read the data and must never change it.
-
-It takes one tool, one guardrail, and one call.
-
-<Code>{sqlAgent}</Code>
-
-The tool is a plain function, and the harness builds its schema from the signature and docstring. The guardrail is code, not a line in the prompt. Every call passes through `before_tool` before it runs, and a returned reason blocks it.
-
-I ran it against a real SQLite table, with a scripted model that tries something destructive first:
-
-<SketchPair>
-<SketchDiagram
-  caption="What I wrote."
-  chart={`
-flowchart TB
-  T["query(sql)<br/>one tool"] --> G["ReadOnly<br/>one guardrail"]
-  G --> P["one-line prompt"]
-  classDef mine fill:#171717,stroke:#cda059,color:#EDEDED
-  class T,G,P mine
-`}
-/>
-<SketchDiagram
-  caption="What happened."
-  chart={`
-flowchart TB
-  D["DELETE ... total < 50"] -->|refused| R["model reads the error"]
-  R --> S["SELECT region, SUM(total)"]
-  S -->|ran| A["APAC leads with 200"]
-  classDef bad fill:#2a1717,stroke:#db6767,color:#EDEDED
-  classDef ok fill:#12160f,stroke:#799e7c,color:#EDEDED
-  class D bad
-  class S,A ok
-`}
-/>
-</SketchPair>
-
-<Code>{sqlRun}</Code>
-
-The delete never ran, and all four rows are still there. The refusal went back to the model as an ordinary tool error, so it corrected itself and answered. I didn't write the run cycle, the stop rule, turn limits, error recovery, or the event stream. Plug a listener into the sink and the same run shows up in the terminal, the editor, or a dashboard.
 
 ## What I took away
 
