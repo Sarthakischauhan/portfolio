@@ -17,6 +17,8 @@ This isn't a tour of my codebase. It's a walk through the parts every harness ha
 
 </div>
 
+<div className="[&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-white/40">
+
 ## The model is not the agent
 
 An LLM is text in, text out. It can't open a file, click a button, or remember yesterday. It doesn't even know a conversation happened unless someone sends it the whole history again.
@@ -269,12 +271,39 @@ flowchart TB
 `}
 />
 
-| | Coding agent | Browser agent |
-| --- | --- | --- |
-| **Tools** | read, edit, search, shell, web search | look at page, click, type, scroll |
-| **Prompt** | "you're working in this repo" | "you're operating this web page" |
-| **Policies** | ask before writes and commands | step limit, http(s) only |
-| **Extras** | memory, sessions, terminal UI | none needed |
+<div className="not-prose my-6 overflow-x-auto rounded-xl border border-white/10">
+  <table className="w-full border-collapse text-left text-xs leading-relaxed">
+    <thead className="bg-white/[0.04] text-white">
+      <tr>
+        <th className="w-24 px-3 py-2 font-medium"></th>
+        <th className="px-3 py-2 font-medium">💻 Coding agent</th>
+        <th className="px-3 py-2 font-medium">🌐 Browser agent</th>
+      </tr>
+    </thead>
+    <tbody className="text-white/75">
+      <tr className="border-t border-white/10">
+        <th className="px-3 py-2 font-medium text-[#cda059]">Tools</th>
+        <td className="px-3 py-2">read, edit, search, shell, web search</td>
+        <td className="px-3 py-2">look at page, click, type, scroll</td>
+      </tr>
+      <tr className="border-t border-white/10">
+        <th className="px-3 py-2 font-medium text-[#cda059]">Prompt</th>
+        <td className="px-3 py-2">"you're working in this repo"</td>
+        <td className="px-3 py-2">"you're operating this web page"</td>
+      </tr>
+      <tr className="border-t border-white/10">
+        <th className="px-3 py-2 font-medium text-[#cda059]">Policies</th>
+        <td className="px-3 py-2">ask before writes and commands</td>
+        <td className="px-3 py-2">step limit, http(s) only</td>
+      </tr>
+      <tr className="border-t border-white/10">
+        <th className="px-3 py-2 font-medium text-[#cda059]">Extras</th>
+        <td className="px-3 py-2">memory, sessions, terminal UI</td>
+        <td className="px-3 py-2">none needed</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 The browser agent is under a thousand lines, because it doesn't build a loop, retries, streaming, limits, or events. It describes what a page action looks like and borrows everything else.
 
@@ -310,3 +339,5 @@ Building Symphony convinced me of one thing: **the harness shapes the agent as m
 And once you separate the generic parts from the task-specific ones, a new agent stops being a new project. It's a new set of tools and a new prompt.
 
 Symphony is open source on [GitHub](https://github.com/Sarthakischauhan/symphony), and you can install it with `pip install symphony-code`. There's a [project page](/projects/symphony) with demos. If you build an agent on it, I'd love to see what you make.
+
+</div>
