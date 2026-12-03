@@ -127,7 +127,7 @@ export default function DeviceFanout({ caption }) {
   const { centers, height: HEIGHT } = layout(width);
 
   return (
-    <figure className="not-prose my-8 space-y-3">
+    <figure className="not-prose my-8 space-y-3 lg:-mx-24">
       <div ref={ref} className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d]">
         <canvas ref={canvasRef} aria-hidden="true" style={{ width: "100%", height: "auto", aspectRatio: `${width} / ${HEIGHT}` }} />
         <svg

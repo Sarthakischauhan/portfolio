@@ -157,7 +157,7 @@ export default function SketchDiagram({ chart, caption, steps, interval = 1640 }
   }, [chart, id]);
 
   return (
-    <figure className="not-prose my-8 space-y-3" ref={frame}>
+    <figure className="not-prose my-8 space-y-3 lg:-mx-24" ref={frame}>
       <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0d0d0d] p-4">
         {error ? (
           <pre className="whitespace-pre-wrap text-xs text-red-300">{error}</pre>
