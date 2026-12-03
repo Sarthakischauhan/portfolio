@@ -190,11 +190,11 @@ Symphony's coding agent asks before writing files or running shell commands, unl
 
 ## 7. One event stream, multiple form factors
 
-An agent is useful in more than one place: a terminal, a browser tab, a code editor, another program. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
+The same agent should run wherever you are: a terminal UI, Zed over ACP, the web, and your phone. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
 
 <DeviceFanout caption="One event stream, multiple form factors. Each one only draws; the harness does the work." />
 
-The terminal UI, the web app, editor integrations, and the HTTP server are all just listeners. Adding a new screen doesn't touch the agent at all.
+The TUI, Zed (through ACP), and the web app are all just listeners on that stream, and a mobile client is one more. Adding a form factor doesn't touch the agent at all.
 
 ## Porting one harness to different tasks
 

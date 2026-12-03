@@ -22,7 +22,7 @@ const draw = (rc, op, ...args) => {
 // Each screen is drawn around (0, 0) at its natural size, then scaled into its slot.
 const SCREENS = [
   {
-    name: "Symphony TUI",
+    name: "TUI",
     size: [150, 104],
     paint(rc, o) {
       draw(rc, "rectangle", 0, 0, 150, 104, { ...o, fill: "#12160f", fillStyle: "solid" });
@@ -35,7 +35,7 @@ const SCREENS = [
     },
   },
   {
-    name: "Zed, via ACP",
+    name: "Zed (ACP)",
     size: [168, 112],
     paint(rc, o) {
       draw(rc, "rectangle", 0, 0, 168, 112, { ...o, fill: "#10131a", fillStyle: "solid" });
@@ -46,7 +46,7 @@ const SCREENS = [
     },
   },
   {
-    name: "Symphony Web",
+    name: "Web",
     size: [176, 116],
     paint(rc, o) {
       draw(rc, "rectangle", 0, 0, 176, 116, { ...o, fill: "#141210", fillStyle: "solid" });
@@ -57,12 +57,23 @@ const SCREENS = [
       [38, 54, 70, 86].forEach((dy, i) => draw(rc, "line", 94, dy, 164 - (i % 2) * 24, dy, { ...o, stroke: DIM, strokeWidth: 1.1 }));
     },
   },
+  {
+    name: "Mobile",
+    size: [70, 116],
+    paint(rc, o) {
+      draw(rc, "rectangle", 0, 0, 70, 116, { ...o, fill: "#141018", fillStyle: "solid" });
+      draw(rc, "rectangle", 6, 14, 58, 84, { ...o, stroke: DIM, strokeWidth: 1 });
+      [26, 40, 54, 68].forEach((dy, i) => draw(rc, "line", 13, dy, 57 - (i % 2) * 14, dy, { ...o, stroke: DIM, strokeWidth: 1 }));
+      draw(rc, "line", 26, 7, 44, 7, { ...o, stroke: DIM, strokeWidth: 1.2 });
+      draw(rc, "circle", 35, 107, 7, { ...o, strokeWidth: 1 });
+    },
+  },
 ];
 
 // Slot centres and a shared scale so three screens always fit side by side.
 function layout(width) {
   const slot = width / SCREENS.length;
-  const scale = Math.min(0.95, (slot - 32) / 176);
+  const scale = Math.min(0.85, (slot - 20) / 176);
   return { centers: SCREENS.map((_, i) => slot * (i + 0.5)), scale, height: heightFor(scale) };
 }
 
@@ -134,7 +145,7 @@ export default function DeviceFanout({ caption }) {
           viewBox={`0 0 ${width} ${HEIGHT}`}
           className="absolute inset-0 h-full w-full"
           role="img"
-          aria-label="One Symphony harness streaming the same events to a terminal, an editor and a browser"
+          aria-label="One Symphony harness streaming the same events to a terminal UI, Zed over ACP, the web and mobile"
         >
           <text x={width / 2} y="42" textAnchor="middle" fill={HARNESS} fontFamily="Kalam, cursive" fontSize="16" fontWeight="700">
             Symphony harness
