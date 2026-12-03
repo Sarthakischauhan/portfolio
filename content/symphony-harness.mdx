@@ -11,7 +11,7 @@ import SketchDiagram from "../app/components/blog/SketchDiagram";
 
 <div className="mt-10">
 
-Maarten Grootendorst recently wrote [A Visual Guide to Agent Harnesses](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses), comparing Pi, OpenCode, Hermes, and OpenClaw. It's a great read, and it made me want to explain what I learned building my own harness, [Symphony](https://github.com/Sarthakischauhan/symphony).
+I've spent the last few months building my own agent harness, [Symphony](https://github.com/Sarthakischauhan/symphony). This post explains what I learned along the way.
 
 This isn't a tour of my codebase. It's a walk through the parts every harness has to solve: the loop, tools, context, memory, subagents, guardrails, and interfaces. I'll use Symphony as the running example, and end with the part I find most interesting: **taking one harness and turning it into agents for completely different tasks.**
 
@@ -142,7 +142,7 @@ flowchart TB
 `}
 />
 
-Symphony does this in the background after each run. It asks the model to pick out lessons that aren't already in the code, like your preferences, corrections, and decisions. It stores them as markdown, per session and globally, much like Hermes's `MEMORY.md` and `USER.md` in Maarten's post.
+Symphony does this in the background after each run. It asks the model to pick out lessons that aren't already in the code, like your preferences, corrections, and decisions. It stores them as markdown, per session and globally, so you can open and edit them like any other note.
 
 The catch: memory is written by a model, so it can be wrong or stale. Treat it as hints, never as rules.
 
@@ -190,7 +190,7 @@ Symphony's coding agent asks before writing files or running shell commands, unl
 
 ## 7. One loop, many screens
 
-Maarten points out that OpenCode puts a server in front of its agent so different clients can share one session. Symphony solves the same problem one level lower: the harness never prints anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
+An agent is useful in more than one place: a terminal, a browser tab, a code editor, another program. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
 
 <SketchDiagram
   caption="Every interface reads the same event stream."
@@ -264,7 +264,7 @@ Everything that makes it reliable is inherited, not rebuilt: knowing when to sto
 
 ## What I took away
 
-Building Symphony convinced me of what Maarten's guide shows across four harnesses: **the harness shapes the agent as much as the model does.** The model is the part I can swap with one config string. The harness is where all the design decisions live: what to remember, what to forget, what to allow, and what to show.
+Building Symphony convinced me of one thing: **the harness shapes the agent as much as the model does.** The model is the part I can swap with one config string. The harness is where all the design decisions live: what to remember, what to forget, what to allow, and what to show.
 
 And once you separate the generic parts from the task-specific ones, a new agent stops being a new project. It's a new set of tools and a new prompt.
 
