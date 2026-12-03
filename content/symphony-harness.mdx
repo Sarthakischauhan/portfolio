@@ -1,6 +1,7 @@
 import { BlogHeader } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
+import DeviceFanout from "../app/components/blog/DeviceFanout";
 
 <BlogHeader date='2026-12-03'>
   # A visual guide to agent harnesses
@@ -191,19 +192,7 @@ Symphony's coding agent asks before writing files or running shell commands, unl
 
 An agent is useful in more than one place: a terminal, a browser tab, a code editor, another program. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
 
-<SketchDiagram
-  caption="Every interface reads the same event stream."
-  chart={`
-flowchart TB
-  H["harness"] --> E(["event stream"])
-  E --> T["terminal"]
-  E --> W["web app"]
-  E --> Z["code editors"]
-  E --> S["HTTP API"]
-  classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  class H,E loop
-`}
-/>
+<DeviceFanout caption="One harness, four screens. The clients only draw; the harness does the work." />
 
 The terminal UI, the web app, editor integrations, and the HTTP server are all just listeners. Adding a new screen doesn't touch the agent at all.
 
