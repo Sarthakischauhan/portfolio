@@ -192,7 +192,7 @@ Symphony's coding agent asks before writing files or running shell commands, unl
 
 An agent is useful in more than one place: a terminal, a browser tab, a code editor, another program. Symphony handles this by never letting the harness print anything. Everything it does becomes an **event**, like "turn started", "tool running", or "used 12k tokens".
 
-<DeviceFanout caption="One harness, four screens. The clients only draw; the harness does the work." />
+<DeviceFanout caption="One harness, many screens. The screen only draws; the harness does the work." />
 
 The terminal UI, the web app, editor integrations, and the HTTP server are all just listeners. Adding a new screen doesn't touch the agent at all.
 
@@ -222,11 +222,11 @@ flowchart TB
 
 <div className="not-prose my-8 space-y-8">
   <a href="https://osmo.sarchauhan.dev" className="block space-y-3">
-    <img src="/blog/osmo.webp" alt="Osmo, a voice assistant delegating work to Symphony" width="2560" height="920" className="h-auto w-full rounded-lg border border-white/10" />
+    <img src="/blog/osmo.webp" alt="Osmo, a voice assistant delegating work to Symphony" width="1600" height="1000" className="h-auto w-full rounded-lg border border-white/10" />
     <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Osmo ↗</span> · 1 min read<br/>You talk, it answers, and it hands the heavy work to a background agent without stopping the conversation.</p>
   </a>
   <a href="https://somnia.sarchauhan.dev" className="block space-y-3">
-    <img src="/blog/somnia.webp" alt="Somnia dashboard with session handoffs between agents" width="2560" height="408" className="h-auto w-full rounded-lg border border-white/10" />
+    <img src="/blog/somnia.webp" alt="Somnia dashboard with session handoffs between agents" width="960" height="540" className="h-auto w-full rounded-lg border border-white/10" />
     <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Somnia ↗</span> · 1 min read<br/>While agents sleep, it dreams their sessions into memories and a checkpoint the next agent picks up.</p>
   </a>
 </div>
