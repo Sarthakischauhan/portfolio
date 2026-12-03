@@ -44,6 +44,13 @@ At its core, every harness is a loop. Ask the model what to do, do it, show it t
 
 <SketchDiagram
   caption="The agent loop. Everything else is decoration on this."
+  steps={[
+    { nodes: ["T", "A"], edges: ["T_A"], note: "A task arrives. The harness asks the model what to do." },
+    { nodes: ["A", "D"], edges: ["A_D"], note: "Did the model ask for a tool?" },
+    { nodes: ["D", "R"], edges: ["D_R"], note: "Yes: the harness runs the tool." },
+    { nodes: ["R", "A"], edges: ["R_A"], note: "The result goes back, and the model is asked again." },
+    { nodes: ["D", "F"], edges: ["D_F"], note: "No more tools: the model's reply is the answer." },
+  ]}
   chart={`
 flowchart TB
   T(["task"]) --> A["ask the model"]
@@ -112,14 +119,32 @@ flowchart TB
 When the window is nearly full, the harness has to forget something. This is called **compaction**:
 
 <SketchDiagram
-  caption="Compaction: keep the recent turns, summarize the old ones."
+  caption="Compaction: keep the recent turns, summarize the old ones. Click a dot to step through."
+  steps={[
+    { nodes: ["W"], edges: [], note: "Every turn adds messages and tool results to the window." },
+    { nodes: ["W", "C"], edges: ["W_C"], note: "Before each turn, the harness checks how full the window is." },
+    { nodes: ["C", "G"], edges: ["C_G"], note: "Under the threshold: nothing happens, keep working." },
+    { nodes: ["C", "O", "R"], edges: ["C_O", "C_R"], note: "Over it: split history into old turns and recent turns." },
+    { nodes: ["O", "S"], edges: ["O_S"], note: "The model reads the old turns and writes a short summary." },
+    { nodes: ["S", "R", "N"], edges: ["S_N", "R_N"], note: "Summary + recent turns become the new, smaller history." },
+    { nodes: ["N", "G"], edges: ["N_G"], note: "The window has room again, and the run carries on." },
+  ]}
   chart={`
 flowchart TB
-  F["window ~80% full"] --> K["keep recent turns"]
-  K --> S["summarize the rest"]
-  S --> N(["room to keep going"])
+  W["window fills up<br/>turns 1 → 40"] --> C{"over 80%<br/>of the limit?"}
+  C -- "not yet" --> G(["keep going"])
+  C -- yes --> O["old turns 1–30"]
+  C -- yes --> R["recent turns 31–40"]
+  O --> S["model writes<br/>a summary"]
+  S --> N["new history:<br/>summary + turns 31–40"]
+  R --> N
+  N --> G
   classDef warn fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class F warn
+  classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
+  classDef ok fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  class C warn
+  class S model
+  class G ok
 `}
 />
 
@@ -131,6 +156,12 @@ Context is short-term memory. It disappears when the session ends. To make an ag
 
 <SketchDiagram
   caption="Learning loop: reflect after a run, recall before the next one."
+  steps={[
+    { nodes: ["R", "X"], edges: ["R_X"], note: "A run finishes. In the background, the model reflects on it." },
+    { nodes: ["X", "M"], edges: ["X_M"], note: "Lessons worth keeping are written to memory files." },
+    { nodes: ["M", "N"], edges: ["M_N"], note: "Next run: the relevant memories are added to the context." },
+    { nodes: ["N", "R"], edges: ["N_R"], note: "That run finishes too, and the loop repeats." },
+  ]}
   chart={`
 flowchart TB
   R["finish a run"] --> X["reflect: what's worth<br/>remembering?"]
@@ -151,17 +182,27 @@ The catch: memory is written by a model, so it can be wrong or stale. Treat it a
 Some tasks are too big for one context window. Instead of one agent reading the whole codebase, the main agent can hand scoped pieces to **subagents**. Each child starts with a clean window and its own limits, and only its final answer comes back to the parent.
 
 <SketchDiagram
-  caption="Children do the reading. The parent only sees their answers."
+  caption="Forking: children do the reading, the parent only sees their answers."
+  steps={[
+    { nodes: ["P"], edges: [], note: "The parent gets a task too big for one context window." },
+    { nodes: ["P", "A", "B"], edges: ["P_A", "P_B"], note: "It forks two children, each with a narrow, scoped prompt." },
+    { nodes: ["A", "B", "AW", "BW"], edges: ["A_AW", "B_BW"], note: "Children work in parallel, each in a fresh window of its own." },
+    { nodes: ["AW", "BW", "Q"], edges: ["AW_Q", "BW_Q"], note: "Only their final answers come back. The 40 files stay with the child." },
+    { nodes: ["Q", "P2"], edges: ["Q_P2"], note: "Answers join the parent's next turn, and its window stays small." },
+  ]}
   chart={`
 flowchart TB
-  P["parent agent"] --> A["child: inspect auth"]
-  P --> B["child: write tests"]
-  A -- "short answer" --> P
-  B -- "short answer" --> P
+  P["parent agent<br/>big task"] -- fork --> A["child A<br/>inspect auth"]
+  P -- fork --> B["child B<br/>write tests"]
+  A --> AW["reads 40 files<br/>in its own window"]
+  B --> BW["runs the suite<br/>in its own window"]
+  AW -- "short answer" --> Q["results inbox"]
+  BW -- "short answer" --> Q
+  Q -- "next turn" --> P2(["parent continues<br/>with 2 short answers"])
   classDef loop fill:#1f2a20,stroke:#799e7c,color:#EDEDED
   classDef child fill:#1a2826,stroke:#5a9a95,color:#EDEDED
-  class P loop
-  class A,B child
+  class P,P2 loop
+  class A,B,AW,BW child
 `}
 />
 
