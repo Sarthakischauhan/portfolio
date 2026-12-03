@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 
 // A context window as a 10 x 10 grid: one cell is 1% of the window.
 const WINDOW = 200_000;
@@ -98,7 +97,7 @@ function useInView(ref) {
   return inView;
 }
 
-export default function ContextGrid({ caption, interval = 2600 }) {
+export default function ContextGrid({ caption, interval = 2360 }) {
   const frame = useRef(null);
   const inView = useInView(frame);
   const [index, setIndex] = useState(0);
@@ -114,7 +113,7 @@ export default function ContextGrid({ caption, interval = 2600 }) {
     return () => clearTimeout(timer);
   }, [playing, inView, index, interval]);
 
-  const { cells, note, alarm } = FRAMES[index];
+  const { cells, alarm } = FRAMES[index];
   const used = cells.length * PER_CELL;
   const counts = Object.fromEntries(ORDER.map((kind) => [kind, 0]));
   cells.forEach((cell) => (counts[cell.kind] += 1));
@@ -194,41 +193,6 @@ export default function ContextGrid({ caption, interval = 2600 }) {
               <span className="text-right tabular-nums text-white/45">{pct(WINDOW - used)}</span>
             </li>
           </ul>
-        </div>
-
-        <div className="mt-4 flex items-center gap-3 border-t border-white/10 pt-3 font-geist">
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? "Pause animation" : "Play animation"}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 text-white/70 hover:border-white/40 hover:text-white"
-          >
-            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-          </button>
-          <div className="flex gap-1.5" role="tablist" aria-label="Compaction steps">
-            {FRAMES.map((f, i) => (
-              <button
-                key={i}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Step ${i + 1}: ${f.note}`}
-                onClick={() => {
-                  setIndex(i);
-                  setPlaying(false);
-                }}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === index ? "w-5 bg-[#cda059]" : "w-1.5 bg-white/25 hover:bg-white/50"
-                }`}
-              />
-            ))}
-          </div>
-          <p className="min-w-0 flex-1 text-[11px] leading-snug tracking-wide text-white/70" aria-live="polite">
-            <span className="text-white/40">
-              {index + 1}/{FRAMES.length}
-            </span>{" "}
-            {note}
-          </p>
         </div>
       </div>
       {caption && (

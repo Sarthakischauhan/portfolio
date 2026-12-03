@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import "@fontsource/kalam/400.css";
 import "@fontsource/kalam/700.css";
 
@@ -114,7 +113,7 @@ function useInView(ref) {
   return inView;
 }
 
-export default function SketchDiagram({ chart, caption, steps, interval = 1800 }) {
+export default function SketchDiagram({ chart, caption, steps, interval = 1640 }) {
   const id = `sketch-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [svg, setSvg] = useState("");
   const [error, setError] = useState("");
@@ -170,39 +169,6 @@ export default function SketchDiagram({ chart, caption, steps, interval = 1800 }
           />
         ) : (
           <div className="h-48 animate-pulse rounded-lg bg-white/5" />
-        )}
-        {animated && svg && (
-          <div className="mt-3 flex items-center gap-3 border-t border-white/10 pt-3 font-geist">
-            <button
-              type="button"
-              onClick={() => setPlaying((p) => !p)}
-              aria-label={playing ? "Pause animation" : "Play animation"}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 text-white/70 hover:border-white/40 hover:text-white"
-            >
-              {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            </button>
-            <div className="flex gap-1.5" role="tablist" aria-label="Animation steps">
-              {steps.map((step, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`Step ${i + 1}: ${step.note ?? ""}`}
-                  onClick={() => {
-                    setIndex(i);
-                    setPlaying(false);
-                  }}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === index ? "w-5 bg-[#cda059]" : "w-1.5 bg-white/25 hover:bg-white/50"
-                  }`}
-                />
-              ))}
-            </div>
-            <p className="min-w-0 flex-1 text-[11px] leading-snug tracking-wide text-white/70" aria-live="polite">
-              <span className="text-white/40">{index + 1}/{steps.length}</span> {steps[index]?.note}
-            </p>
-          </div>
         )}
       </div>
       {caption && (
