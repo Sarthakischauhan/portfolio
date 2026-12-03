@@ -61,7 +61,7 @@ const loadMermaid = () => {
 
 let queue = Promise.resolve();
 
-const MAX_HEIGHT = 420;
+const MAX_HEIGHT = 380;
 
 // Mermaid emits width="100%", which blows tall diagrams up to the column width.
 // Pin an explicit size from the viewBox instead: never wider than the drawing,
@@ -75,7 +75,7 @@ function fitSvg(svg) {
   return svg
     .replace(/<svg([^>]*?)\swidth="[^"]*"/, "<svg$1")
     .replace(/<svg([^>]*?)\sstyle="[^"]*"/, "<svg$1")
-    .replace("<svg", `<svg width="${width}" style="max-width:100%;height:auto"`);
+    .replace("<svg", `<svg width="${width}" style="max-width:100%;max-height:62vh;height:auto;margin:0 auto;display:block"`);
 }
 
 // An edge "A_B" matches Mermaid's link ids L_A_B_0, L_A_B_1, ...

@@ -7,7 +7,9 @@ const INK = "#EDEDED";
 const DIM = "#A3A3A3";
 const HARNESS = "#799e7c";
 const WIRE = "#cda059";
-const HEIGHT = 340;
+// Header + wires take 160px; screens and their label add the rest.
+const heightFor = (scale) => Math.round(160 + 116 * scale + 44);
+const IDLE_ALPHA = 0.22;
 
 const draw = (rc, op, ...args) => {
   try {
@@ -17,10 +19,9 @@ const draw = (rc, op, ...args) => {
   }
 };
 
-// Each screen is drawn around (0, 0) at its natural size, then scaled into place.
+// Each screen is drawn around (0, 0) at its natural size, then scaled into its slot.
 const SCREENS = [
   {
-    label: "a terminal",
     name: "Symphony TUI",
     size: [150, 104],
     paint(rc, o) {
@@ -34,7 +35,6 @@ const SCREENS = [
     },
   },
   {
-    label: "an editor",
     name: "Zed, via ACP",
     size: [168, 112],
     paint(rc, o) {
@@ -46,7 +46,6 @@ const SCREENS = [
     },
   },
   {
-    label: "a browser",
     name: "Symphony Web",
     size: [176, 116],
     paint(rc, o) {
@@ -60,23 +59,18 @@ const SCREENS = [
   },
 ];
 
-function setup(canvas, width) {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = width * ratio;
-  canvas.height = HEIGHT * ratio;
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, width, HEIGHT);
-  return ctx;
+// Slot centres and a shared scale so three screens always fit side by side.
+function layout(width) {
+  const slot = width / SCREENS.length;
+  const scale = Math.min(0.95, (slot - 32) / 176);
+  return { centers: SCREENS.map((_, i) => slot * (i + 0.5)), scale, height: heightFor(scale) };
 }
 
 export default function DeviceFanout({ caption }) {
   const ref = useRef(null);
-  const baseRef = useRef(null);
-  const screenRef = useRef(null);
-  const [width, setWidth] = useState(480);
+  const canvasRef = useRef(null);
+  const [width, setWidth] = useState(720);
   const [index, setIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -86,88 +80,85 @@ export default function DeviceFanout({ caption }) {
     return () => observer.disconnect();
   }, []);
 
-  // Cycle screens: fade out, swap, fade in. Reduced motion keeps the first screen.
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    let swap;
-    const timer = setInterval(() => {
-      setVisible(false);
-      swap = setTimeout(() => {
-        setIndex((i) => (i + 1) % SCREENS.length);
-        setVisible(true);
-      }, 350);
-    }, 2600);
-    return () => {
-      clearInterval(timer);
-      clearTimeout(swap);
-    };
+    const timer = setInterval(() => setIndex((i) => (i + 1) % SCREENS.length), 2200);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
-    const canvas = baseRef.current;
+    const canvas = canvasRef.current;
     if (!canvas) return;
-    setup(canvas, width);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const { centers, scale, height: HEIGHT } = layout(width);
+    canvas.width = width * ratio;
+    canvas.height = HEIGHT * ratio;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, HEIGHT);
     const rc = rough.canvas(canvas);
-    const boxW = Math.min(300, width - 32);
-    draw(rc, "rectangle", width / 2 - boxW / 2, 16, boxW, 76, {
-      stroke: INK, roughness: 1.1, strokeWidth: 1.5, fill: "#12160f", fillStyle: "hachure", hachureGap: 5,
-    });
-    const wire = { stroke: WIRE, roughness: 1.2, strokeWidth: 1.4 };
-    draw(rc, "line", width / 2, 92, width / 2, 140, wire);
-    draw(rc, "linearPath", [[width / 2 - 7, 131], [width / 2, 141], [width / 2 + 7, 131]], wire);
-  }, [width]);
 
-  useEffect(() => {
-    const canvas = screenRef.current;
-    if (!canvas) return;
-    const ctx = setup(canvas, width);
-    const screen = SCREENS[index];
-    const [w, h] = screen.size;
-    const scale = Math.min(1.25, (width - 48) / w);
-    ctx.translate(width / 2 - (w * scale) / 2, 156 + (134 - h * scale) / 2);
-    ctx.scale(scale, scale);
-    screen.paint(rough.canvas(canvas), { stroke: INK, roughness: 1.3, strokeWidth: 1.4 / scale });
+    // A fixed seed keeps the strokes still while the highlight moves.
+    const boxW = Math.min(320, width - 32);
+    draw(rc, "rectangle", width / 2 - boxW / 2, 14, boxW, 64, {
+      stroke: INK, roughness: 1.1, strokeWidth: 1.5, fill: "#12160f", fillStyle: "hachure", hachureGap: 5, seed: 3,
+    });
+
+    const busY = 118;
+    centers.forEach((cx, i) => {
+      const on = i === index;
+      ctx.globalAlpha = on ? 1 : IDLE_ALPHA;
+      const wire = { stroke: WIRE, roughness: 1, strokeWidth: on ? 2 : 1.2, seed: 11 + i };
+      draw(rc, "line", width / 2, 78, width / 2, busY, { ...wire, seed: 5 });
+      draw(rc, "line", width / 2, busY, cx, busY, wire);
+      draw(rc, "line", cx, busY, cx, 150, wire);
+      draw(rc, "linearPath", [[cx - 6, 142], [cx, 151], [cx + 6, 142]], wire);
+
+      const [w, h] = SCREENS[i].size;
+      ctx.save();
+      ctx.translate(cx - (w * scale) / 2, 160 + (116 - h) * scale * 0.5);
+      ctx.scale(scale, scale);
+      SCREENS[i].paint(rc, { stroke: INK, roughness: 1.2, strokeWidth: 1.4 / scale, seed: 21 + i });
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
   }, [width, index]);
 
-  const screen = SCREENS[index];
-  const canvasStyle = { width: "100%", height: "auto", aspectRatio: `${width} / ${HEIGHT}` };
+  const { centers, height: HEIGHT } = layout(width);
 
   return (
     <figure className="not-prose my-8 space-y-3">
       <div ref={ref} className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d]">
-        <canvas ref={baseRef} aria-hidden="true" style={canvasStyle} />
-        <canvas
-          ref={screenRef}
-          aria-hidden="true"
-          className="absolute inset-0 transition-opacity duration-300"
-          style={{ ...canvasStyle, opacity: visible ? 1 : 0 }}
-        />
+        <canvas ref={canvasRef} aria-hidden="true" style={{ width: "100%", height: "auto", aspectRatio: `${width} / ${HEIGHT}` }} />
         <svg
           viewBox={`0 0 ${width} ${HEIGHT}`}
           className="absolute inset-0 h-full w-full"
           role="img"
-          aria-label="One Symphony harness streaming events to a terminal, an editor and a browser in turn"
+          aria-label="One Symphony harness streaming the same events to a terminal, an editor and a browser"
         >
-          <text x={width / 2} y="48" textAnchor="middle" fill={HARNESS} fontFamily="Kalam, cursive" fontSize="16" fontWeight="700">
+          <text x={width / 2} y="42" textAnchor="middle" fill={HARNESS} fontFamily="Kalam, cursive" fontSize="16" fontWeight="700">
             Symphony harness
           </text>
-          <text x={width / 2} y="72" textAnchor="middle" fill={DIM} fontFamily="Kalam, cursive" fontSize="12">
-            one event stream · many form factors
+          <text x={width / 2} y="64" textAnchor="middle" fill={DIM} fontFamily="Kalam, cursive" fontSize="12">
+            one event stream
           </text>
-          <text x={width / 2 + 12} y="122" fill={WIRE} fontFamily="Kalam, cursive" fontSize="13">
+          <text x={width / 2 + 10} y="104" fill={WIRE} fontFamily="Kalam, cursive" fontSize="12">
             events
           </text>
-          <text
-            x={width / 2}
-            y="316"
-            textAnchor="middle"
-            fill={INK}
-            fontFamily="Kalam, cursive"
-            fontSize="13"
-            style={{ opacity: visible ? 1 : 0, transition: "opacity 300ms" }}
-          >
-            {`form factor: ${screen.name}`}
-          </text>
+          {centers.map((cx, i) => (
+            <text
+              key={SCREENS[i].name}
+              x={cx}
+              y={HEIGHT - 14}
+              textAnchor="middle"
+              fill={INK}
+              fontFamily="Kalam, cursive"
+              fontSize="13"
+              style={{ opacity: i === index ? 1 : IDLE_ALPHA, transition: "opacity 300ms" }}
+            >
+              {SCREENS[i].name}
+            </text>
+          ))}
         </svg>
       </div>
       {caption && (
