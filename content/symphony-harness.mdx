@@ -1,5 +1,7 @@
 import { BlogHeader } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
+import ContextGrid from "../app/components/blog/ContextGrid";
+import AgentCompare from "../app/components/blog/AgentCompare";
 
 <BlogHeader date='2026-12-03'>
   # A visual guide to agent harnesses
@@ -101,54 +103,9 @@ Two lessons here:
 
 The context window is the agent's working memory, and it fills up fast. Before you type a word, it already holds the system prompt, project instructions, tool descriptions, and skills. Every file the agent reads and every command output makes it bigger.
 
-<SketchDiagram
-  caption="What fills the window, roughly in order of arrival."
-  chart={`
-flowchart TB
-  subgraph W["context window"]
-    direction TB
-    P["system prompt + rules"]
-    T["tool descriptions + skills"]
-    H["conversation so far"]
-    R["tool results 📈 the big one"]
-    P ~~~ T ~~~ H ~~~ R
-  end
-  classDef big fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class R big
-`}
-/>
+When the window is nearly full, the harness has to forget something. This is called **compaction**. Here's what it looks like, in the same view Symphony shows in its terminal (each square is 1% of the window):
 
-When the window is nearly full, the harness has to forget something. This is called **compaction**:
-
-<SketchDiagram
-  caption="Compaction: keep the recent turns, summarize the old ones. Click a dot to step through."
-  steps={[
-    { nodes: ["W"], edges: [], note: "Every turn adds messages and tool results to the window." },
-    { nodes: ["W", "C"], edges: ["W_C"], note: "Before each turn, the harness checks how full the window is." },
-    { nodes: ["C", "G"], edges: ["C_G"], note: "Under the threshold: nothing happens, keep working." },
-    { nodes: ["C", "O", "R"], edges: ["C_O", "C_R"], note: "Over it: split history into old turns and recent turns." },
-    { nodes: ["O", "S"], edges: ["O_S"], note: "The model reads the old turns and writes a short summary." },
-    { nodes: ["S", "R", "N"], edges: ["S_N", "R_N"], note: "Summary + recent turns become the new, smaller history." },
-    { nodes: ["N", "G"], edges: ["N_G"], note: "The window has room again, and the run carries on." },
-  ]}
-  chart={`
-flowchart TB
-  W["window fills up<br/>turns 1 → 40"] --> C{"over 80%<br/>of the limit?"}
-  C -- "not yet" --> G(["keep going"])
-  C -- yes --> O["old turns 1–30"]
-  C -- yes --> R["recent turns 31–40"]
-  O --> S["model writes<br/>a summary"]
-  S --> N["new history:<br/>summary + turns 31–40"]
-  R --> N
-  N --> G
-  classDef warn fill:#2a2418,stroke:#cda059,color:#EDEDED
-  classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
-  classDef ok fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  class C warn
-  class S model
-  class G ok
-`}
-/>
+<ContextGrid caption="Compaction: fill the window, cross 80%, summarize old turns, keep recent ones." />
 
 Every harness picks a different trade-off here. Compact early and you lose detail. Compact late and you risk a request that no longer fits. Symphony also caps each tool result before it enters the conversation, because one huge log file can use up the budget faster than an hour of chat.
 
@@ -271,39 +228,7 @@ flowchart TB
 `}
 />
 
-<div className="not-prose my-6 overflow-x-auto rounded-xl border border-white/10">
-  <table className="w-full border-collapse text-left text-xs leading-relaxed">
-    <thead className="bg-white/[0.04] text-white">
-      <tr>
-        <th className="w-24 px-3 py-2 font-medium"></th>
-        <th className="px-3 py-2 font-medium">💻 Coding agent</th>
-        <th className="px-3 py-2 font-medium">🌐 Browser agent</th>
-      </tr>
-    </thead>
-    <tbody className="text-white/75">
-      <tr className="border-t border-white/10">
-        <th className="px-3 py-2 font-medium text-[#cda059]">Tools</th>
-        <td className="px-3 py-2">read, edit, search, shell, web search</td>
-        <td className="px-3 py-2">look at page, click, type, scroll</td>
-      </tr>
-      <tr className="border-t border-white/10">
-        <th className="px-3 py-2 font-medium text-[#cda059]">Prompt</th>
-        <td className="px-3 py-2">"you're working in this repo"</td>
-        <td className="px-3 py-2">"you're operating this web page"</td>
-      </tr>
-      <tr className="border-t border-white/10">
-        <th className="px-3 py-2 font-medium text-[#cda059]">Policies</th>
-        <td className="px-3 py-2">ask before writes and commands</td>
-        <td className="px-3 py-2">step limit, http(s) only</td>
-      </tr>
-      <tr className="border-t border-white/10">
-        <th className="px-3 py-2 font-medium text-[#cda059]">Extras</th>
-        <td className="px-3 py-2">memory, sessions, terminal UI</td>
-        <td className="px-3 py-2">none needed</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<AgentCompare />
 
 The browser agent is under a thousand lines, because it doesn't build a loop, retries, streaming, limits, or events. It describes what a page action looks like and borrows everything else.
 
