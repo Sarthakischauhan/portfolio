@@ -2,80 +2,111 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Each block represents a contiguous slice of the prompt prefix sent to the model.
-// A provider can reuse cached tokens only up to the first byte that changes.
-const BLOCKS = {
-  tools: { label: "Tool schemas", color: "#d08a61" },
-  system: { label: "System prompt", color: "#8a8a8a" },
-  history: { label: "Earlier turns", color: "#8ca0cc" },
-  memory: { label: "Memory", color: "#9d7cf0" },
-  turn: { label: "New message", color: "#cda059" },
-};
-
-const CACHED_COLOR = "#799e7c";
-const BUSTED_COLOR = "#db6767";
+// Modeled on Anthropic & OpenAI prompt caching docs:
+// Prefix order is strictly: tools -> system -> messages.
+// A cache hit reuses saved KV states from the start up to the last matching breakpoint;
+// changing one byte earlier invalidates that block and everything after it.
+const GREEN = "#799e7c";
+const AMBER = "#cda059";
+const RED = "#db6767";
+const MUTED = "#8a8a8a";
 
 const FRAMES = [
   {
-    tag: "Turn 1 · cold write",
-    badge: "0% cached",
-    tone: "neutral",
-    segments: [
-      { kind: "tools", cells: 10, state: "write" },
-      { kind: "system", cells: 6, state: "write" },
-      { kind: "memory", cells: 4, state: "write" },
-      { kind: "turn", cells: 6, state: "write" },
+    title: "Request 1 · cold start",
+    summary: "write prefix to cache",
+    tone: "write",
+    blocks: [
+      { id: "tools", label: "tools", units: 6, status: "write" },
+      { id: "system", label: "system", units: 4, status: "write" },
+      { id: "msg1", label: "user₁", units: 3, status: "write", breakpoint: true },
+    ],
+    legend: [
+      { name: "tools", detail: "schemas", state: "write" },
+      { name: "system", detail: "instructions", state: "write" },
+      { name: "messages", detail: "user₁", state: "write" },
     ],
   },
   {
-    tag: "Turn 2 (before) · memory edited system prompt",
-    badge: "10/32 cached · busted at system",
-    tone: "bad",
-    segments: [
-      { kind: "tools", cells: 10, state: "hit" },
-      { kind: "system", cells: 6, state: "busted" },
-      { kind: "memory", cells: 4, state: "busted" },
-      { kind: "history", cells: 6, state: "busted" },
-      { kind: "turn", cells: 6, state: "write" },
+    title: "Request 2 (bug) · memory edited system",
+    summary: "invalidated from system →",
+    tone: "miss",
+    blocks: [
+      { id: "tools", label: "tools", units: 6, status: "read" },
+      { id: "system", label: "system*", units: 5, status: "busted" },
+      { id: "msg1", label: "user₁ + asst₁", units: 4, status: "busted" },
+      { id: "msg2", label: "user₂", units: 3, status: "write", breakpoint: true },
+    ],
+    legend: [
+      { name: "tools", detail: "prefix matched", state: "read" },
+      { name: "system*", detail: "byte changed → miss", state: "busted" },
+      { name: "messages", detail: "cascade invalidated", state: "busted" },
     ],
   },
   {
-    tag: "Turn 2 (after) · memory moved to the tail",
-    badge: "16/32 cached · prefix intact",
-    tone: "good",
-    segments: [
-      { kind: "tools", cells: 10, state: "hit" },
-      { kind: "system", cells: 6, state: "hit" },
-      { kind: "history", cells: 6, state: "write" },
-      { kind: "memory", cells: 4, state: "write" },
-      { kind: "turn", cells: 6, state: "write" },
+    title: "Request 2 (fix) · memory moved to tail",
+    summary: "KV cache read + tail write",
+    tone: "hit",
+    blocks: [
+      { id: "tools", label: "tools", units: 6, status: "read" },
+      { id: "system", label: "system", units: 4, status: "read" },
+      { id: "msg1", label: "user₁", units: 3, status: "read", breakpoint: true },
+      { id: "tail", label: "asst₁ + mem + user₂", units: 6, status: "write", nextBreakpoint: true },
+    ],
+    legend: [
+      { name: "tools", detail: "KV read (cached)", state: "read" },
+      { name: "system", detail: "KV read (cached)", state: "read" },
+      { name: "messages", detail: "user₁ read · tail written", state: "hit_tail" },
     ],
   },
   {
-    tag: "Turn 3 (after) · append-only history",
-    badge: "26/36 cached · 72% hit",
-    tone: "good",
-    segments: [
-      { kind: "tools", cells: 10, state: "hit" },
-      { kind: "system", cells: 6, state: "hit" },
-      { kind: "history", cells: 10, state: "hit" },
-      { kind: "memory", cells: 4, state: "write" },
-      { kind: "turn", cells: 6, state: "write" },
+    title: "Request 3 · append-only turn",
+    summary: "breakpoint moves forward",
+    tone: "hit",
+    blocks: [
+      { id: "tools", label: "tools", units: 6, status: "read" },
+      { id: "system", label: "system", units: 4, status: "read" },
+      { id: "hist", label: "turns 1–2 + mem", units: 9, status: "read", breakpoint: true },
+      { id: "msg3", label: "asst₂ + user₃", units: 4, status: "write", nextBreakpoint: true },
     ],
-  },
-  {
-    tag: "Turn 8 (after) · long run, steady prefix",
-    badge: "38/48 cached · 79% hit",
-    tone: "good",
-    segments: [
-      { kind: "tools", cells: 10, state: "hit" },
-      { kind: "system", cells: 6, state: "hit" },
-      { kind: "history", cells: 22, state: "hit" },
-      { kind: "memory", cells: 4, state: "write" },
-      { kind: "turn", cells: 6, state: "write" },
+    legend: [
+      { name: "tools", detail: "KV read (cached)", state: "read" },
+      { name: "system", detail: "KV read (cached)", state: "read" },
+      { name: "messages", detail: "turns 1–2 read · user₃ new", state: "hit_tail" },
     ],
   },
 ];
+
+const STATUS_STYLE = {
+  read: {
+    bg: "rgba(121, 158, 124, 0.22)",
+    border: GREEN,
+    text: "#d8ebd9",
+    badge: "✓ cached",
+    badgeColor: GREEN,
+    dashed: false,
+  },
+  write: {
+    bg: "rgba(205, 160, 89, 0.16)",
+    border: AMBER,
+    text: "#f3e2c2",
+    badge: "◀ write",
+    badgeColor: AMBER,
+    dashed: false,
+  },
+  busted: {
+    bg: "rgba(219, 103, 103, 0.12)",
+    border: RED,
+    text: "#f3b4b4",
+    badge: "✕ invalidated",
+    badgeColor: RED,
+    dashed: true,
+  },
+  hit_tail: {
+    badge: "✓ read + ◀ write",
+    badgeColor: GREEN,
+  },
+};
 
 function useInView(ref) {
   const [inView, setInView] = useState(false);
@@ -91,7 +122,7 @@ function useInView(ref) {
   return inView;
 }
 
-export default function PromptCacheGrid({ caption, interval = 2400 }) {
+export default function PromptCacheGrid({ caption, interval = 2500 }) {
   const frameRef = useRef(null);
   const inView = useInView(frameRef);
   const [index, setIndex] = useState(0);
@@ -108,121 +139,97 @@ export default function PromptCacheGrid({ caption, interval = 2400 }) {
   }, [playing, inView, index, interval]);
 
   const current = FRAMES[index];
-  const badgeColor =
-    current.tone === "good"
-      ? CACHED_COLOR
-      : current.tone === "bad"
-        ? BUSTED_COLOR
-        : "#cda059";
-
-  // Flatten into cells for an even 10-column prefix strip (max 50 cells = 5 rows).
-  const flatCells = current.segments.flatMap((seg) =>
-    Array.from({ length: seg.cells }, (_, idx) => ({
-      kind: seg.kind,
-      state: seg.state,
-      first: idx === 0,
-    }))
-  );
+  const summaryColor =
+    current.tone === "hit" ? GREEN : current.tone === "miss" ? RED : AMBER;
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frameRef}>
       <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5 sm:text-xs">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <span className="font-semibold text-white">{current.tag}</span>
-          <span className="font-semibold transition-colors duration-500" style={{ color: badgeColor }}>
-            {current.badge}
+          <span className="font-semibold text-white">{current.title}</span>
+          <span className="font-semibold transition-colors duration-500" style={{ color: summaryColor }}>
+            {current.summary}
           </span>
         </div>
 
-        <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div className="w-fit">
-            <div
-              className="grid grid-cols-10 gap-[5px]"
-              role="img"
-              aria-label={`${current.tag}: ${current.badge}`}
-            >
-              {Array.from({ length: 50 }, (_, i) => {
-                const cell = flatCells[i];
-                if (!cell) {
-                  return (
-                    <span
-                      key={i}
-                      className="h-3 w-3 rounded-[2px] border border-white/15 bg-transparent transition-all duration-500"
-                    />
-                  );
-                }
-
-                const baseColor = BLOCKS[cell.kind].color;
-                const isHit = cell.state === "hit";
-                const isBusted = cell.state === "busted";
-
-                return (
-                  <span
-                    key={i}
-                    className="h-3 w-3 rounded-[2px] border transition-all duration-500 ease-out"
-                    style={{
-                      backgroundColor: isHit
-                        ? CACHED_COLOR
-                        : isBusted
-                          ? "transparent"
-                          : baseColor,
-                      borderColor: isHit
-                        ? CACHED_COLOR
-                        : isBusted
-                          ? BUSTED_COLOR
-                          : baseColor,
-                      borderStyle: isBusted ? "dashed" : "solid",
-                      opacity: isBusted ? 0.7 : 1,
-                      transitionDelay: `${(i % 15) * 12}ms`,
-                    }}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          <ul className="grid min-w-0 flex-1 grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 sm:pl-6">
-            {Object.entries(BLOCKS).map(([key, meta]) => {
-              const seg = current.segments.find((s) => s.kind === key);
-              const state = seg?.state;
-              const statusText =
-                state === "hit"
-                  ? "cached"
-                  : state === "busted"
-                    ? "invalidated"
-                    : state === "write"
-                      ? "fresh"
-                      : "—";
-              const statusColor =
-                state === "hit"
-                  ? "text-[#799e7c]"
-                  : state === "busted"
-                    ? "text-[#db6767]"
-                    : state === "write"
-                      ? "text-white/60"
-                      : "text-white/25";
-              const swatchColor =
-                state === "hit" ? CACHED_COLOR : state === "busted" ? BUSTED_COLOR : meta.color;
-
+        {/* Ordered prefix strip: tools -> system -> messages */}
+        <div className="mt-4 space-y-2" role="img" aria-label={`${current.title}: ${current.summary}`}>
+          <div className="flex flex-wrap items-stretch gap-1.5">
+            {current.blocks.map((block, idx) => {
+              const st = STATUS_STYLE[block.status];
               return (
-                <li key={key} className="contents">
-                  <span
-                    className="h-2.5 w-2.5 rounded-[2px] transition-colors duration-500"
-                    style={{
-                      backgroundColor: state === "busted" ? "transparent" : swatchColor,
-                      border: state === "busted" ? `1px dashed ${BUSTED_COLOR}` : "none",
-                      opacity: seg ? 1 : 0.25,
-                    }}
-                  />
-                  <span className={seg ? "text-white/80" : "text-white/30"}>{meta.label}</span>
-                  <span className={`text-right tabular-nums transition-colors duration-500 ${statusColor}`}>
-                    {statusText}
-                  </span>
-                </li>
+                <div
+                  key={block.id}
+                  className="flex flex-col justify-between rounded-[2px] border px-2.5 py-2 transition-all duration-500"
+                  style={{
+                    flexGrow: block.units,
+                    flexBasis: `${block.units * 14}px`,
+                    backgroundColor: st.bg,
+                    borderColor: st.border,
+                    borderStyle: st.dashed ? "dashed" : "solid",
+                    transitionDelay: `${idx * 45}ms`,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="font-semibold" style={{ color: st.text }}>
+                      {block.label}
+                    </span>
+                    {(block.breakpoint || block.nextBreakpoint) && (
+                      <span
+                        className="text-[9px] tracking-tight"
+                        style={{ color: block.nextBreakpoint ? AMBER : GREEN }}
+                      >
+                        ◀ cache
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 text-[9.5px] opacity-85" style={{ color: st.badgeColor }}>
+                    {block.status === "read"
+                      ? "✓ KV read"
+                      : block.status === "busted"
+                        ? "✕ miss"
+                        : "new"}
+                  </div>
+                </div>
               );
             })}
-          </ul>
+          </div>
+
+          <div className="flex items-center justify-between text-[9.5px] text-white/40">
+            <span>prefix order: tools → system → messages</span>
+            <span>{index + 1}/{FRAMES.length}</span>
+          </div>
         </div>
+
+        {/* Layer breakdown matching ContextGrid */}
+        <ul className="mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t border-white/10 pt-3">
+          {current.legend.map((row) => {
+            const st = STATUS_STYLE[row.state];
+            const dotColor =
+              row.state === "read" || row.state === "hit_tail"
+                ? GREEN
+                : row.state === "busted"
+                  ? RED
+                  : AMBER;
+            return (
+              <li key={row.name} className="contents">
+                <span
+                  className="h-2.5 w-2.5 rounded-[2px] transition-colors duration-500"
+                  style={{
+                    backgroundColor: row.state === "busted" ? "transparent" : dotColor,
+                    border: row.state === "busted" ? `1px dashed ${RED}` : "none",
+                  }}
+                />
+                <span className="text-white/80">
+                  {row.name} <span className="text-white/40">· {row.detail}</span>
+                </span>
+                <span className="text-right tabular-nums transition-colors duration-500" style={{ color: st.badgeColor }}>
+                  {st.badge}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
       {caption && (
         <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">

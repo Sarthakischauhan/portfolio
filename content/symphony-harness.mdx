@@ -285,9 +285,9 @@ Between July 10 and December 3, 2026, Symphony took ~1,000 commits on `main`, 20
 
 ### Keep the prefix stable, and prompt caching does the rest
 
-Every turn resends the same tool schemas, system prompt, and growing history. Providers cache that repeated prefix to cut cost and latency—but only up to the **first byte that changes**. Most of Symphony's caching work was moving dynamic pieces to the end:
+Providers cache prompts strictly in order: **`tools` → `system` → `messages`**. When a request matches a prior prefix up to a cache breakpoint, the model reuses saved key-value (KV) states instead of recomputing those tokens—cutting both input cost and time to first token. Change a single byte early (like editing `system`), and that layer plus everything after it misses the cache:
 
-<PromptCacheGrid caption="Prompt prefix caching: green cells hit cache; one edit in the system prompt invalidates everything after it." />
+<PromptCacheGrid caption="Prompt caching works backward from the breakpoint along tools → system → messages. Any earlier edit invalidates everything after it." />
 
 - **Stop mutating the system prompt.** Moving recalled memory next to the latest user message ([`328d659`](https://github.com/Sarthakischauhan/symphony/commit/328d6596)) and lazy-loading skill bodies on demand ([`648efab`](https://github.com/Sarthakischauhan/symphony/commit/648efab9)) kept the prefix byte-identical across turns.
 - **Make history append-only and send provider cache keys.** Tool outputs are capped once as they enter history instead of rewritten later, and OpenAI (`prompt_cache_key`), Anthropic (cache breakpoints, [`51f6c11`](https://github.com/Sarthakischauhan/symphony/commit/51f6c119)), and Grok (session header, [`6a35bc8`](https://github.com/Sarthakischauhan/symphony/commit/6a35bc87)) each get their cache hint—plus metered cached-token accounting ([`6261e98`](https://github.com/Sarthakischauhan/symphony/commit/6261e983)).
