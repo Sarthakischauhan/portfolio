@@ -65,10 +65,16 @@ export default function Home() {
             <h4 className="opacity-60 font-medium text-section-heading">PROJECTS</h4>
             <div className="mt-3 flex flex-col gap-4">
               <ul className="flex flex-col">
-                {PROJECTS.map((project) => (
-                  <li key={project.name} className="pb-3">
+                {PROJECTS.map((project) => {
+                  const href = project.href || project.src;
+                  const external = typeof href === "string" && href.startsWith("http");
+                  return (
+                    <li key={project.name} className="pb-3">
                     <Link
-                      href={project.href || project.src}
+                      href={href}
+                      {...(external
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
                       className="group block rounded-md px-1 py-1 -mx-1 transition-colors hover:bg-white/5"
                     >
                       <div className="space-y-1">
@@ -81,8 +87,9 @@ export default function Home() {
                       </div>
                     </Link>
                     <div className="mt-3 border-b border-gray-300 opacity-10"></div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

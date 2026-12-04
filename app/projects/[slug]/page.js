@@ -6,9 +6,11 @@ import { ArrowUpRight } from "lucide-react";
 import data from "../../../public/data.json";
 
 export function generateStaticParams() {
-  return data.projects.map((project) => ({
-    slug: project.href.split("/").pop(),
-  }));
+  return data.projects
+    .filter((project) => project.href?.startsWith("/projects/"))
+    .map((project) => ({
+      slug: project.href.split("/").pop(),
+    }));
 }
 
 export async function generateMetadata({ params }) {
