@@ -4,16 +4,17 @@ import fs from "fs";
 import path from "path";
 import { ExternalCTA, PageContainer } from "../../components";
 import { ArrowUpRight } from "lucide-react";
-import data from "../../../public/data.json";
+import { notFound } from "next/navigation";
+import { publicBlogPosts } from "../../lib/publicBlogPosts";
 import "../../styles/xcode.css";
 
 export function generateStaticParams() {
-  return data.blogData.map((post) => ({ slug: post.slug }));
+  return publicBlogPosts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = data.blogData.find((entry) => entry.slug === slug);
+  const post = publicBlogPosts.find((entry) => entry.slug === slug);
 
   if (!post) {
     return { title: "Not found" };
@@ -54,6 +55,9 @@ const NotFound = () => (
 
 const BlogPost = async ({ params }) => {
   const { slug } = await params;
+  if (!publicBlogPosts.some((entry) => entry.slug === slug)) {
+    notFound();
+  }
 
   const filePath = slug
     ? path.join(process.cwd(), "content", `${slug}.mdx`)

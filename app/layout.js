@@ -2,7 +2,6 @@ import localFont from "next/font/local";
 import { GeistSans } from 'geist/font/sans';
 import "./globals.css";
 import "@sarchauhan/code-markdown/styles.css";
-import Head from "next/head";
 import { Navbar } from "./components";
 import { siteDescription, siteName, siteTitle, siteUrl } from "./lib/site";
 
@@ -72,6 +71,14 @@ export const metadata = {
     index: true,
     follow: true,
   },
+  formatDetection: {
+    date: false,
+  },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 const personJsonLd = {
@@ -101,11 +108,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <Head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="format-detection" content="date=no" />
-      </Head>
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${ibmPlexMono.variable} ${GeistSans.variable} antialiased`}>
         <script
           type="application/ld+json"

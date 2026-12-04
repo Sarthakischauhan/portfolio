@@ -30,10 +30,10 @@
   "projects": [
     {
       "name": "symphony",
-      "href": "/projects/symphony",
+      "href": "https://symphony.sarchauhan.dev",
       "pypi": "https://pypi.org/project/symphony-code/",
       "github": "https://github.com/Sarthakischauhan/symphony",
-      "desc": "My personal coding agent, in the terminal, on the web, and in editors through ACP. v0.0.3 adds Symphony Web."
+      "desc": "An open-source coding agent for your terminal, browser, and ACP editors—any model, approvals, subagents, and a reusable Python harness."
     },
     {
       "name": "chat-sdk",
@@ -52,18 +52,27 @@
   ],
   "blogData": [
     {
+      "title": "A visual guide to agent harnesses",
+      "date_posted": "2026-12-03",
+      "tags": ["Agents", "Engineering", "10 min read"],
+      "desc": "What sits around the model, how each piece works, and how one harness becomes many agents.",
+      "slug": "symphony-harness"
+    },
+    {
       "title": "My plans for future and ambitions with engineering",
       "date_posted": "2024-12-10",
       "tags": ["Thoughts", "Future", "Engineering"],
       "desc": "Writing software is changing with cursor and LLMs, I need rapid reinventing of purpose",
-      "slug": "plans-for-future"
+      "slug": "plans-for-future",
+      "hidden": true
     },
     {
       "title": "Why Indians Struggle to Hold Significant Soft Power",
       "date_posted": "2024-12-03",
       "tags": ["Thoughts", "Culture"],
       "desc": "Exploring the cultural, societal, and systemic factors limiting India's global influence.",
-      "slug": "indian-softpower"
+      "slug": "indian-softpower",
+      "hidden": true
     },
     {
       "title": "Can't beat OAuth2",
@@ -84,7 +93,8 @@
       "date_posted": "2025-07-13",
       "tags": ["Thoughts", "2 min read"],
       "desc": "Taking a moment to step back and reflect on the way of doing things.",
-      "slug": "slow-and-steady"
+      "slug": "slow-and-steady",
+      "hidden": true
     }
   ]
 }

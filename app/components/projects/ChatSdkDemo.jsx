@@ -57,7 +57,7 @@ function snippet(example, variant) {
   if (example.id === "patch" && variant === "Prompt") Object.assign(props, { path: "src/prompt.ts", before: 'const prompt = "Help the user.";\n', after: 'const prompt = "Complete the task and verify the result.";\n' });
   if (example.id === "terminal" && variant !== "Passed") Object.assign(props, { state: variant === "Failed" ? "error" : "running", exitCode: variant === "Failed" ? 1 : undefined, durationMs: undefined, output: variant === "Failed" ? "FAIL stream.test.ts\nExpected cursor 42, received 0\n" : "Running adapter tests…\n" });
   if (example.id === "approval" && variant === "Run command") Object.assign(props, { question: "to run this command?", target: "npm run build", detail: "Builds the application in this workspace." });
-  if (example.id === "artifacts" && variant === "Image") props.artifact = { id: "web-preview", filename: "symphony-web.webp", mediaType: "image/webp", status: "ready", url: "/projects/symphony/assets/web-view.webp" };
+  if (example.id === "artifacts" && variant === "Image") props.artifact = { id: "web-preview", filename: "symphony-web.webp", mediaType: "image/webp", status: "ready", url: "/projects/chat-sdk/web-view.webp" };
   if (example.id === "subagents" && variant === "Working") props.subagent = { ...agent, state: "running", progress: 0.65, summary: "Checking event replay and the reconnect cursor." };
   return props;
 }
