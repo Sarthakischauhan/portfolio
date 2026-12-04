@@ -3,6 +3,7 @@ import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
 import EventStream from "../app/components/blog/EventStream";
+import PromptCacheGrid from "../app/components/blog/PromptCacheGrid";
 import ProductTable from "../app/components/blog/ProductTable";
 
 <BlogHeader date='2026-12-03'>
@@ -10,14 +11,14 @@ import ProductTable from "../app/components/blog/ProductTable";
   ## What sits around the model, how each piece works, and how one harness becomes many agents
   <p className="tag">Agents</p>
   <p className="tag">Engineering</p>
-  <p className="tag">7 min read</p>
+  <p className="tag">9 min read</p>
 </BlogHeader>
 
 <div className="mt-10">
 
 **Takeaway:** Put the same language model inside two different harnesses and you get two different agents. The model supplies reasoning; the harness controls every action, memory, limit, and interface around it.
 
-Over the past few months I built [Symphony](https://github.com/Sarthakischauhan/symphony), an open-source agent harness in Python. This guide walks through the seven problems every harness has to solve—using Symphony as the running example—and ends with how one generic harness powers three completely different products.
+Over the past few months I built [Symphony](https://github.com/Sarthakischauhan/symphony), an open-source agent harness in Python. This guide walks through the seven problems every harness has to solve—using Symphony as the running example—shows how one generic harness powers three completely different products, and ends with what about 1,000 commits taught me along the way.
 
 <nav aria-label="In this guide" className="not-prose my-6 rounded-[3px] border border-white/10 bg-[#0d0d0d] px-4 py-3 text-xs leading-relaxed text-white/65">
   <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-white/40">In this guide</p>
@@ -31,6 +32,7 @@ Over the past few months I built [Symphony](https://github.com/Sarthakischauhan/
     <li><a href="#guardrails" className="transition-colors hover:text-white">6. Guardrails vs. sandboxes</a></li>
     <li><a href="#events" className="transition-colors hover:text-white">7. Event streams and UIs</a></li>
     <li><a href="#porting" className="transition-colors hover:text-white">8. Porting one harness</a></li>
+    <li><a href="#lessons" className="transition-colors hover:text-white">9. Lessons from 1,000 commits</a></li>
   </ol>
 </nav>
 
@@ -273,6 +275,50 @@ flowchart TB
     </div>
   </div>
 </div>
+
+<h2 id="lessons">9. Lessons from 1,000 commits</h2>
+
+Between July 10 and December 3, 2026, Symphony took ~1,000 commits on `main`, 205 pull requests, and 13 releases. Fixes (205 commits) nearly equal features (213), and 60 commits delete something—most of the real work was simplifying and fixing edge cases, not adding new features.
+
+<SketchDiagram
+  caption="July to December 2026: build out, speed up, then cut back down."
+  steps={[
+    { nodes: ["J"], edges: [], note: "Jul: model calls, run loop, event stream" },
+    { nodes: ["J", "A"], edges: ["J_A"], note: "Aug: tools, TUI, persistence, subagents" },
+    { nodes: ["A", "S"], edges: ["A_S"], note: "Sep: compaction, add-ons, unattended runs" },
+    { nodes: ["S", "O"], edges: ["S_O"], note: "Oct: memory, stdio protocol, web client, PyPI" },
+    { nodes: ["O", "N"], edges: ["O_N"], note: "Nov: prompt caching, speed, plugins, profiles" },
+    { nodes: ["N", "D"], edges: ["N_D"], note: "Dec: delete features; 30 harness files become 8" },
+  ]}
+  chart={`
+flowchart TB
+  J["Jul · loop & events"] --> A["Aug · tools, TUI & subagents"]
+  A --> S["Sep · compaction & add-ons"]
+  S --> O["Oct · memory, web & PyPI"]
+  O --> N["Nov · prompt caching & speed"]
+  N --> D["Dec · delete features (30 files → 8)"]
+  classDef core fill:#1f2a20,stroke:#799e7c,color:#EDEDED
+  class D core
+`}
+/>
+
+### Keep the prefix stable, and prompt caching does the rest
+
+Every turn resends the same tool schemas, system prompt, and growing history. Providers cache that repeated prefix to cut cost and latency—but only up to the **first byte that changes**. Most of Symphony's caching work was moving dynamic pieces to the end:
+
+<PromptCacheGrid caption="Prompt prefix caching: green cells hit cache; one edit in the system prompt invalidates everything after it." />
+
+- **Stop mutating the system prompt.** Moving recalled memory next to the latest user message ([`328d659`](https://github.com/Sarthakischauhan/symphony/commit/328d6596)) and lazy-loading skill bodies on demand ([`648efab`](https://github.com/Sarthakischauhan/symphony/commit/648efab9)) kept the prefix byte-identical across turns.
+- **Make history append-only and send provider cache keys.** Tool outputs are capped once as they enter history instead of rewritten later, and OpenAI (`prompt_cache_key`), Anthropic (cache breakpoints, [`51f6c11`](https://github.com/Sarthakischauhan/symphony/commit/51f6c119)), and Grok (session header, [`6a35bc8`](https://github.com/Sarthakischauhan/symphony/commit/6a35bc87)) each get their cache hint—plus metered cached-token accounting ([`6261e98`](https://github.com/Sarthakischauhan/symphony/commit/6261e983)).
+
+### Six more lessons worth keeping
+
+- **Save the full transcript; compact only the model's view.** Persistence stays append-only with a boundary marker ([`1f2b104`](https://github.com/Sarthakischauhan/symphony/commit/1f2b1040)), while the model sees a compacted copy pinning the original task and recent tool calls ([`1af79db`](https://github.com/Sarthakischauhan/symphony/commit/1af79db9)).
+- **Return hints on failed tools.** A missed patch, exit code 1, or timeout with partial output is feedback—returning it lets the model self-correct on the next turn ([`1ed160f`](https://github.com/Sarthakischauhan/symphony/commit/1ed160fe), [`64c5224`](https://github.com/Sarthakischauhan/symphony/commit/64c52241)).
+- **Separate harness controls from product defaults.** Hard turn caps broke long coding runs and subagents ([`4bef870`](https://github.com/Sarthakischauhan/symphony/commit/4bef8709), [`574a8f7`](https://github.com/Sarthakischauhan/symphony/commit/574a8f7e)), and child agents must never pick or escalate their own permissions ([`ae54fce`](https://github.com/Sarthakischauhan/symphony/commit/ae54fcee), [`91f1359`](https://github.com/Sarthakischauhan/symphony/commit/91f1359b)).
+- **Memory is a timing problem.** Reflection waits two quiet minutes and cancels if you send a message ([`7cea045`](https://github.com/Sarthakischauhan/symphony/commit/7cea0455)), using low reasoning effort so thinking tokens don't crowd out the summary ([`35123d1`](https://github.com/Sarthakischauhan/symphony/commit/35123d13)).
+- **Absorb provider quirks and slow I/O in the runtime.** Normalize split Claude usage ([`e63a7f6`](https://github.com/Sarthakischauhan/symphony/commit/e63a7f65)) and model capabilities via a catalog ([`2298e5e`](https://github.com/Sarthakischauhan/symphony/commit/2298e5eb)), reuse one HTTP pool ([`b845dd8`](https://github.com/Sarthakischauhan/symphony/commit/b845dd8e)), and avoid rereading the session file or redrawing the TUI on every token ([`70094ca`](https://github.com/Sarthakischauhan/symphony/commit/70094ca0), [`c1d0f8b`](https://github.com/Sarthakischauhan/symphony/commit/c1d0f8b2)).
+- **Test boundaries and delete what you outgrow.** Import tests keep the UI and server decoupled ([`eebb4a1`](https://github.com/Sarthakischauhan/symphony/commit/eebb4a15)). Dropping a fake path jail ([`7bb0342`](https://github.com/Sarthakischauhan/symphony/commit/7bb03429)), plan mode, voice mode, Langfuse tracing, and a critic shrank the harness from 30 files to eight modules ([`b0c673e`](https://github.com/Sarthakischauhan/symphony/commit/b0c673e8), [`4f69afa`](https://github.com/Sarthakischauhan/symphony/commit/4f69afa4)).
 
 <h2 id="takeaways">What I took away</h2>
 
