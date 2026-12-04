@@ -2,109 +2,102 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Modeled on Anthropic & OpenAI prompt caching docs:
-// Prefix order is strictly: tools -> system -> messages.
-// A cache hit reuses saved KV states from the start up to the last matching breakpoint;
-// changing one byte earlier invalidates that block and everything after it.
 const GREEN = "#799e7c";
 const AMBER = "#cda059";
 const RED = "#db6767";
-const MUTED = "#8a8a8a";
 
+// Every column uses exact percentage widths so "In cache" and "This request"
+// align vertically—making prefix matches and mismatches obvious at a glance.
 const FRAMES = [
   {
-    title: "Request 1 · cold start",
-    summary: "write prefix to cache",
+    title: "1. Turn 1 · Cold start",
+    badge: "0% cached",
     tone: "write",
-    blocks: [
-      { id: "tools", label: "tools", units: 6, status: "write" },
-      { id: "system", label: "system", units: 4, status: "write" },
-      { id: "msg1", label: "user₁", units: 3, status: "write", breakpoint: true },
-    ],
-    legend: [
-      { name: "tools", detail: "schemas", state: "write" },
-      { name: "system", detail: "instructions", state: "write" },
-      { name: "messages", detail: "user₁", state: "write" },
+    note: "Nothing is cached yet. The provider processes the whole prompt and saves it.",
+    cached: [],
+    current: [
+      { label: "tools", w: 22, state: "write" },
+      { label: "system", w: 18, state: "write" },
+      { label: "user₁", w: 14, state: "write" },
     ],
   },
   {
-    title: "Request 2 (bug) · memory edited system",
-    summary: "invalidated from system →",
+    title: "2. Turn 2 (bug) · Memory edits system",
+    badge: "cache busted at system",
     tone: "miss",
-    blocks: [
-      { id: "tools", label: "tools", units: 6, status: "read" },
-      { id: "system", label: "system*", units: 5, status: "busted" },
-      { id: "msg1", label: "user₁ + asst₁", units: 4, status: "busted" },
-      { id: "msg2", label: "user₂", units: 3, status: "write", breakpoint: true },
+    note: "system changed to system+mem. Even though user₁ is unchanged, it misses too.",
+    cached: [
+      { label: "tools", w: 22 },
+      { label: "system", w: 18 },
+      { label: "user₁", w: 14 },
     ],
-    legend: [
-      { name: "tools", detail: "prefix matched", state: "read" },
-      { name: "system*", detail: "byte changed → miss", state: "busted" },
-      { name: "messages", detail: "cascade invalidated", state: "busted" },
-    ],
-  },
-  {
-    title: "Request 2 (fix) · memory moved to tail",
-    summary: "KV cache read + tail write",
-    tone: "hit",
-    blocks: [
-      { id: "tools", label: "tools", units: 6, status: "read" },
-      { id: "system", label: "system", units: 4, status: "read" },
-      { id: "msg1", label: "user₁", units: 3, status: "read", breakpoint: true },
-      { id: "tail", label: "asst₁ + mem + user₂", units: 6, status: "write", nextBreakpoint: true },
-    ],
-    legend: [
-      { name: "tools", detail: "KV read (cached)", state: "read" },
-      { name: "system", detail: "KV read (cached)", state: "read" },
-      { name: "messages", detail: "user₁ read · tail written", state: "hit_tail" },
+    current: [
+      { label: "tools", w: 22, state: "hit" },
+      { label: "system+mem", w: 23, state: "busted" },
+      { label: "user₁", w: 14, state: "busted" },
+      { label: "asst₁+user₂", w: 22, state: "busted" },
     ],
   },
   {
-    title: "Request 3 · append-only turn",
-    summary: "breakpoint moves forward",
+    title: "3. Turn 2 (fix) · Memory moved to end",
+    badge: "tools + system + user₁ cached",
     tone: "hit",
-    blocks: [
-      { id: "tools", label: "tools", units: 6, status: "read" },
-      { id: "system", label: "system", units: 4, status: "read" },
-      { id: "hist", label: "turns 1–2 + mem", units: 9, status: "read", breakpoint: true },
-      { id: "msg3", label: "asst₂ + user₃", units: 4, status: "write", nextBreakpoint: true },
+    note: "Prefix matches Turn 1 byte-for-byte. Only the new tail at the end is computed.",
+    cached: [
+      { label: "tools", w: 22 },
+      { label: "system", w: 18 },
+      { label: "user₁", w: 14 },
     ],
-    legend: [
-      { name: "tools", detail: "KV read (cached)", state: "read" },
-      { name: "system", detail: "KV read (cached)", state: "read" },
-      { name: "messages", detail: "turns 1–2 read · user₃ new", state: "hit_tail" },
+    current: [
+      { label: "tools", w: 22, state: "hit" },
+      { label: "system", w: 18, state: "hit" },
+      { label: "user₁", w: 14, state: "hit" },
+      { label: "asst₁+mem+user₂", w: 27, state: "write" },
+    ],
+  },
+  {
+    title: "4. Turn 3 · Append-only history",
+    badge: "80% read from cache",
+    tone: "hit",
+    note: "Turn 2 is now part of the saved prefix. Only the newest reply and message run fresh.",
+    cached: [
+      { label: "tools", w: 22 },
+      { label: "system", w: 18 },
+      { label: "turns 1–2 + mem", w: 41 },
+    ],
+    current: [
+      { label: "tools", w: 22, state: "hit" },
+      { label: "system", w: 18, state: "hit" },
+      { label: "turns 1–2 + mem", w: 41, state: "hit" },
+      { label: "new", w: 19, state: "write" },
     ],
   },
 ];
 
-const STATUS_STYLE = {
-  read: {
-    bg: "rgba(121, 158, 124, 0.22)",
+const STYLE = {
+  hit: {
+    bg: "rgba(121, 158, 124, 0.24)",
     border: GREEN,
-    text: "#d8ebd9",
-    badge: "✓ cached",
-    badgeColor: GREEN,
+    text: "#dcefdc",
+    sub: "✓ cached",
+    subColor: GREEN,
     dashed: false,
   },
   write: {
-    bg: "rgba(205, 160, 89, 0.16)",
+    bg: "rgba(205, 160, 89, 0.18)",
     border: AMBER,
-    text: "#f3e2c2",
-    badge: "◀ write",
-    badgeColor: AMBER,
+    text: "#f4e3c3",
+    sub: "computed",
+    subColor: AMBER,
     dashed: false,
   },
   busted: {
-    bg: "rgba(219, 103, 103, 0.12)",
+    bg: "rgba(219, 103, 103, 0.16)",
     border: RED,
-    text: "#f3b4b4",
-    badge: "✕ invalidated",
-    badgeColor: RED,
+    text: "#f5bcbc",
+    sub: "✕ recomputed",
+    subColor: RED,
     dashed: true,
-  },
-  hit_tail: {
-    badge: "✓ read + ◀ write",
-    badgeColor: GREEN,
   },
 };
 
@@ -122,7 +115,7 @@ function useInView(ref) {
   return inView;
 }
 
-export default function PromptCacheGrid({ caption, interval = 2500 }) {
+export default function PromptCacheGrid({ caption, interval = 2800 }) {
   const frameRef = useRef(null);
   const inView = useInView(frameRef);
   const [index, setIndex] = useState(0);
@@ -139,97 +132,101 @@ export default function PromptCacheGrid({ caption, interval = 2500 }) {
   }, [playing, inView, index, interval]);
 
   const current = FRAMES[index];
-  const summaryColor =
+  const badgeColor =
     current.tone === "hit" ? GREEN : current.tone === "miss" ? RED : AMBER;
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frameRef}>
-      <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5 sm:text-xs">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5">
+        {/* Header + clickable frame dots */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold text-white">{current.title}</span>
-          <span className="font-semibold transition-colors duration-500" style={{ color: summaryColor }}>
-            {current.summary}
-          </span>
-        </div>
-
-        {/* Ordered prefix strip: tools -> system -> messages */}
-        <div className="mt-4 space-y-2" role="img" aria-label={`${current.title}: ${current.summary}`}>
-          <div className="flex flex-wrap items-stretch gap-1.5">
-            {current.blocks.map((block, idx) => {
-              const st = STATUS_STYLE[block.status];
-              return (
-                <div
-                  key={block.id}
-                  className="flex flex-col justify-between rounded-[2px] border px-2.5 py-2 transition-all duration-500"
-                  style={{
-                    flexGrow: block.units,
-                    flexBasis: `${block.units * 14}px`,
-                    backgroundColor: st.bg,
-                    borderColor: st.border,
-                    borderStyle: st.dashed ? "dashed" : "solid",
-                    transitionDelay: `${idx * 45}ms`,
+          <div className="flex items-center gap-3">
+            <span className="text-[10.5px] font-semibold transition-colors duration-300" style={{ color: badgeColor }}>
+              {current.badge}
+            </span>
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Prompt cache steps">
+              {FRAMES.map((f, i) => (
+                <button
+                  key={f.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={f.title}
+                  onClick={() => {
+                    setPlaying(false);
+                    setIndex(i);
                   }}
-                >
-                  <div className="flex items-center justify-between gap-2 text-[10px]">
-                    <span className="font-semibold" style={{ color: st.text }}>
-                      {block.label}
-                    </span>
-                    {(block.breakpoint || block.nextBreakpoint) && (
-                      <span
-                        className="text-[9px] tracking-tight"
-                        style={{ color: block.nextBreakpoint ? AMBER : GREEN }}
-                      >
-                        ◀ cache
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 text-[9.5px] opacity-85" style={{ color: st.badgeColor }}>
-                    {block.status === "read"
-                      ? "✓ KV read"
-                      : block.status === "busted"
-                        ? "✕ miss"
-                        : "new"}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between text-[9.5px] text-white/40">
-            <span>prefix order: tools → system → messages</span>
-            <span>{index + 1}/{FRAMES.length}</span>
-          </div>
-        </div>
-
-        {/* Layer breakdown matching ContextGrid */}
-        <ul className="mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t border-white/10 pt-3">
-          {current.legend.map((row) => {
-            const st = STATUS_STYLE[row.state];
-            const dotColor =
-              row.state === "read" || row.state === "hit_tail"
-                ? GREEN
-                : row.state === "busted"
-                  ? RED
-                  : AMBER;
-            return (
-              <li key={row.name} className="contents">
-                <span
-                  className="h-2.5 w-2.5 rounded-[2px] transition-colors duration-500"
+                  className="h-1.5 rounded-full transition-all duration-300"
                   style={{
-                    backgroundColor: row.state === "busted" ? "transparent" : dotColor,
-                    border: row.state === "busted" ? `1px dashed ${RED}` : "none",
+                    width: i === index ? "14px" : "6px",
+                    backgroundColor: i === index ? badgeColor : "rgba(255,255,255,0.22)",
                   }}
                 />
-                <span className="text-white/80">
-                  {row.name} <span className="text-white/40">· {row.detail}</span>
-                </span>
-                <span className="text-right tabular-nums transition-colors duration-500" style={{ color: st.badgeColor }}>
-                  {st.badge}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Two aligned rows: saved cache on top, current request below */}
+        <div className="mt-4 space-y-3" role="img" aria-label={`${current.title}: ${current.note}`}>
+          <div>
+            <div className="mb-1 text-[9.5px] uppercase tracking-wider text-white/40">
+              Saved from previous turn
+            </div>
+            <div className="flex h-9 w-full items-stretch gap-1">
+              {current.cached.length === 0 ? (
+                <div className="flex w-full items-center rounded-[2px] border border-dashed border-white/15 px-2.5 text-[10px] text-white/30">
+                  empty cache
+                </div>
+              ) : (
+                current.cached.map((b) => (
+                  <div
+                    key={b.label}
+                    className="flex items-center overflow-hidden rounded-[2px] border border-white/20 bg-white/[0.04] px-2 text-[10px] text-white/65"
+                    style={{ width: `${b.w}%` }}
+                  >
+                    <span className="truncate">{b.label}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-1 text-[9.5px] uppercase tracking-wider text-white/40">
+              Sent on this turn
+            </div>
+            <div className="flex h-12 w-full items-stretch gap-1">
+              {current.current.map((b) => {
+                const st = STYLE[b.state];
+                return (
+                  <div
+                    key={`${b.label}-${b.state}`}
+                    className="flex flex-col justify-center overflow-hidden rounded-[2px] border px-2 transition-all duration-500"
+                    style={{
+                      width: `${b.w}%`,
+                      backgroundColor: st.bg,
+                      borderColor: st.border,
+                      borderStyle: st.dashed ? "dashed" : "solid",
+                    }}
+                  >
+                    <span className="truncate text-[10px] font-semibold" style={{ color: st.text }}>
+                      {b.label}
+                    </span>
+                    <span className="truncate text-[9px]" style={{ color: st.subColor }}>
+                      {st.sub}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-3.5 border-t border-white/10 pt-2.5 text-[11px] leading-snug text-white/65">
+          {current.note}
+        </p>
       </div>
       {caption && (
         <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
