@@ -1,5 +1,5 @@
 import { BlogHeader } from "../app/components";
-import SketchDiagram from "../app/components/blog/SketchDiagram";
+import SketchScene from "../app/components/blog/SketchScene";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import CredentialBoundary from "../app/components/blog/CredentialBoundary";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
@@ -9,6 +9,7 @@ import HarnessAnatomy from "../app/components/blog/HarnessAnatomy";
 import MemoryMethods from "../app/components/blog/MemoryMethods";
 import PromptCacheGrid from "../app/components/blog/PromptCacheGrid";
 import SubagentBranches from "../app/components/blog/SubagentBranches";
+import SymphonyInstallCTA from "../app/components/blog/SymphonyInstallCTA";
 
 <BlogHeader date='2026-12-03'>
   # A visual guide to agent harnesses
@@ -40,33 +41,37 @@ At first glance, an agent loop is just a 20-line `while` loop that relies on wha
 
 The **harness** is what completes that loop and makes it reliable enough to trust on a real task—something meant to save you twenty minutes or days of work instead of failing silently halfway through.
 
-<SketchDiagram
+<SketchScene
   caption="The run cycle. Limits and stop conditions keep the loop bounded."
-  steps={[
-    { nodes: ["T", "A"], edges: ["T_A"], note: "A task arrives. The harness sends the prompt and history to the model." },
-    { nodes: ["A", "D"], edges: ["A_D"], note: "Did the model request one or more tools?" },
-    { nodes: ["D", "L"], edges: ["D_L"], note: "Yes: check turn, token, time, and tool-call limits before running." },
-    { nodes: ["L", "R"], edges: ["L_R"], note: "Within budget: the harness runs the tool calls." },
-    { nodes: ["R", "A"], edges: ["R_A"], note: "Tool results go back into history, and the model runs again." },
-    { nodes: ["L", "S"], edges: ["L_S"], note: "Over budget or cancelled: stop cleanly with an explicit status." },
-    { nodes: ["D", "F"], edges: ["D_F"], note: "No tool calls: the model's reply finishes the run." },
-  ]}
-  chart={`
-flowchart TB
-  T(["task"]) --> A["ask the model"]
-  A --> D{"wants tools?"}
-  D -- yes --> L{"within limits?"}
-  L -- yes --> R["run tools"]
-  R -- "results back" --> A
-  L -- no --> S(["stop with reason"])
-  D -- no --> F(["answer"])
-  classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
-  classDef ok fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
-  class A model
-  class F ok
-  class S stop
-`}
+  scene={{
+    nodes: [
+      { id: "task", title: "task", glyph: "document", tone: "gold", col: 0, row: 0 },
+      { id: "model", title: "model", glyph: "model", tone: "blue", col: 1, row: 0 },
+      { id: "gate", title: "tools?", glyph: "magnify", tone: "ink", col: 2, row: 0 },
+      { id: "limits", title: "limits", glyph: "shield", tone: "terr", col: 2, row: 1 },
+      { id: "tools", title: "run tools", glyph: "terminal", tone: "sage", col: 0, row: 1 },
+      { id: "stop", title: "stop", glyph: "cross", tone: "rose", col: 2, row: 2 },
+      { id: "answer", title: "answer", glyph: "check", tone: "sage", col: 1, row: 1 },
+    ],
+    edges: [
+      { id: "send", from: "task", to: "model", label: "prompt" },
+      { id: "decide", from: "model", to: "gate" },
+      { id: "yes", from: "gate", to: "limits", label: "yes" },
+      { id: "run", from: "limits", to: "tools", label: "ok" },
+      { id: "back", from: "tools", to: "model", label: "results", bend: 36 },
+      { id: "halt", from: "limits", to: "stop", label: "over" },
+      { id: "done", from: "gate", to: "answer", label: "no" },
+    ],
+    steps: [
+      { kicker: "1 · task in", active: ["task", "model"], edges: ["send"], note: "A task arrives. The harness sends the prompt and history to the model." },
+      { kicker: "2 · decide", active: ["model", "gate"], edges: ["decide"], note: "Did the reply ask for one or more tools?" },
+      { kicker: "3 · budget", active: ["gate", "limits"], edges: ["yes"], note: "Yes: check turn, token, time, and tool-call limits first." },
+      { kicker: "4 · act", active: ["limits", "tools"], edges: ["run"], note: "Within budget: the harness runs the calls." },
+      { kicker: "5 · loop", active: ["tools", "model"], edges: ["back"], note: "Results go back into history, and the model runs again." },
+      { kicker: "6 · stop", active: ["limits", "stop"], edges: ["halt"], note: "Over budget or cancelled: stop with an explicit status." },
+      { kicker: "7 · answer", active: ["gate", "answer"], edges: ["done"], note: "No tool calls: the reply finishes the run." },
+    ],
+  }}
 />
 
 Production reliability lives in the edge cases around that loop:
@@ -79,19 +84,33 @@ Production reliability lives in the edge cases around that loop:
 
 Tools are the contract between the model and the environment. To the model, a tool is a name, a description, and a typed parameter schema. To the harness, a tool is a function guarded by validation and output caps.
 
-<SketchDiagram
-  caption="Every tool call passes through validation, execution, and output capping."
-  chart={`
-flowchart TB
-  C["model asks for a tool"] --> V{"valid and allowed?"}
-  V -- no --> E["return error message<br/>to the model"]
-  V -- yes --> X["run tool"]
-  X --> S["cap huge output"]
-  S --> B(["result back to the model"])
-  E --> B
-  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
-  class E stop
-`}
+<SketchScene
+  caption="Every tool call passes through validation, execution, and a hard cap on output."
+  scene={{
+    nodes: [
+      { id: "ask", title: "tool ask", glyph: "model", tone: "blue", col: 0, row: 0 },
+      { id: "check", title: "valid?", glyph: "magnify", tone: "gold", col: 1, row: 0 },
+      { id: "run", title: "run", glyph: "terminal", tone: "sage", col: 2, row: 0 },
+      { id: "cap", title: "cap it", glyph: "stack", tone: "teal", col: 1, row: 1 },
+      { id: "err", title: "hint", glyph: "cross", tone: "rose", col: 2, row: 1 },
+      { id: "back", title: "back", glyph: "chat", tone: "ink", col: 0, row: 1 },
+    ],
+    edges: [
+      { id: "a", from: "ask", to: "check" },
+      { id: "b", from: "check", to: "run", label: "yes" },
+      { id: "c", from: "run", to: "cap" },
+      { id: "d", from: "check", to: "err", label: "no", bend: 30 },
+      { id: "e", from: "cap", to: "back" },
+      { id: "f", from: "err", to: "back", bend: -24 },
+    ],
+    steps: [
+      { kicker: "1 · ask", active: ["ask", "check"], edges: ["a"], note: "The model names a tool and fills in its arguments." },
+      { kicker: "2 · reject", active: ["check", "err"], edges: ["d"], note: "Bad path or bad args: return a hint, do not crash the run." },
+      { kicker: "3 · run", active: ["check", "run"], edges: ["b"], note: "Valid and allowed: the harness runs the function." },
+      { kicker: "4 · cap", active: ["run", "cap"], edges: ["c"], note: "Huge output is cut to a head and a tail before it enters history." },
+      { kicker: "5 · return", active: ["cap", "err", "back"], edges: ["e", "f"], note: "Either result goes back to the model for the next turn." },
+    ],
+  }}
 />
 
 Three design principles matter most for tool interfaces:
@@ -141,19 +160,29 @@ Isolating child context keeps the parent's window small and focused. In Symphony
 
 The harness is the checkpoint between a model's tool call and your machine. Putting an **approval policy** directly in front of tool execution ensures every risky action is checked consistently, regardless of which UI triggered it.
 
-<SketchDiagram
+<SketchScene
   caption="A policy gate before every tool call: allow, ask, or deny."
-  chart={`
-flowchart TB
-  C["tool call"] --> G{"policy"}
-  G -- "safe" --> X["run"]
-  G -- "risky" --> H["ask the human"]
-  G -- "blocked" --> D["deny + tell the model why"]
-  classDef hook fill:#2a2418,stroke:#cda059,color:#EDEDED
-  classDef stop fill:#2b1a1a,stroke:#db6767,color:#EDEDED
-  class G hook
-  class D stop
-`}
+  scene={{
+    nodes: [
+      { id: "call", title: "tool call", glyph: "terminal", tone: "ink", col: 0, row: 0 },
+      { id: "policy", title: "policy", glyph: "shield", tone: "gold", col: 1, row: 0 },
+      { id: "run", title: "run", glyph: "check", tone: "sage", col: 0, row: 1 },
+      { id: "ask", title: "ask you", glyph: "person", tone: "blue", col: 1, row: 1 },
+      { id: "deny", title: "deny", glyph: "lock", tone: "rose", col: 2, row: 1 },
+    ],
+    edges: [
+      { id: "in", from: "call", to: "policy" },
+      { id: "safe", from: "policy", to: "run", label: "safe" },
+      { id: "risky", from: "policy", to: "ask", label: "risky" },
+      { id: "blocked", from: "policy", to: "deny", label: "blocked" },
+    ],
+    steps: [
+      { kicker: "1 · gate", active: ["call", "policy"], edges: ["in"], note: "Nothing runs until the approval policy sees the call." },
+      { kicker: "2 · allow", active: ["policy", "run"], edges: ["safe"], note: "A safe, matching call runs immediately." },
+      { kicker: "3 · ask", active: ["policy", "ask"], edges: ["risky"], note: "A risky call waits for you. The run stays paused, not killed." },
+      { kicker: "4 · deny", active: ["policy", "deny"], edges: ["blocked"], note: "A blocked path is refused, and the model is told why." },
+    ],
+  }}
 />
 
 Symphony uses a `before_tool` approval policy with `ask` and `always_allow` modes plus ordered `deny` and `allow` patterns (where `deny` always wins, even in unattended runs). Before matching any rule, the harness normalizes relative segments and resolves symlinks so path tricks cannot slip past a rule.
@@ -189,18 +218,27 @@ Look back at sections 1 through 7: the core mechanics—the run loop, budgets, c
 
 Separating the generic harness from product logic turns a new agent into a thin layer of tools and prompts instead of a new codebase. Symphony's harness powers three distinct products:
 
-<SketchDiagram
+<SketchScene
   caption="One generic harness, three products. Only the tools and prompts change."
-  chart={`
-flowchart LR
-  K["Generic harness<br/>loop · context · memory · events"] --> C["Symphony Code<br/>file & shell tools · TUI / ACP / Web"]
-  K --> V["Osmo<br/>voice · notes canvas · background runs"]
-  K --> D["Somnia<br/>session ingest · dreaming · handoffs"]
-  classDef core fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  classDef prod fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class K core
-  class C,V,D prod
-`}
+  scene={{
+    nodes: [
+      { id: "core", title: "harness", glyph: "cycle", tone: "sage", col: 0, row: 1, caption: "loop · memory · events" },
+      { id: "code", title: "Symphony", glyph: "terminal", tone: "gold", col: 1, row: 0, caption: "files · shell · editors" },
+      { id: "osmo", title: "Osmo", glyph: "mic", tone: "terr", col: 1, row: 1, caption: "voice · notes · background" },
+      { id: "somnia", title: "Somnia", glyph: "moon", tone: "blue", col: 1, row: 2, caption: "sessions · memory" },
+    ],
+    edges: [
+      { id: "c", from: "core", to: "code" },
+      { id: "o", from: "core", to: "osmo" },
+      { id: "s", from: "core", to: "somnia" },
+    ],
+    steps: [
+      { kicker: "the core", active: ["core"], note: "The loop, budgets, memory, and events stay the same." },
+      { kicker: "Symphony Code", active: ["core", "code"], edges: ["c"], note: "Coding tools: files, shell, and the terminal, editor, and web clients." },
+      { kicker: "Osmo", active: ["core", "osmo"], edges: ["o"], note: "Voice, a notes canvas, and background runs. Same harness." },
+      { kicker: "Somnia", active: ["core", "somnia"], edges: ["s"], note: "Session ingest and dreaming. The memory cycle, pulled out as a product." },
+    ],
+  }}
 />
 
 <div className="not-prose my-8 space-y-10">
@@ -233,7 +271,7 @@ Most of the real engineering in an agent harness happens after the first working
 
 Providers cache prompts strictly in order: **`tools` → `system` → `messages`**. When a request matches a prior prefix up to a cache breakpoint, the model reuses saved key-value (KV) states instead of recomputing those tokens—cutting both input cost and time to first token. Change a single byte early (like editing `system`), and that layer plus everything after it misses the cache:
 
-<PromptCacheGrid caption="Prompt caching aligns prefix blocks across turns along tools → system → messages." />
+<PromptCacheGrid caption="Growing context across turns: append-only turns reuse the cached prefix; editing system mid-run busts everything after it." />
 
 - **Never mutate the system prompt mid-session.** Injecting recalled memory into the system prompt on every turn silently busted the cache. Putting dynamic memory right next to the latest user message and lazy-loading full skill text only on demand keeps the early prefix byte-identical.
 - **Make history append-only and meter cache hits.** Cap tool outputs once when they enter history instead of rewriting older turns, pass each provider's cache hints, and track cached read/write tokens separately so you can actually see whether caching is working.
@@ -249,10 +287,12 @@ Providers cache prompts strictly in order: **`tools` → `system` → `messages`
 
 <h2 id="takeaways">What I took away</h2>
 
-Building Symphony convinced me of one principle: **the harness shapes the agent as much as the model does.** Models are swappable with a single config string. The harness holds every real engineering decision—what enters context, what gets compacted, what requires approval, and what every client sees.
+Agent harnesses are powerful and fun to build, but the real takeaway wasn't some new AI trick—it was **core software engineering principles**. Clear boundaries, append-only state, explicit failure modes, and decoupled event streams are what actually make a harness durable.
 
-Once you isolate those generic mechanics from task-specific tools and prompts, building a new agent stops being a rewrite.
+Those same fundamentals are what let one harness scale across completely different form factors—whether it runs in the cloud or as a local-first JSON-RPC agent—without turning every new product into a rewrite.
 
-Symphony is open source on [GitHub](https://github.com/Sarthakischauhan/symphony) (Python 3.11+ and a configured model provider required). Install it with `pip install symphony-code` or see the [Symphony project page](/projects/symphony) for demos, `uv` one-line setup, and editor configuration.
+Symphony is up for **developer preview**—open source on [GitHub](https://github.com/Sarthakischauhan/symphony) (Python 3.11+ on macOS or Linux). Try it in your terminal or visit the [Symphony project page](/projects/symphony) for demos and editor setup.
+
+<SymphonyInstallCTA />
 
 </div>
