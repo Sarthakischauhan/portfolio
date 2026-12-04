@@ -1,13 +1,14 @@
 import fs from "fs";
 import path from "path";
 import data from "../public/data.json";
+import { publicBlogPosts } from "./lib/publicBlogPosts";
 import { siteUrl } from "./lib/site";
 
 export default function sitemap() {
   const now = new Date();
   const contentDir = path.join(process.cwd(), "content");
 
-  const posts = data.blogData
+  const posts = publicBlogPosts
     .filter((post) => fs.existsSync(path.join(contentDir, `${post.slug}.mdx`)))
     .map((post) => ({
       url: `${siteUrl}/blog/${post.slug}`,

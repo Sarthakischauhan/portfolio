@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import data from '../../public/data.json';
+import { publicBlogPosts } from '../lib/publicBlogPosts';
 
 export const useBlogData = () => {
-  const BLOG_DATA = [...data.blogData].sort((a, b) => 
+  const BLOG_DATA = [...publicBlogPosts].sort((a, b) => 
     new Date(b.date_posted) - new Date(a.date_posted)
   );
 

@@ -23,10 +23,6 @@ const formatDate = (value) =>
 export default function Home() {
   const PROJECTS = [...data.projects].slice(0, 4);
   const WORK_EXPERIENCE = data.workExperience;
-  const RECENT_BLOGS = [...data.blogData]
-    .sort((a, b) => new Date(b.date_posted) - new Date(a.date_posted))
-    .slice(0, 2);
-
 
   return (
     <>

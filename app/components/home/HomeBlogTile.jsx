@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import data from "../../../public/data.json";
+import { publicBlogPosts } from "../../lib/publicBlogPosts";
 
-const blogs = [...data.blogData]
+const blogs = [...publicBlogPosts]
   .sort((a, b) => new Date(b.date_posted) - new Date(a.date_posted))
   .slice(0, 2)
   .map((blog) => ({

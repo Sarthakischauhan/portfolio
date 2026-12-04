@@ -63,14 +63,16 @@
       "date_posted": "2024-12-10",
       "tags": ["Thoughts", "Future", "Engineering"],
       "desc": "Writing software is changing with cursor and LLMs, I need rapid reinventing of purpose",
-      "slug": "plans-for-future"
+      "slug": "plans-for-future",
+      "hidden": true
     },
     {
       "title": "Why Indians Struggle to Hold Significant Soft Power",
       "date_posted": "2024-12-03",
       "tags": ["Thoughts", "Culture"],
       "desc": "Exploring the cultural, societal, and systemic factors limiting India's global influence.",
-      "slug": "indian-softpower"
+      "slug": "indian-softpower",
+      "hidden": true
     },
     {
       "title": "Can't beat OAuth2",
@@ -91,7 +93,8 @@
       "date_posted": "2025-07-13",
       "tags": ["Thoughts", "2 min read"],
       "desc": "Taking a moment to step back and reflect on the way of doing things.",
-      "slug": "slow-and-steady"
+      "slug": "slow-and-steady",
+      "hidden": true
     }
   ]
 }
