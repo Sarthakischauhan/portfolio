@@ -1,11 +1,12 @@
 import { BlogHeader } from "../app/components";
 import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
+import CredentialBoundary from "../app/components/blog/CredentialBoundary";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
 import EventStream from "../app/components/blog/EventStream";
+import ExecutionLocks from "../app/components/blog/ExecutionLocks";
 import HarnessAnatomy from "../app/components/blog/HarnessAnatomy";
 import MemoryMethods from "../app/components/blog/MemoryMethods";
-import OsLocksStrip from "../app/components/blog/OsLocksStrip";
 import PromptCacheGrid from "../app/components/blog/PromptCacheGrid";
 import SubagentBranches from "../app/components/blog/SubagentBranches";
 
@@ -157,18 +158,20 @@ flowchart TB
 
 Symphony uses a `before_tool` approval policy with `ask` and `always_allow` modes plus ordered `deny` and `allow` patterns (where `deny` always wins, even in unattended runs). Before matching any rule, the harness normalizes relative segments and resolves symlinks so path tricks cannot slip past a rule.
 
-<OsLocksStrip caption="Credentials stay outside the workspace; kernel locks (Seatbelt, Landlock) enforce boundaries below user-space hooks." />
-
 Protecting API keys and credentials from being read or leaked takes a layered approach:
 
 - **Store credentials outside the workspace.** Keep provider keys in a dedicated user-scoped store with strict owner-only permissions (`0o600`) or in the OS keychain—never inside the project tree where file search and read tools operate.
 - **Deny before execution, not after.** Evaluate deny patterns against normalized paths and commands before a tool runs, blocking secret stores and credential directories from reads, searches, and writes alike.
 - **Inject at the boundary, scrub inside shells.** Load keys inside the runtime only when making provider HTTP requests, and avoid echoing or leaking sensitive environment variables into agent-controlled shell output or transcripts.
 
+<CredentialBoundary caption="Click any probe to see how the harness blocks secret reads and injects keys only at the API boundary." />
+
 **Where user-space policies stop and OS locks begin:** an approval policy is still user-space code—once you approve a shell command, that child process runs with your user permissions unless the kernel restricts it. Stronger setups enforce **OS-level read and write locks** directly on the process:
 
 - **macOS Seatbelt (`sandbox-exec`)** profiles lock a child process to explicit `file-read*` and `file-write*` paths and can disable outbound network sockets at the kernel level.
 - **Linux Landlock, `seccomp`, and namespaces (`bubblewrap`)** restrict which directory file descriptors a process can read or modify and which syscalls it can invoke—so even a rogue shell command cannot read credentials outside the granted tree.
+
+<ExecutionLocks caption="Compare user-space approval policies against OS-level kernel locks on macOS and Linux." />
 
 <h2 id="events">7. Events: one stream, multiple form factors</h2>
 
