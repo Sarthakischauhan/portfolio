@@ -3,7 +3,9 @@ import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
 import EventStream from "../app/components/blog/EventStream";
+import HarnessAnatomy from "../app/components/blog/HarnessAnatomy";
 import MemoryMethods from "../app/components/blog/MemoryMethods";
+import OsLocksStrip from "../app/components/blog/OsLocksStrip";
 import PromptCacheGrid from "../app/components/blog/PromptCacheGrid";
 import SubagentBranches from "../app/components/blog/SubagentBranches";
 
@@ -27,25 +29,7 @@ A large language model (LLM) is stateless: text goes in, text comes out. It cann
 
 That outer runtime is the **harness**—it shapes what enters context, executes tools, manages memory, enforces limits, and streams events to whatever interface you use.
 
-<SketchDiagram
-  caption="Core moving parts inside a harness: context, model, and tools."
-  chart={`
-flowchart LR
-  subgraph H["Harness runtime"]
-    direction LR
-    C["Context<br/>prompt · tool schemas<br/>short & long-term memory"] --> M["Model<br/>reasons & picks tools"]
-    M --> T["Tools<br/>files · shell · web"]
-    T -- "results" --> C
-  end
-  T <--> W["Workspace & World"]
-  classDef ctx fill:#1a2826,stroke:#5a9a95,color:#EDEDED
-  classDef model fill:#1e2236,stroke:#8ca0cc,color:#EDEDED
-  classDef tools fill:#2a2418,stroke:#cda059,color:#EDEDED
-  class C ctx
-  class M model
-  class T tools
-`}
-/>
+<HarnessAnatomy caption="Inside the harness runtime: context, a swappable model engine, and tools wired to the workspace." />
 
 Swapping the model takes one config string; designing the harness around it is where an agent's reliability is won or lost.
 
@@ -172,6 +156,8 @@ flowchart TB
 />
 
 Symphony uses a `before_tool` approval policy with `ask` and `always_allow` modes plus ordered `deny` and `allow` patterns (where `deny` always wins, even in unattended runs). Before matching any rule, the harness normalizes relative segments and resolves symlinks so path tricks cannot slip past a rule.
+
+<OsLocksStrip caption="Credentials stay outside the workspace; kernel locks (Seatbelt, Landlock) enforce boundaries below user-space hooks." />
 
 Protecting API keys and credentials from being read or leaked takes a layered approach:
 
