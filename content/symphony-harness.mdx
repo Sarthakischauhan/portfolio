@@ -3,6 +3,7 @@ import SketchDiagram from "../app/components/blog/SketchDiagram";
 import ContextGrid from "../app/components/blog/ContextGrid";
 import DeviceFanout from "../app/components/blog/DeviceFanout";
 import EventStream from "../app/components/blog/EventStream";
+import MonthCalendar from "../app/components/blog/MonthCalendar";
 import PromptCacheGrid from "../app/components/blog/PromptCacheGrid";
 import ProductTable from "../app/components/blog/ProductTable";
 
@@ -280,27 +281,7 @@ flowchart TB
 
 Between July 10 and December 3, 2026, Symphony took ~1,000 commits on `main`, 205 pull requests, and 13 releases. Fixes (205 commits) nearly equal features (213), and 60 commits delete something—most of the real work was simplifying and fixing edge cases, not adding new features.
 
-<SketchDiagram
-  caption="July to December 2026: build out, speed up, then cut back down."
-  steps={[
-    { nodes: ["J"], edges: [], note: "Jul: model calls, run loop, event stream" },
-    { nodes: ["J", "A"], edges: ["J_A"], note: "Aug: tools, TUI, persistence, subagents" },
-    { nodes: ["A", "S"], edges: ["A_S"], note: "Sep: compaction, add-ons, unattended runs" },
-    { nodes: ["S", "O"], edges: ["S_O"], note: "Oct: memory, stdio protocol, web client, PyPI" },
-    { nodes: ["O", "N"], edges: ["O_N"], note: "Nov: prompt caching, speed, plugins, profiles" },
-    { nodes: ["N", "D"], edges: ["N_D"], note: "Dec: delete features; 30 harness files become 8" },
-  ]}
-  chart={`
-flowchart TB
-  J["Jul · loop & events"] --> A["Aug · tools, TUI & subagents"]
-  A --> S["Sep · compaction & add-ons"]
-  S --> O["Oct · memory, web & PyPI"]
-  O --> N["Nov · prompt caching & speed"]
-  N --> D["Dec · delete features (30 files → 8)"]
-  classDef core fill:#1f2a20,stroke:#799e7c,color:#EDEDED
-  class D core
-`}
-/>
+<MonthCalendar caption="July to December 2026: build out, speed up, then cut back down." />
 
 ### Keep the prefix stable, and prompt caching does the rest
 
