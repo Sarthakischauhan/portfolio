@@ -252,9 +252,6 @@ flowchart TB
 
 <ProductTable />
 
-- **A voice workspace.** [Osmo](https://osmo.sarchauhan.dev) is a voice-first assistant you run locally. You talk, Osmo answers immediately, and when a question needs deep work it delegates to a background agent while the conversation continues. The harness underneath is unchanged—the tools are voice, a notes canvas, and background runs instead of file patches.
-- **A dreaming agent.** [Somnia](https://somnia.sarchauhan.dev) is shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint so the next agent starts with context. It extracts the memory cycle from Section 4 into a standalone service shared across agents.
-
 <div className="not-prose my-8 space-y-8">
   <a href="https://osmo.sarchauhan.dev" className="block space-y-3">
     <img src="/blog/osmo.webp" alt="Osmo, a voice assistant delegating work to Symphony" width="1600" height="1000" className="h-auto w-full rounded-[3px] border border-white/10" />
@@ -265,6 +262,9 @@ flowchart TB
     <p className="text-sm leading-relaxed text-white/70"><span className="font-medium text-white">Somnia ↗</span> · Shared agent memory<br/>Turns completed agent sessions into searchable memories and handoff checkpoints while your agents sleep.</p>
   </a>
 </div>
+
+- **A voice workspace.** [Osmo](https://osmo.sarchauhan.dev) is a voice-first assistant you run locally. You talk, Osmo answers immediately, and when a question needs deep work it delegates to a background agent while the conversation continues. The harness underneath is unchanged—the tools are voice, a notes canvas, and background runs instead of file patches.
+- **A dreaming agent.** [Somnia](https://somnia.sarchauhan.dev) is shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint so the next agent starts with context. It extracts the memory cycle from Section 4 into a standalone service shared across agents.
 
 <h2 id="takeaways">What I took away</h2>
 
