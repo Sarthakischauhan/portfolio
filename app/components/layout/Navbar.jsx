@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { siteName } from "@/app/lib/site";
 
 const SOCIAL_LINKS = [
@@ -12,25 +11,42 @@ const SOCIAL_LINKS = [
   { label: "mail", href: "mailto:sarthakchauhann@gmail.com", external: false },
 ];
 
-export default function Navbar() {
-  const pathname = usePathname();
+function BrandMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-6 w-6"
+    >
+      {/* Minimal geometric SC monogram: clean S stroke framed inside open C arc */}
+      <path d="M18.5 6.8A8.5 8.5 0 1 0 18.5 17.2" strokeOpacity="0.45" />
+      <path d="M14.2 8.7c-.7-.8-1.8-1.2-3-1.2-1.8 0-3 .9-3 2.2 0 1.4 1.2 1.9 3.1 2.3 2 .4 3.2 1 3.2 2.4 0 1.5-1.3 2.5-3.3 2.5-1.4 0-2.6-.5-3.4-1.4" />
+    </svg>
+  );
+}
 
+export default function Navbar() {
   return (
     <nav
       aria-label="Main navigation"
       className="pt-7 pb-3 font-geist select-none"
     >
-      <div className="mx-auto flex w-full max-w-xl items-baseline justify-between gap-4 px-6">
+      <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4 px-6">
         <Link
           href="/"
-          className={`shrink-0 text-sm font-medium tracking-tight transition-colors ${
-            pathname === "/" ? "text-white" : "text-white/85 hover:text-white"
-          }`}
+          aria-label={siteName}
+          title={siteName}
+          className="inline-flex shrink-0 items-center text-white/90 transition-colors hover:text-white"
         >
-          {siteName}
+          <BrandMark />
         </Link>
 
-        <div className="flex flex-wrap items-baseline justify-end gap-x-3.5 gap-y-1 text-xs text-white/45 sm:gap-x-4">
+        <div className="flex flex-wrap items-center justify-end gap-x-3.5 gap-y-1 text-xs text-white/45 sm:gap-x-4">
           {SOCIAL_LINKS.map((item) => (
             <a
               key={item.label}

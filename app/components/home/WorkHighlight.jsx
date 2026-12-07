@@ -12,7 +12,7 @@ const SEED = 41;
 const STAGES = [
   {
     id: "agents",
-    label: "agents",
+    label: "ai agents",
     note: "Built an internal design-system coding agent adopted by 800+ frontend engineers.",
   },
   {
@@ -21,13 +21,13 @@ const STAGES = [
     note: "Building production web interfaces, developer tooling, and Tesla Insurance surfaces.",
   },
   {
-    id: "scale",
-    label: "800+ devs",
-    note: "Shipping agentic workflows and microservices used daily across engineering teams.",
+    id: "evals",
+    label: "evals",
+    note: "Designing evaluation suites and feedback loops to measure and improve agent reliability.",
   },
 ];
 
-function TeslaMark({ className = "h-5 w-5" }) {
+function TeslaMark({ className = "h-7 w-7" }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -54,9 +54,9 @@ function addText(svg, x, y, text, fill, weight = "400", size = 10.5) {
   svg.appendChild(el);
 }
 
-function addArrowHead(svg, rc, x, y, color, seed) {
-  svg.appendChild(rc.line(x - 6, y - 3.5, x, y, { stroke: color, strokeWidth: 1.15, roughness: 0.6, seed }));
-  svg.appendChild(rc.line(x - 6, y + 3.5, x, y, { stroke: color, strokeWidth: 1.15, roughness: 0.6, seed: seed + 1 }));
+function addPlus(svg, rc, cx, cy, color, seed) {
+  svg.appendChild(rc.line(cx - 4.5, cy, cx + 4.5, cy, { stroke: color, strokeWidth: 1.15, roughness: 0.5, seed }));
+  svg.appendChild(rc.line(cx, cy - 4.5, cx, cy + 4.5, { stroke: color, strokeWidth: 1.15, roughness: 0.5, seed: seed + 1 }));
 }
 
 export default function WorkHighlight() {
@@ -71,78 +71,58 @@ export default function WorkHighlight() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     const rc = rough.svg(svg);
 
-    // Node 1: AI agents (left circle/pill)
+    // Node 1: ai agents
     const isAgents = activeId === "agents";
     svg.appendChild(
-      rc.rectangle(4, 16, 70, 34, {
+      rc.rectangle(4, 16, 78, 34, {
         stroke: isAgents ? INK : MID,
         strokeWidth: isAgents ? 1.45 : 1.1,
         roughness: 1.25,
         seed: SEED,
       })
     );
-    addText(svg, 39, 37, "ai agents", isAgents ? INK : MID, isAgents ? "500" : "400");
+    addText(svg, 43, 37, "ai agents", isAgents ? INK : MID, isAgents ? "500" : "400");
 
-    // Arrow 1 -> 2
-    svg.appendChild(
-      rc.curve(
-        [
-          [77, 33],
-          [92, 29],
-          [106, 33],
-        ],
-        { stroke: DIM, strokeWidth: 1.1, roughness: 0.8, seed: SEED + 2 }
-      )
-    );
-    addArrowHead(svg, rc, 107, 33, DIM, SEED + 3);
+    // Plus sign 1
+    addPlus(svg, rc, 97, 33, DIM, SEED + 2);
 
     // Node 2: web
     const isWeb = activeId === "web";
     svg.appendChild(
-      rc.rectangle(111, 16, 56, 34, {
+      rc.rectangle(112, 16, 62, 34, {
         stroke: isWeb ? INK : MID,
         strokeWidth: isWeb ? 1.45 : 1.1,
         roughness: 1.25,
         seed: SEED + 5,
       })
     );
-    addText(svg, 139, 37, "web", isWeb ? INK : MID, isWeb ? "500" : "400");
+    addText(svg, 143, 37, "web", isWeb ? INK : MID, isWeb ? "500" : "400");
 
-    // Arrow 2 -> 3
-    svg.appendChild(
-      rc.curve(
-        [
-          [170, 33],
-          [185, 37],
-          [199, 33],
-        ],
-        { stroke: DIM, strokeWidth: 1.1, roughness: 0.8, seed: SEED + 7 }
-      )
-    );
-    addArrowHead(svg, rc, 200, 33, DIM, SEED + 8);
+    // Plus sign 2
+    addPlus(svg, rc, 189, 33, DIM, SEED + 7);
 
-    // Node 3: 800+ devs (with subtle double underline / hachure highlight)
-    const isScale = activeId === "scale";
+    // Node 3: evals
+    const isEvals = activeId === "evals";
     svg.appendChild(
-      rc.rectangle(204, 16, 80, 34, {
-        stroke: isScale ? INK : MID,
-        strokeWidth: isScale ? 1.45 : 1.1,
-        fill: isScale ? "rgba(255,255,255,0.06)" : "none",
+      rc.rectangle(204, 16, 68, 34, {
+        stroke: isEvals ? INK : MID,
+        strokeWidth: isEvals ? 1.45 : 1.1,
+        fill: isEvals ? "rgba(255,255,255,0.06)" : "none",
         fillStyle: "hachure",
         hachureGap: 6,
         roughness: 1.25,
         seed: SEED + 10,
       })
     );
-    addText(svg, 244, 37, "800+ devs", isScale ? INK : MID, isScale ? "500" : "400");
+    addText(svg, 238, 37, "evals", isEvals ? INK : MID, isEvals ? "500" : "400");
 
-    // Subtle hand-drawn loop arc returning from web to ai agents
+    // Subtle hand-drawn feedback loop arc from evals back to ai agents
     svg.appendChild(
       rc.curve(
         [
-          [136, 53],
-          [88, 65],
-          [42, 53],
+          [236, 53],
+          [140, 68],
+          [44, 53],
         ],
         { stroke: DIM, strokeWidth: 0.9, strokeLineDash: [3, 3], roughness: 0.9, seed: SEED + 12 }
       )
@@ -158,8 +138,8 @@ export default function WorkHighlight() {
 
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         {/* Brand + role anchor */}
-        <div className="flex items-start gap-3">
-          <TeslaMark className="mt-0.5 h-5 w-5 shrink-0 text-white/90" />
+        <div className="flex items-center gap-3.5">
+          <TeslaMark className="h-8 w-8 shrink-0 text-white/90" />
           <div className="space-y-0.5">
             <a
               href="https://www.tesla.com"
@@ -175,17 +155,16 @@ export default function WorkHighlight() {
           </div>
         </div>
 
-        {/* Interactive Excalidraw micro-diagram */}
-        <div className="relative w-full max-w-[290px] sm:w-[290px]">
+        {/* Interactive Excalidraw micro-diagram: ai agents + web + evals */}
+        <div className="relative w-full max-w-[278px] sm:w-[278px]">
           <svg
             ref={svgRef}
-            viewBox="0 0 290 70"
-            width={290}
-            height={70}
+            viewBox="0 0 278 72"
+            width={278}
+            height={72}
             aria-hidden="true"
-            className="block h-[68px] w-full overflow-visible"
+            className="block h-[70px] w-full overflow-visible"
           />
-          {/* Invisible interactive hit targets over the 3 roughjs nodes */}
           <div className="absolute inset-0 grid grid-cols-3">
             {STAGES.map((stage) => (
               <button
@@ -203,7 +182,6 @@ export default function WorkHighlight() {
         </div>
       </div>
 
-      {/* Crisp single-line impact note */}
       <p className="min-h-[1.25rem] text-xs leading-relaxed text-white/50 text-pretty">
         {activeStage.note}
       </p>
