@@ -6,6 +6,7 @@ import {
   BlogSymbol,
   GaussianSplatViewer,
   ProjectSketches,
+  WorkHighlight,
 } from "./components";
 
 const posts = [...publicBlogPosts].sort(
@@ -40,12 +41,14 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 pb-16 pt-3">
         <header>
           <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
-            Software engineer at Tesla working on web interfaces, agents, and
-            microservices. Previously built full-stack apps, studied CS at SJSU,
-            and tried my hand at powerlifting. Always up for good coffee,
-            talking agents, and music.
+            Building AI agents, web interfaces, and microservices in the Bay
+            Area. Previously studied CS at SJSU and tried my hand at
+            powerlifting. Always up for good coffee, talking agents, and music.
           </p>
         </header>
+
+        {/* Tesla work highlight (Excalidraw micro-diagram) */}
+        <WorkHighlight />
 
         {/* Projects (borderless Excalidraw drawings) */}
         <section aria-label="Projects" className="w-full space-y-4">
