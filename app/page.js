@@ -13,9 +13,10 @@ const posts = [...publicBlogPosts].sort(
 );
 
 function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(`${dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
