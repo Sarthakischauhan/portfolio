@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { publicBlogPosts } from "../lib/publicBlogPosts";
 import { BlogSymbol } from "../components/home/BlogSymbols";
 import EssaySketchPlate from "../components/blog/EssaySketchPlate";
@@ -85,15 +85,7 @@ export default function BlogListing() {
     <main className="min-h-[calc(100dvh-56px)] bg-black font-geist text-white">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-9 px-6 pb-24 pt-10">
         {/* Header */}
-        <header className="space-y-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-white/40 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Home</span>
-          </Link>
-
+        <header className="space-y-2.5">
           <div className="flex items-baseline justify-between gap-4">
             <h1 className="text-2xl font-medium text-white">Writing</h1>
             <span className="text-xs tabular-nums text-white/40">
