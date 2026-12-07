@@ -51,7 +51,7 @@ const Navbar = () => {
       aria-label="Main navigation"
       className="px-6 pt-5 pb-2 font-geist select-none"
     >
-      <div className="mx-auto flex max-w-2xl items-center justify-between">
+      <div className="mx-auto flex max-w-xl items-center justify-between">
         <Link
           href="/"
           className={`font-medium tracking-nav transition-colors ${

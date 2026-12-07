@@ -35,9 +35,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Clean stacked centered column — Projects & Writing both visible, no tab switching */}
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-10 px-6 pb-16 pt-3">
-        <header className="mx-auto max-w-xl text-center">
+      {/* Single aligned column matching navbar width (max-w-xl) */}
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 pb-16 pt-3">
+        <header>
           <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
             Software engineer at Tesla working on web interfaces, agents, and
             microservices. Previously built full-stack apps, studied CS at SJSU,
@@ -52,7 +52,7 @@ export default function Home() {
           <ProjectSketches projects={projects} />
         </section>
 
-        {/* Writing (always visible, strong discovery with SVG symbols + date + read time) */}
+        {/* Writing (date & read time stacked on top, full width for title & description) */}
         <section aria-label="Writing" className="w-full space-y-3">
           <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-medium text-white/55">Writing</h2>
@@ -72,30 +72,32 @@ export default function Home() {
                 <li key={post.slug}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group -mx-2.5 flex items-center gap-3.5 rounded-md px-2.5 py-3 transition-colors hover:bg-white/[0.035]"
+                    className="group -mx-2.5 flex items-start gap-3.5 rounded-md px-2.5 py-3.5 transition-colors hover:bg-white/[0.035]"
                   >
                     <BlogSymbol
                       slug={post.slug}
-                      className="h-9 w-9 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                      className="mt-0.5 h-9 w-9 shrink-0 text-white/60 transition-colors group-hover:text-white"
                     />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-xs text-white/40">
+                        <div className="flex items-center gap-1.5 tabular-nums">
+                          <span>{formatDate(post.date_posted)}</span>
+                          {readTime ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{readTime}</span>
+                            </>
+                          ) : null}
+                        </div>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/25 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                      </div>
+                      <div className="text-sm font-medium text-white/90 transition-colors group-hover:text-white">
                         {post.title}
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-white/45">
+                      <p className="text-xs leading-relaxed text-white/45 text-pretty">
                         {post.desc}
                       </p>
                     </div>
-                    <div className="hidden shrink-0 items-center gap-2 text-xs text-white/40 sm:flex">
-                      <span className="tabular-nums">{formatDate(post.date_posted)}</span>
-                      {readTime ? (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>{readTime}</span>
-                        </>
-                      ) : null}
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-white/25 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                   </Link>
                 </li>
               );
