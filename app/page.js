@@ -39,10 +39,7 @@ export default function Home() {
 
       {/* Single aligned column matching navbar width (max-w-xl) */}
       <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 pb-16 pt-3">
-        <header className="space-y-3">
-          <h1 className="text-2xl font-medium tracking-tight text-white sm:text-3xl">
-            Sarthak Chauhan
-          </h1>
+        <header>
           <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
             Building AI agents, web interfaces, and microservices in the Bay
             Area. Previously studied CS at SJSU and tried my hand at
