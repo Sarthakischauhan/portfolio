@@ -308,7 +308,7 @@ function ProjectSketchItem({ project }) {
     <Link
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group flex w-[74%] shrink-0 snap-center flex-col items-center gap-2 px-3 py-3 font-geist opacity-85 transition-all duration-200 hover:opacity-100 sm:w-auto sm:shrink"
+      className="group flex flex-col items-center gap-2 py-1 font-geist opacity-85 transition-all duration-200 hover:opacity-100"
     >
       <svg
         ref={svgRef}
@@ -316,7 +316,7 @@ function ProjectSketchItem({ project }) {
         width={220}
         height={116}
         aria-hidden="true"
-        className="h-24 w-full max-w-[195px] overflow-visible transition-transform duration-200 group-hover:-translate-y-0.5"
+        className="h-[88px] w-full max-w-[185px] overflow-visible transition-transform duration-200 group-hover:-translate-y-0.5"
       />
       <div className="flex flex-col items-center gap-0.5">
         <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-white/90 transition-colors group-hover:text-white">
@@ -335,7 +335,7 @@ function ProjectSketchItem({ project }) {
 
 export default function ProjectSketches({ projects = [] }) {
   return (
-    <div className="no-scrollbar flex w-full snap-x snap-mandatory gap-3.5 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4">
       {projects.map((project) => (
         <ProjectSketchItem key={project.name} project={project} />
       ))}

@@ -586,12 +586,14 @@ export default function GaussianSplatViewer({ className = "" }) {
           background: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000000 100%)",
         }}
       />
-      <span
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 font-geist text-xs text-white/35"
+        className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap font-geist text-xs"
       >
-        SF Skyline
-      </span>
+        <span className="font-medium text-white/80">SF Skyline</span>
+        <span className="text-white/25">·</span>
+        <span className="tabular-nums text-white/50">Feb 25, 2022 · 16:17 PST</span>
+      </div>
     </div>
   );
 }

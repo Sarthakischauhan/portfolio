@@ -1,26 +1,43 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import data from "../public/data.json";
 import { publicBlogPosts } from "./lib/publicBlogPosts";
-import { GaussianSplatViewer, PortfolioTabs } from "./components";
+import {
+  BlogSymbol,
+  GaussianSplatViewer,
+  ProjectSketches,
+} from "./components";
 
 const posts = [...publicBlogPosts].sort(
   (a, b) => new Date(b.date_posted) - new Date(a.date_posted)
 );
 
+function formatDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getReadTime(tags = []) {
+  return tags.find((t) => t.toLowerCase().includes("min read")) || "";
+}
+
 export default function Home() {
   const projects = data.projects.slice(0, 3);
 
   return (
-    <main className="flex min-h-[calc(100dvh-56px)] flex-col justify-center overflow-x-hidden bg-black font-geist text-white">
-      {/* Pure #000 dark-void Gaussian Splatting + SLAM visual */}
-      <section aria-label="San Francisco Gaussian Splatting" className="w-full bg-black">
+    <main className="flex min-h-[calc(100dvh-56px)] flex-col overflow-x-hidden bg-black font-geist text-white">
+      {/* Pure #000 dark-void Gaussian Splat of San Francisco */}
+      <section aria-label="San Francisco Skyline Gaussian Splat" className="w-full bg-black">
         <div className="mx-auto max-w-4xl">
-          <GaussianSplatViewer className="h-[38dvh] min-h-[240px] max-h-[380px]" />
+          <GaussianSplatViewer className="h-[36dvh] min-h-[240px] max-h-[340px]" />
         </div>
       </section>
 
-      {/* Centered one-page portfolio with single-font Geist and clean tab navigation */}
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-8 px-6 pb-8 pt-2">
-        <header className="max-w-xl text-center">
+      {/* Clean stacked centered column — Projects & Writing both visible, no tab switching */}
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-10 px-6 pb-16 pt-3">
+        <header className="mx-auto max-w-xl text-center">
           <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
             Software engineer at Tesla working on web interfaces, agents, and
             microservices. Previously built full-stack apps, studied CS at SJSU,
@@ -29,7 +46,62 @@ export default function Home() {
           </p>
         </header>
 
-        <PortfolioTabs projects={projects} posts={posts} />
+        {/* Projects (borderless Excalidraw drawings) */}
+        <section aria-label="Projects" className="w-full space-y-4">
+          <h2 className="text-sm font-medium text-white/55">Projects</h2>
+          <ProjectSketches projects={projects} />
+        </section>
+
+        {/* Writing (always visible, strong discovery with SVG symbols + date + read time) */}
+        <section aria-label="Writing" className="w-full space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-sm font-medium text-white/55">Writing</h2>
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-0.5 text-xs text-white/50 transition-colors hover:text-white"
+            >
+              <span>All posts</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <ul className="divide-y divide-white/[0.06]">
+            {posts.map((post) => {
+              const readTime = getReadTime(post.tags);
+              return (
+                <li key={post.slug}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group -mx-2.5 flex items-center gap-3.5 rounded-md px-2.5 py-3 transition-colors hover:bg-white/[0.035]"
+                  >
+                    <BlogSymbol
+                      slug={post.slug}
+                      className="h-9 w-9 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+                        {post.title}
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-white/45">
+                        {post.desc}
+                      </p>
+                    </div>
+                    <div className="hidden shrink-0 items-center gap-2 text-xs text-white/40 sm:flex">
+                      <span className="tabular-nums">{formatDate(post.date_posted)}</span>
+                      {readTime ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{readTime}</span>
+                        </>
+                      ) : null}
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-white/25 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </main>
   );
