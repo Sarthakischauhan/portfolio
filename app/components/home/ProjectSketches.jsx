@@ -319,9 +319,9 @@ function ProjectSketchItem({ project }) {
         className="h-[88px] w-full max-w-[185px] overflow-visible transition-transform duration-200 group-hover:-translate-y-0.5"
       />
       <div className="flex flex-col items-center gap-0.5">
-        <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+        <span className="relative inline-flex items-center whitespace-nowrap text-sm font-medium text-white/90 transition-colors group-hover:text-white">
           <span>{project.name}</span>
-          <ArrowUpRight className="h-3.5 w-3.5 text-white/40 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+          <ArrowUpRight className="absolute -right-4 h-3.5 w-3.5 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
         </span>
         {TAGS[project.name] ? (
           <span className="text-xs text-white/40 transition-colors group-hover:text-white/65">

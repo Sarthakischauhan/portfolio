@@ -72,11 +72,11 @@ export default function Home() {
                 <li key={post.slug}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group -mx-2.5 flex items-start gap-3.5 rounded-md px-2.5 py-3.5 transition-colors hover:bg-white/[0.035]"
+                    className="group -mx-2.5 flex items-center gap-4 rounded-md px-2.5 py-4 transition-colors hover:bg-white/[0.035]"
                   >
                     <BlogSymbol
                       slug={post.slug}
-                      className="mt-0.5 h-9 w-9 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                      className="h-8 w-8 shrink-0 text-white/60 transition-colors group-hover:text-white"
                     />
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs text-white/40">
@@ -89,9 +89,9 @@ export default function Home() {
                             </>
                           ) : null}
                         </div>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/25 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                       </div>
-                      <div className="text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+                      <div className="text-sm font-medium leading-snug text-white/90 transition-colors group-hover:text-white">
                         {post.title}
                       </div>
                       <p className="text-xs leading-relaxed text-white/45 text-pretty">

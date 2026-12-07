@@ -4,7 +4,7 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
       // Sculptural orbital agent harness emblem: core model + dashed run loop + 3 tool nodes
       return (
         <svg
-          viewBox="0 0 48 48"
+          viewBox="5 5 38 38"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.2"
@@ -28,7 +28,7 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
       // Sculptural viewfinder crop + layered auto-sorted screenshots emblem
       return (
         <svg
-          viewBox="0 0 48 48"
+          viewBox="5 5 38 38"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.2"
@@ -49,7 +49,7 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
       // Sculptural interlocking auth rings + minimal token key bridge
       return (
         <svg
-          viewBox="0 0 48 48"
+          viewBox="5 5 38 38"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.2"
@@ -67,7 +67,7 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
     default:
       return (
         <svg
-          viewBox="0 0 48 48"
+          viewBox="5 5 38 38"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.2"
