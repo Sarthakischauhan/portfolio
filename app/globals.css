@@ -3,44 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 237, 237, 237;
+  --background-start-rgb: 0, 0, 0;
+  --background-end-rgb: 0, 0, 0;
+  --background-start-hex: #000000;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 15, 17, 42;
-    --background-end-rgb: 15, 17, 42;
-    --background-start-hex:rgb(21, 21, 21);
-  }
+html {
+  background-color: #000000;
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
-
-@media (prefers-color-scheme: light){
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 15, 17, 42;
-    --background-end-rgb: 15, 17, 42;
-    --background-start-hex: rgb(21, 21, 21);
-  }
-
-}
-
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: var(--background-start-hex)
+  color: #ededed;
+  background-color: #000000;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
-
-.timeline{
+.timeline {
   opacity: 0.7;
 }
 
@@ -65,8 +64,15 @@ body {
   animation: sketch-flow 0.7s linear infinite;
 }
 @keyframes sketch-flow {
-  to { stroke-dashoffset: -13; }
+  to {
+    stroke-dashoffset: -13;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sketch-diagram svg.sketch-animating .flowchart-link.sketch-on { animation: none; }
+  html {
+    scroll-behavior: auto;
+  }
+  .sketch-diagram svg.sketch-animating .flowchart-link.sketch-on {
+    animation: none;
+  }
 }

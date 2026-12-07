@@ -1,111 +1,36 @@
 import data from "../public/data.json";
-import Image from "next/image";
-import Link from "next/link";
-import {
-  CaptionImage,
-  HomeBlogTile,
-  PageContainer,
-  SocialTiles,
-  Tiles,
-} from "./components";
+import { publicBlogPosts } from "./lib/publicBlogPosts";
+import { GaussianSplatViewer, PortfolioTabs } from "./components";
 
-const containerClass = "flex max-w-[30rem] flex-col gap-8 mt-10 mb-10 pt-8";
-const paragraphClass =
-  "text-body font-geist leading-relaxed tracking-wider text-white";
-
-const formatDate = (value) =>
-  new Date(value).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+const posts = [...publicBlogPosts].sort(
+  (a, b) => new Date(b.date_posted) - new Date(a.date_posted)
+);
 
 export default function Home() {
-  const PROJECTS = [...data.projects].slice(0, 4);
-  const WORK_EXPERIENCE = data.workExperience;
+  const projects = data.projects.slice(0, 3);
 
   return (
-    <>
-      <PageContainer className={containerClass}>
-        <div
-          className="intro animate-fade-in-up"
-          style={{ animationDelay: "0.05s" }}
-        >
-          <div className="flex justify-start gap-3 items-end cursor-pointer">
-            <div className="rounded-sm overflow-hidden w-24 h-24 relative">
-              <Image
-                src="/D.png"
-                fill
-                alt="my face3"
-                priority
-                sizes="6rem"
-              />
-            </div>
-          </div>
-          <SocialTiles />
-          <div className="para-class mt-2 space-y-4">
-            <p className={paragraphClass}>
-              I am a software engineer at Tesla working on web interfaces,
-              agents and microservices. Previously I have worked on full stack
-              applications, studied computer science at SJSU and tried my hand
-              at powerlifting.
-            </p>
-            <div className=""></div>
-            <p className={paragraphClass}>
-              I&apos;m based in the Bay Area, always up for a good coffee, talk
-              about building agents and ah! music!
-            </p>
-          </div>
+    <main className="flex min-h-[calc(100dvh-56px)] flex-col justify-center overflow-x-hidden bg-black font-geist text-white">
+      {/* Pure #000 dark-void Gaussian Splatting + SLAM visual */}
+      <section aria-label="San Francisco Gaussian Splatting" className="w-full bg-black">
+        <div className="mx-auto max-w-4xl">
+          <GaussianSplatViewer className="h-[38dvh] min-h-[240px] max-h-[380px]" />
         </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.08s" }}>
-          <Tiles workExperience={WORK_EXPERIENCE} />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.1s" }}>
-          <div className="flex flex-col">
-            <h4 className="opacity-60 font-medium text-section-heading">PROJECTS</h4>
-            <div className="mt-3 flex flex-col gap-4">
-              <ul className="flex flex-col">
-                {PROJECTS.map((project) => {
-                  const href = project.href || project.src;
-                  const external = typeof href === "string" && href.startsWith("http");
-                  return (
-                    <li key={project.name} className="pb-3">
-                    <Link
-                      href={href}
-                      {...(external
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                      className="group block rounded-md px-1 py-1 -mx-1 transition-colors hover:bg-white/5"
-                    >
-                      <div className="space-y-1">
-                        <span className="text-white leading-snug transition-colors group-hover:text-white/90 tracking-wide text-xs">
-                          {project.name}
-                        </span>
-                        <p className="text-[11px] leading-relaxed tracking-wide text-white/60">
-                          {project.desc}
-                        </p>
-                      </div>
-                    </Link>
-                    <div className="mt-3 border-b border-gray-300 opacity-10"></div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.08s" }}>
-          <CaptionImage
-            src="/sf.jpeg"
-            priority={true}
-            alt="San Francisco"
-            caption="Little Italy, SF"
-          />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.12s" }}>
-          <HomeBlogTile />
-        </div>
-      </PageContainer>
-    </>
+      </section>
+
+      {/* Centered one-page portfolio with single-font Geist and clean tab navigation */}
+      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-8 px-6 pb-8 pt-2">
+        <header className="max-w-xl text-center">
+          <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
+            Software engineer at Tesla working on web interfaces, agents, and
+            microservices. Previously built full-stack apps, studied CS at SJSU,
+            and tried my hand at powerlifting. Always up for good coffee,
+            talking agents, and music.
+          </p>
+        </header>
+
+        <PortfolioTabs projects={projects} posts={posts} />
+      </div>
+    </main>
   );
 }

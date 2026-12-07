@@ -54,12 +54,12 @@ module.exports = {
       },
       fontSize: {
         body: [
-          "clamp(0.75rem, 0.7rem + 0.3vw, 0.9rem)",
-          // 12px → fluid → 14.4px
+          "clamp(0.9375rem, 0.9rem + 0.2vw, 1rem)",
+          { lineHeight: "1.6" },
         ],
         "section-heading": [
-          "10px"
-          // 15.2px → fluid → 20px
+          "0.75rem",
+          { lineHeight: "1.5" },
         ],
         nav: [
           "clamp(0.8rem, 0.75rem + 0.2vw, 0.9rem)",

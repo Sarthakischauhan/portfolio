@@ -35,8 +35,8 @@ const SocialTiles = () => {
           href="mailto:sarthakchauhann@gmail.com"
           className={baseLink}
         >
-         mail 
-          <span className="sr-only">Dribbble</span>
+          mail
+          <span className="sr-only">Email</span>
         </Link>
       </div>
     </div>
