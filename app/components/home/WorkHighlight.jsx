@@ -165,7 +165,7 @@ export default function WorkHighlight() {
             aria-hidden="true"
             className="block h-[70px] w-full overflow-visible"
           />
-          <div className="absolute inset-0 grid grid-cols-3">
+          <div className="absolute inset-0 flex">
             {STAGES.map((stage) => (
               <button
                 key={stage.id}
@@ -175,7 +175,7 @@ export default function WorkHighlight() {
                 onMouseEnter={() => setActiveId(stage.id)}
                 onFocus={() => setActiveId(stage.id)}
                 onClick={() => setActiveId(stage.id)}
-                className="h-full w-full cursor-pointer focus:outline-none"
+                className="h-full flex-1 cursor-pointer focus:outline-none"
               />
             ))}
           </div>

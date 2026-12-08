@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { publicBlogPosts } from "../lib/publicBlogPosts";
 import { BlogSymbol } from "../components/home/BlogSymbols";
 import EssaySketchPlate from "../components/blog/EssaySketchPlate";
@@ -37,7 +37,6 @@ function getYear(dateStr) {
 
 export default function BlogListing() {
   const [selectedTag, setSelectedTag] = useState("All");
-  const [query, setQuery] = useState("");
   const [hoveredSlug, setHoveredSlug] = useState(null);
 
   const topicTags = useMemo(() => {
@@ -49,19 +48,11 @@ export default function BlogListing() {
   }, []);
 
   const filteredPosts = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ALL_POSTS.filter((post) => {
-      const matchesTag =
-        selectedTag === "All" || getTopicTags(post.tags).includes(selectedTag);
-      if (!matchesTag) return false;
-      if (!q) return true;
-      return (
-        post.title.toLowerCase().includes(q) ||
-        post.desc.toLowerCase().includes(q) ||
-        (post.tags || []).some((t) => t.toLowerCase().includes(q))
-      );
-    });
-  }, [selectedTag, query]);
+    if (selectedTag === "All") return ALL_POSTS;
+    return ALL_POSTS.filter((post) =>
+      getTopicTags(post.tags).includes(selectedTag)
+    );
+  }, [selectedTag]);
 
   const groupedByYear = useMemo(() => {
     const map = new Map();
@@ -85,82 +76,44 @@ export default function BlogListing() {
     <main className="min-h-[calc(100dvh-56px)] bg-black font-geist text-white">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-9 px-6 pb-24 pt-10">
         {/* Header */}
-        <header className="space-y-2.5">
-          <div className="flex items-baseline justify-between gap-4">
-            <h1 className="text-2xl font-medium text-white">Writing</h1>
-            <span className="text-xs tabular-nums text-white/40">
-              {filteredPosts.length}{" "}
-              {filteredPosts.length === 1 ? "post" : "posts"}
-            </span>
-          </div>
-
-          <p className="text-sm leading-relaxed text-white/60 text-pretty">
-            Notes on agent harnesses, systems engineering, and tools I&apos;ve
-            built along the way.
-          </p>
+        <header>
+          <h1 className="text-2xl font-medium text-white">Writing</h1>
         </header>
 
         {/* Interactive Excalidraw schematic plate — updates live as you hover any post */}
         <EssaySketchPlate post={previewPost} />
 
-        {/* Topic filter & inline search */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            role="tablist"
-            aria-label="Filter writing by topic"
-            className="flex flex-wrap items-center gap-x-4 gap-y-1.5"
-          >
-            {topicTags.map((tag) => {
-              const active = selectedTag === tag;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedTag(tag)}
-                  className={`relative pb-1 text-xs transition-colors ${
-                    active
-                      ? "font-medium text-white"
-                      : "text-white/40 hover:text-white/80"
-                  }`}
-                >
-                  {tag}
-                  {active ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-white/85"
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative w-full sm:w-44">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter notes..."
-              aria-label="Filter notes"
-              className="w-full rounded-md border border-white/10 bg-black py-1.5 pl-8 pr-7 text-xs text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none"
-            />
-            {query ? (
+        {/* Topic filter */}
+        <div
+          role="tablist"
+          aria-label="Filter writing by topic"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1.5"
+        >
+          {topicTags.map((tag) => {
+            const active = selectedTag === tag;
+            return (
               <button
+                key={tag}
                 type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear filter"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedTag(tag)}
+                className={`relative pb-1 text-xs transition-colors ${
+                  active
+                    ? "font-medium text-white"
+                    : "text-white/40 hover:text-white/80"
+                }`}
               >
-                <X className="h-3.5 w-3.5" />
+                {tag}
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-white/85"
+                  />
+                ) : null}
               </button>
-            ) : null}
-          </div>
+            );
+          })}
         </div>
 
         {/* Year-grouped archive */}
@@ -169,13 +122,10 @@ export default function BlogListing() {
             <p className="text-sm text-white/45">No matching posts.</p>
             <button
               type="button"
-              onClick={() => {
-                setSelectedTag("All");
-                setQuery("");
-              }}
+              onClick={() => setSelectedTag("All")}
               className="mt-3 text-xs text-white/75 underline underline-offset-4 transition-colors hover:text-white"
             >
-              Reset filters
+              Reset filter
             </button>
           </div>
         ) : (

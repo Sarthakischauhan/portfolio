@@ -90,14 +90,6 @@ export default function Navbar() {
           >
             <MailLogo />
           </a>
-          <a
-            href="/Resume.pdf"
-            className="text-xs font-medium tracking-tight text-white/50 transition-colors duration-150 hover:text-white"
-            aria-label="Resume"
-            title="Resume"
-          >
-            CV
-          </a>
         </div>
       </div>
     </nav>

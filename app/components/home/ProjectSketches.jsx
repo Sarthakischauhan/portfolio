@@ -308,7 +308,7 @@ function ProjectSketchItem({ project }) {
     <Link
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group flex flex-col items-center gap-2 py-1 font-geist opacity-85 transition-all duration-200 hover:opacity-100"
+      className="group flex min-w-0 flex-1 flex-col items-center gap-1.5 py-1 font-geist opacity-85 transition-all duration-200 hover:opacity-100 sm:gap-2"
     >
       <svg
         ref={svgRef}
@@ -316,15 +316,15 @@ function ProjectSketchItem({ project }) {
         width={220}
         height={116}
         aria-hidden="true"
-        className="h-[88px] w-full max-w-[185px] overflow-visible transition-transform duration-200 group-hover:-translate-y-0.5"
+        className="aspect-[220/116] h-auto w-full max-w-[185px] overflow-visible transition-transform duration-200 group-hover:-translate-y-0.5 sm:h-[88px]"
       />
-      <div className="flex flex-col items-center gap-0.5">
-        <span className="relative inline-flex items-center whitespace-nowrap text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+      <div className="flex flex-col items-center gap-0.5 text-center">
+        <span className="relative inline-flex items-center whitespace-nowrap text-xs font-medium text-white/90 transition-colors group-hover:text-white sm:text-sm">
           <span>{project.name}</span>
-          <ArrowUpRight className="absolute -right-4 h-3.5 w-3.5 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+          <ArrowUpRight className="absolute -right-3.5 h-3 w-3 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 sm:-right-4 sm:h-3.5 sm:w-3.5" />
         </span>
         {TAGS[project.name] ? (
-          <span className="text-xs text-white/40 transition-colors group-hover:text-white/65">
+          <span className="whitespace-nowrap text-[11px] text-white/40 transition-colors group-hover:text-white/65 sm:text-xs">
             {TAGS[project.name]}
           </span>
         ) : null}
@@ -335,7 +335,7 @@ function ProjectSketchItem({ project }) {
 
 export default function ProjectSketches({ projects = [] }) {
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4">
+    <div className="flex flex-row items-start justify-between gap-2.5 sm:gap-4">
       {projects.map((project) => (
         <ProjectSketchItem key={project.name} project={project} />
       ))}

@@ -558,37 +558,39 @@ export default function GaussianSplatViewer({ className = "" }) {
   };
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative w-full overflow-hidden bg-black select-none ${className}`}
-    >
-      <canvas
-        ref={canvasRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        aria-label="3D Gaussian Splatting and SLAM view of San Francisco"
-        className="block h-full w-full cursor-grab active:cursor-grabbing touch-none"
-      />
+    <div className="w-full bg-black select-none">
+      <div
+        ref={containerRef}
+        className={`relative w-full overflow-hidden bg-black ${className}`}
+      >
+        <canvas
+          ref={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          aria-label="3D Gaussian Splatting and SLAM view of San Francisco"
+          className="block h-full w-full cursor-grab active:cursor-grabbing touch-none"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.96) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
+          style={{
+            background: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000000 100%)",
+          }}
+        />
+      </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.96) 100%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
-        style={{
-          background: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000000 100%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap font-geist text-xs"
+        className="mt-4 flex items-center justify-center gap-2 whitespace-nowrap font-geist text-xs"
       >
         <span className="font-medium text-white/80">SF Skyline</span>
         <span className="text-white/25">·</span>

@@ -38,7 +38,7 @@ export default function Home() {
       </section>
 
       {/* Single aligned column matching navbar width (max-w-xl) */}
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 pb-16 pt-3">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 pb-16 pt-7">
         <header>
           <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
             Building AI agents, web interfaces, and microservices in the Bay
