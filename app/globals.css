@@ -39,41 +39,6 @@ body {
   }
 }
 
-.timeline {
-  opacity: 0.7;
-}
-
 .home-tesla-link {
   cursor: url("/logos/tesla-mark.svg") 12 12, pointer;
-}
-
-/* Animated sketch diagrams (app/components/blog/SketchDiagram.jsx) */
-.sketch-diagram svg g[id*="-flowchart-"]:not(.marker),
-.sketch-diagram svg .flowchart-link,
-.sketch-diagram svg .edgeLabel {
-  transition: opacity 0.45s ease, filter 0.45s ease;
-}
-.sketch-diagram svg.sketch-animating g[id*="-flowchart-"]:not(.marker):not(.sketch-on),
-.sketch-diagram svg.sketch-animating .flowchart-link:not(.sketch-on),
-.sketch-diagram svg.sketch-animating .edgeLabel:not(.sketch-on) {
-  opacity: 0.22;
-}
-.sketch-diagram svg.sketch-animating g.sketch-on[id*="-flowchart-"] {
-  filter: drop-shadow(0 0 6px rgba(205, 160, 89, 0.85));
-}
-.sketch-diagram svg.sketch-animating .flowchart-link.sketch-on {
-  stroke: #cda059 !important;
-  stroke-width: 2.2px !important;
-  stroke-dasharray: 7 6;
-  animation: sketch-flow 0.7s linear infinite;
-}
-@keyframes sketch-flow {
-  to {
-    stroke-dashoffset: -13;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sketch-diagram svg.sketch-animating .flowchart-link.sketch-on {
-    animation: none;
-  }
 }

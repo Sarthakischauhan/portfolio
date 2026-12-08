@@ -35,34 +35,6 @@ export const PRESET_SCENES = [
       colorMode: "mono",
     },
   },
-  {
-    id: "sf-night",
-    label: "Little Italy",
-    caption: "Little Italy, San Francisco",
-    src: "/sf.jpeg",
-    defaults: {
-      voidThreshold: 0.21,
-      depthRelief: 0.82,
-      anisotropy: 1.95,
-      splatScale: 0.94,
-      edgeDissolve: 0.46,
-      colorMode: "rgb",
-    },
-  },
-  {
-    id: "portrait",
-    label: "Portrait",
-    caption: "Sarthak Chauhan",
-    src: "/D.png",
-    defaults: {
-      voidThreshold: 0.08,
-      depthRelief: 0.68,
-      anisotropy: 1.65,
-      splatScale: 0.96,
-      edgeDissolve: 0.84,
-      colorMode: "rgb",
-    },
-  },
 ];
 
 const DENSITY_GRID = {
