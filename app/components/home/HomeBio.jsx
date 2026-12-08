@@ -3,7 +3,7 @@ const linkClass =
 
 export default function HomeBio() {
   return (
-    <header className="space-y-2.5 text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
+    <header className="space-y-2.5 text-sm leading-relaxed text-white/75 sm:text-[15px]">
       <p>
         Hi, I am an engineer and a student of computer science. I work at{" "}
         <a
@@ -29,8 +29,8 @@ export default function HomeBio() {
           className={linkClass}
         >
           X
-        </a>
-        . Check out my{" "}
+        </a>{" "}
+        (formerly known as Twitter). Check out my{" "}
         <a
           href="/Resume.pdf"
           target="_blank"

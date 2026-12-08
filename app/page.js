@@ -89,7 +89,7 @@ export default function Home() {
                       <div className="text-sm font-medium leading-snug text-white/90 transition-colors group-hover:text-white">
                         {post.title}
                       </div>
-                      <p className="text-xs leading-relaxed text-white/45 text-pretty">
+                      <p className="text-xs leading-relaxed text-white/45">
                         {post.desc}
                       </p>
                     </div>
