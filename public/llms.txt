@@ -14,8 +14,7 @@ This file is the short map for agents. Pages are written for people, not as a do
 
 - [Symphony](https://symphony.sarchauhan.dev): Personal coding agent. Python TUI, ACP connections to editors, workspace tools, subagents, and a reusable harness. PyPI package `symphony-code`. MIT licensed
 - [Symphony source](https://github.com/Sarthakischauhan/symphony): Repository and docs
-- [code-markdown](https://www.sarchauhan.dev/projects/code-markdown): Themeable code renderer with a custom tokenizer, multi-language highlighting, line numbers, and highlighted lines
-- [code-markdown source](https://github.com/Sarthakischauhan/code-markdown): Repository
+- [Somnia](https://somnia.sarchauhan.dev): Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint
 
 ## Writing
 

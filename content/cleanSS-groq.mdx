@@ -1,5 +1,5 @@
-import { BlogHeader, CodeSnippet } from "../app/components"
 import Image from "next/image"
+import { BlogHeader, CodeSnippet } from "../app/components"
  
  
 <BlogHeader date='2025-02-26'>
@@ -46,31 +46,25 @@ If you are like me and have hundreds of screenshots just lying on your desktop w
 
 I have a really cluttered desktop with random photos or memes, code snippets and images that I take screenshots of. Llama will clean and organize them to make it look from this: 
 
-<div className="relative w-full lg:max-w-[50rem] mx-auto mt-[10px] mb-[10px]
- sm:max-w-[30rem] md:max-w-[50rem]">
+<div className="relative w-full mx-auto mt-[10px] mb-[10px]">
     <Image
-      src="/pre-cleanss.png"
+      src="/pre-cleanss.webp"
       alt="Desktop before running our script"
-      width={1920}
-      height={1080}
-      className="rounded object-cover w-full"
+      width={1200}
+      height={750}
       priority
-      quality={100}
+      className="h-auto w-full rounded object-cover"
     />
 </div>
 
 #### To this:
-<div className="relative w-full lg:max-w-[50rem] mx-auto mt-[10px] mb-[10px]
- sm:max-w-[30rem] md:max-w-[50rem]"
- >
+<div className="relative w-full mx-auto mt-[10px] mb-[10px]">
     <Image
-      src="/post-cleanss.png"
+      src="/post-cleanss.webp"
       alt="Desktop after running our script"
-      width={1920}
-      height={1080}
-      className="rounded object-cover w-full"
-      quality={100}
-      priority
+      width={1200}
+      height={750}
+      className="h-auto w-full rounded object-cover"
     />
 </div>
 

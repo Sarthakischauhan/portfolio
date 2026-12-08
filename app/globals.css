@@ -3,70 +3,83 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 237, 237, 237;
+  --background-start-rgb: 0, 0, 0;
+  --background-end-rgb: 0, 0, 0;
+  --background-start-hex: #000000;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 15, 17, 42;
-    --background-end-rgb: 15, 17, 42;
-    --background-start-hex:rgb(21, 21, 21);
-  }
+html {
+  background-color: #000000;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) #000000;
 }
 
-@media (prefers-color-scheme: light){
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 15, 17, 42;
-    --background-end-rgb: 15, 17, 42;
-    --background-start-hex: rgb(21, 21, 21);
-  }
-
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: var(--background-start-hex)
+  color: #ededed;
+  background-color: #000000;
+  font-family: var(--font-geist-sans), sans-serif;
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
-
-.timeline{
-  opacity: 0.7;
+.home-tesla-link {
+  cursor: url("/logos/tesla-mark.svg") 12 12, pointer;
 }
 
-/* Animated sketch diagrams (app/components/blog/SketchDiagram.jsx) */
-.sketch-diagram svg g[id*="-flowchart-"]:not(.marker),
-.sketch-diagram svg .flowchart-link,
-.sketch-diagram svg .edgeLabel {
-  transition: opacity 0.45s ease, filter 0.45s ease;
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.sketch-diagram svg.sketch-animating g[id*="-flowchart-"]:not(.marker):not(.sketch-on),
-.sketch-diagram svg.sketch-animating .flowchart-link:not(.sketch-on),
-.sketch-diagram svg.sketch-animating .edgeLabel:not(.sketch-on) {
-  opacity: 0.22;
+
+.page-transition {
+  animation: page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-.sketch-diagram svg.sketch-animating g.sketch-on[id*="-flowchart-"] {
-  filter: drop-shadow(0 0 6px rgba(205, 160, 89, 0.85));
-}
-.sketch-diagram svg.sketch-animating .flowchart-link.sketch-on {
-  stroke: #cda059 !important;
-  stroke-width: 2.2px !important;
-  stroke-dasharray: 7 6;
-  animation: sketch-flow 0.7s linear infinite;
-}
-@keyframes sketch-flow {
-  to { stroke-dashoffset: -13; }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .sketch-diagram svg.sketch-animating .flowchart-link.sketch-on { animation: none; }
+  .page-transition {
+    animation: none;
+  }
 }

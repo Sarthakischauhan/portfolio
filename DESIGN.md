@@ -13,7 +13,7 @@ The core UI palette relies entirely on contrast (brightness and darkness of gray
 ```yaml
 colors:
   # Monochromatic Base
-  background: "#0A0A0A"
+  background: "#000000"
   surface: "#171717"
   overlay: "#262626"
   foreground: "#EDEDED"
@@ -32,17 +32,17 @@ colors:
 ```
 
 ## Typography
-The typography system uses a clean, geometric sans-serif for UI elements and a strict monospace font for code snippets and engineering metrics.
+The typography system uses Geist Sans for UI elements and IBM Plex Mono for code snippets and engineering metrics. Inter is also available for exceptions.
 
 ```yaml
 typography:
-  headline-display: "700 48px/1.2 'Inter', sans-serif"
-  headline-lg: "600 32px/1.3 'Inter', sans-serif"
-  headline-md: "600 24px/1.4 'Inter', sans-serif"
-  body-lg: "400 18px/1.6 'Inter', sans-serif"
-  body-md: "400 16px/1.5 'Inter', sans-serif"
-  body-sm: "400 14px/1.5 'Inter', sans-serif"
-  code-md: "400 14px/1.5 'JetBrains Mono', monospace"
+  headline-display: "700 48px/1.2 'Geist Sans', sans-serif"
+  headline-lg: "600 32px/1.3 'Geist Sans', sans-serif"
+  headline-md: "600 24px/1.4 'Geist Sans', sans-serif"
+  body-lg: "400 18px/1.6 'Geist Sans', sans-serif"
+  body-md: "400 16px/1.5 'Geist Sans', sans-serif"
+  body-sm: "400 14px/1.5 'Geist Sans', sans-serif"
+  code-md: "400 14px/1.5 'IBM Plex Mono', monospace"
 ```
 
 ## Spacing & Grid

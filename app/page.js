@@ -1,111 +1,105 @@
-import data from "../public/data.json";
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import data from "../public/data.json";
+import { publicBlogPosts } from "./lib/publicBlogPosts";
 import {
-  CaptionImage,
-  HomeBlogTile,
-  PageContainer,
-  SocialTiles,
-  Tiles,
+  BlogSymbol,
+  GaussianSplatViewer,
+  HomeBio,
+  ProjectSketches,
 } from "./components";
 
-const containerClass = "flex max-w-[30rem] flex-col gap-8 mt-10 mb-10 pt-8";
-const paragraphClass =
-  "text-body font-geist leading-relaxed tracking-wider text-white";
+const posts = [...publicBlogPosts].sort(
+  (a, b) => new Date(b.date_posted) - new Date(a.date_posted)
+);
 
-const formatDate = (value) =>
-  new Date(value).toLocaleDateString(undefined, {
-    year: "numeric",
+function formatDate(dateStr) {
+  return new Date(`${dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
-    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
   });
+}
+
+function getReadTime(tags = []) {
+  return tags.find((t) => t.toLowerCase().includes("min read")) || "";
+}
 
 export default function Home() {
-  const PROJECTS = [...data.projects].slice(0, 4);
-  const WORK_EXPERIENCE = data.workExperience;
+  const projects = data.projects.slice(0, 3);
 
   return (
-    <>
-      <PageContainer className={containerClass}>
-        <div
-          className="intro animate-fade-in-up"
-          style={{ animationDelay: "0.05s" }}
-        >
-          <div className="flex justify-start gap-3 items-end cursor-pointer">
-            <div className="rounded-sm overflow-hidden w-24 h-24 relative">
-              <Image
-                src="/D.png"
-                fill
-                alt="my face3"
-                priority
-                sizes="6rem"
-              />
-            </div>
-          </div>
-          <SocialTiles />
-          <div className="para-class mt-2 space-y-4">
-            <p className={paragraphClass}>
-              I am a software engineer at Tesla working on web interfaces,
-              agents and microservices. Previously I have worked on full stack
-              applications, studied computer science at SJSU and tried my hand
-              at powerlifting.
-            </p>
-            <div className=""></div>
-            <p className={paragraphClass}>
-              I&apos;m based in the Bay Area, always up for a good coffee, talk
-              about building agents and ah! music!
-            </p>
-          </div>
+    <main className="flex min-h-[calc(100dvh-56px)] flex-col overflow-x-hidden bg-black font-geist text-white">
+      {/* Pure #000 dark-void Gaussian Splat of San Francisco */}
+      <section aria-label="San Francisco Skyline Gaussian Splat" className="w-full bg-black">
+        <div className="mx-auto max-w-4xl">
+          <GaussianSplatViewer className="h-[36dvh] min-h-[240px] max-h-[340px]" />
         </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.08s" }}>
-          <Tiles workExperience={WORK_EXPERIENCE} />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.1s" }}>
-          <div className="flex flex-col">
-            <h4 className="opacity-60 font-medium text-section-heading">PROJECTS</h4>
-            <div className="mt-3 flex flex-col gap-4">
-              <ul className="flex flex-col">
-                {PROJECTS.map((project) => {
-                  const href = project.href || project.src;
-                  const external = typeof href === "string" && href.startsWith("http");
-                  return (
-                    <li key={project.name} className="pb-3">
-                    <Link
-                      href={href}
-                      {...(external
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                      className="group block rounded-md px-1 py-1 -mx-1 transition-colors hover:bg-white/5"
-                    >
-                      <div className="space-y-1">
-                        <span className="text-white leading-snug transition-colors group-hover:text-white/90 tracking-wide text-xs">
-                          {project.name}
-                        </span>
-                        <p className="text-[11px] leading-relaxed tracking-wide text-white/60">
-                          {project.desc}
-                        </p>
+      </section>
+
+      {/* Single aligned column matching navbar width (max-w-xl) */}
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-8 pb-16 pt-7 sm:px-6">
+        <HomeBio />
+
+        {/* Projects (borderless Excalidraw drawings) */}
+        <section aria-label="Projects" className="w-full space-y-4">
+          <h2 className="text-sm font-medium text-white/55">Projects</h2>
+          <ProjectSketches projects={projects} />
+        </section>
+
+        {/* Writing (date & read time stacked on top, full width for title & description) */}
+        <section aria-label="Writing" className="w-full space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-sm font-medium text-white/55">Writing</h2>
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-0.5 text-xs text-white/50 transition-colors hover:text-white"
+            >
+              <span>All posts</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <ul className="divide-y divide-white/[0.06]">
+            {posts.map((post) => {
+              const readTime = getReadTime(post.tags);
+              return (
+                <li key={post.slug}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group -mx-2.5 flex items-center gap-4 rounded-md px-2.5 py-4 transition-colors hover:bg-white/[0.035]"
+                  >
+                    <BlogSymbol
+                      slug={post.slug}
+                      className="h-8 w-8 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-xs text-white/40">
+                        <div className="flex items-center gap-1.5 tabular-nums">
+                          <span>{formatDate(post.date_posted)}</span>
+                          {readTime ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{readTime}</span>
+                            </>
+                          ) : null}
+                        </div>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                       </div>
-                    </Link>
-                    <div className="mt-3 border-b border-gray-300 opacity-10"></div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.08s" }}>
-          <CaptionImage
-            src="/sf.jpeg"
-            priority={true}
-            alt="San Francisco"
-            caption="Little Italy, SF"
-          />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.12s" }}>
-          <HomeBlogTile />
-        </div>
-      </PageContainer>
-    </>
+                      <div className="text-sm font-medium leading-snug text-white/90 transition-colors group-hover:text-white">
+                        {post.title}
+                      </div>
+                      <p className="text-xs leading-relaxed text-white/45">
+                        {post.desc}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+    </main>
   );
 }

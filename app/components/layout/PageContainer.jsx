@@ -1,4 +1,4 @@
-const baseClass = "mx-auto w-full px-6 md:px-0";
+const baseClass = "mx-auto w-full max-w-xl px-8 sm:px-6";
 
 const PageContainer = ({
   as: Component = "div",

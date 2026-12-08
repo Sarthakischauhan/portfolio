@@ -1,8 +1,6 @@
-// import { useRouter } from 'next/router';
-import dynamic from "next/dynamic";
 import fs from "fs";
 import path from "path";
-import { ExternalCTA, PageContainer } from "../../components";
+import { BlogTableOfContents, ExternalCTA, PageContainer } from "../../components";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { publicBlogPosts } from "../../lib/publicBlogPosts";
@@ -64,19 +62,16 @@ const BlogPost = async ({ params }) => {
     : null;
   const fileExists = slug && fs.existsSync(filePath);
 
-  // Dynamically import the MDX component based on the slug
   const Blog = fileExists
-    ? dynamic(() => import(`../../../content/${slug}.mdx`))
+    ? (await import(`../../../content/${slug}.mdx`)).default
     : null;
 
   return (
     <>
-      <PageContainer className="prose-invert prose-sm flex max-w-[30rem] flex-col gap-8 mt-10 mb-10 pt-8 text-body font-geist text-white/80">
-        <div
-          className="animate-fade-in-up"
-          style={{ animationDelay: "0.08s" }}
-        >
-          {Blog ? <Blog /> : <NotFound />}
+      <PageContainer className="prose-invert prose-sm flex flex-col gap-8 pb-20 pt-7 text-body font-geist text-white/80 prose-h2:text-xl prose-h2:font-medium prose-h2:tracking-tight prose-h2:text-white/95 sm:pb-24 sm:pt-14">
+        <div className="relative">
+          {Blog ? <BlogTableOfContents key={slug} containerId="blog-article" /> : null}
+          <article id="blog-article">{Blog ? <Blog /> : <NotFound />}</article>
         </div>
       </PageContainer>
     </>
