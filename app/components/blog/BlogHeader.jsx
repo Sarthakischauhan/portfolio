@@ -1,40 +1,63 @@
-import React from 'react'
-import moment from 'moment'
+import React from "react";
+import Link from "next/link";
+import { siteName } from "@/app/lib/site";
+
+function formatMonthYear(dateStr) {
+  if (!dateStr) return "";
+  const iso = dateStr.length === 10 ? `${dateStr}T00:00:00Z` : dateStr;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 export default function BlogHeader({ children, date }) {
-  const childrenArray = React.Children.toArray(children)
+  const childrenArray = React.Children.toArray(children);
+
   const title = childrenArray.find(
-    (child) => React.isValidElement(child) && child.type === 'h1'
-  )
-  const desc = childrenArray.find(
-    (child) => React.isValidElement(child) && child.type === "h2"
-  )
-  const tags = childrenArray.filter(
-    (child) => React.isValidElement(child) && child.type === 'p' && child.props.className === 'tag'
-  )
+    (child) => React.isValidElement(child) && child.type === "h1"
+  );
+
+  const formattedDate = formatMonthYear(date);
 
   return (
-    <header className="rounded-lg">
-      <div className="flex flex-col items-center space-y-[20px]">
-        <time className="text-sm text-white block">
-            {moment(date, "YYYY-MM-DD").format("MMMM Do YYYY")}
-        </time>
-        {title && <h1 className="text-4xl tracking-wide font-bold text-center m-0">{title.props.children}</h1>}
-        {desc && <h2 className="text-sm tracking-wide text-center font-light m-0">{desc.props.children}</h2>}
+    <header className="not-prose mt-10 border-b border-white/[0.08] pb-5 text-left font-geist sm:pb-6">
+      {title ? (
+        <h1 className="m-0 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:max-w-md sm:text-[42px] sm:leading-[1.1] sm:text-balance">
+          {title.props.children}
+        </h1>
+      ) : null}
 
-        {tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {tags.map((tag, index) => (
-              <span
-                key={index}
-                className="px-3 py-1 bg-white bg-opacity-95 cursor-pointer text-black rounded-full text-sm"
-              >
-                {tag.props.children}
-              </span>
-            ))}
-          </div>
-        )}
+      <div className="mt-3.5 flex items-center gap-2 text-[13px] text-white/50 sm:mt-4">
+        <img
+          src="/D.png"
+          alt={siteName}
+          width={20}
+          height={20}
+          className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+        />
+        <div className="flex flex-wrap items-center gap-1.5">
+          {formattedDate ? (
+            <time dateTime={date} className="tabular-nums">
+              {formattedDate}
+            </time>
+          ) : null}
+          {formattedDate ? (
+            <span aria-hidden="true" className="text-white/30">
+              ·
+            </span>
+          ) : null}
+          <Link
+            href="/"
+            className="transition-colors hover:text-white/85"
+          >
+            {siteName}
+          </Link>
+        </div>
       </div>
     </header>
-  )
+  );
 }

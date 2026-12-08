@@ -5,8 +5,8 @@ import { publicBlogPosts } from "./lib/publicBlogPosts";
 import {
   BlogSymbol,
   GaussianSplatViewer,
+  HomeBio,
   ProjectSketches,
-  WorkHighlight,
 } from "./components";
 
 const posts = [...publicBlogPosts].sort(
@@ -38,17 +38,8 @@ export default function Home() {
       </section>
 
       {/* Single aligned column matching navbar width (max-w-xl) */}
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 pb-16 pt-7">
-        <header>
-          <p className="text-sm leading-relaxed text-white/75 text-pretty sm:text-[15px]">
-            Building AI agents, web interfaces, and microservices in the Bay
-            Area. Previously studied CS at SJSU and tried my hand at
-            powerlifting. Always up for good coffee, talking agents, and music.
-          </p>
-        </header>
-
-        {/* Tesla work highlight (Excalidraw micro-diagram) */}
-        <WorkHighlight />
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-8 pb-16 pt-7 sm:px-6">
+        <HomeBio />
 
         {/* Projects (borderless Excalidraw drawings) */}
         <section aria-label="Projects" className="w-full space-y-4">

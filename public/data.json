@@ -43,11 +43,9 @@
       "desc": "Embeddable React chat with streaming, interactive tool widgets, a typed protocol, and AI SDK support."
     },
     {
-      "name": "code-markdown",
-      "href": "/projects/code-markdown",
-      "npm": "https://www.npmjs.com/package/code-markdown",
-      "github": "https://github.com/Sarthakischauhan/code-markdown",
-      "desc": "npm package for themeable code renderer with a custom tokenizer, multi-language highlighting, line numbers, and highlighted lines"
+      "name": "somnia",
+      "href": "https://somnia.sarchauhan.dev",
+      "desc": "Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint."
     }
   ],
   "blogData": [

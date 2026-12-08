@@ -211,83 +211,139 @@ function drawChatSdk(svg, rc) {
   addText(svg, 64, 92, "stream", 8.5, DIM);
 }
 
-function drawCodeMarkdown(svg, rc) {
+function drawSomnia(svg, rc) {
+  // Left: incoming completed agent session cards
   svg.appendChild(
-    rc.rectangle(16, 34, 46, 52, {
+    rc.rectangle(16, 22, 42, 26, {
       stroke: MID,
-      strokeWidth: 1.15,
-      roughness: 1.3,
+      strokeWidth: 1.1,
+      roughness: 1.25,
       seed: SEED + 60,
     })
   );
-  addText(svg, 39, 52, "```ts", 8.5, INK);
-  svg.appendChild(rc.line(24, 62, 52, 62, { stroke: DIM, strokeWidth: 1.05, roughness: 0.9, seed: SEED + 61 }));
-  svg.appendChild(rc.line(24, 70, 46, 70, { stroke: DIM, strokeWidth: 1.05, roughness: 0.9, seed: SEED + 62 }));
-  addText(svg, 39, 82, "```", 8, DIM);
+  svg.appendChild(rc.line(23, 32, 48, 32, { stroke: MID, strokeWidth: 1.05, roughness: 0.85, seed: SEED + 61 }));
+  svg.appendChild(rc.line(23, 40, 41, 40, { stroke: DIM, strokeWidth: 1.0, roughness: 0.85, seed: SEED + 62 }));
+
+  svg.appendChild(
+    rc.rectangle(16, 64, 42, 26, {
+      stroke: DIM,
+      strokeWidth: 1.05,
+      roughness: 1.25,
+      seed: SEED + 63,
+    })
+  );
+  svg.appendChild(rc.line(23, 74, 48, 74, { stroke: DIM, strokeWidth: 1.0, roughness: 0.85, seed: SEED + 64 }));
+  svg.appendChild(rc.line(23, 82, 39, 82, { stroke: DIM, strokeWidth: 1.0, roughness: 0.85, seed: SEED + 65 }));
+
+  // Converging arrows into the dreaming node
+  svg.appendChild(
+    rc.curve(
+      [
+        [60, 35],
+        [74, 40],
+        [85, 48],
+      ],
+      { stroke: MID, strokeWidth: 1.1, roughness: 0.95, seed: SEED + 66 }
+    )
+  );
+  addArrowHead(svg, rc, 85, 48, 0.55, MID, SEED + 67);
 
   svg.appendChild(
     rc.curve(
       [
-        [66, 60],
-        [79, 56],
-        [92, 60],
+        [60, 77],
+        [74, 72],
+        [85, 64],
       ],
-      { stroke: MID, strokeWidth: 1.15, roughness: 0.9, seed: SEED + 63 }
+      { stroke: DIM, strokeWidth: 1.05, roughness: 0.95, seed: SEED + 68 }
     )
   );
-  addArrowHead(svg, rc, 93, 60, 0.15, MID, SEED + 64);
-  addText(svg, 79, 49, "lex", 8, DIM);
+  addArrowHead(svg, rc, 85, 64, -0.55, DIM, SEED + 69);
 
+  // Center: dreaming pass circle + hand-drawn crescent moon + stars
   svg.appendChild(
-    rc.rectangle(98, 18, 106, 82, {
+    rc.circle(110, 56, 44, {
       stroke: INK,
-      strokeWidth: 1.3,
+      strokeWidth: 1.35,
       roughness: 1.35,
-      seed: SEED + 65,
+      seed: SEED + 70,
     })
   );
-  svg.appendChild(rc.line(118, 19, 118, 99, { stroke: DIM, strokeWidth: 0.9, roughness: 0.9, seed: SEED + 66 }));
-
-  addText(svg, 108, 37, "1", 8, DIM);
-  addText(svg, 108, 55, "2", 8, INK);
-  addText(svg, 108, 73, "3", 8, DIM);
-  addText(svg, 108, 90, "4", 8, DIM);
-
   svg.appendChild(
-    rc.rectangle(119, 44, 83, 16, {
-      stroke: "none",
+    rc.path("M 115 44 A 12 12 0 1 0 115 68 A 9.2 9.2 0 1 1 115 44 Z", {
+      stroke: INK,
+      strokeWidth: 1.2,
+      fill: "rgba(255,255,255,0.16)",
+      fillStyle: "hachure",
+      hachureGap: 3.5,
+      roughness: 0.95,
+      seed: SEED + 71,
+    })
+  );
+  // Subtle star glints beside crescent
+  svg.appendChild(rc.line(118, 49, 122, 49, { stroke: MID, strokeWidth: 1.0, roughness: 0.4, seed: SEED + 72 }));
+  svg.appendChild(rc.line(120, 47, 120, 51, { stroke: MID, strokeWidth: 1.0, roughness: 0.4, seed: SEED + 73 }));
+  svg.appendChild(rc.circle(122, 58, 2.2, { stroke: DIM, fill: MID, fillStyle: "solid", strokeWidth: 0.8, roughness: 0.5, seed: SEED + 74 }));
+  addText(svg, 110, 93, "dream", 8.5, DIM);
+
+  // Outbound arrow to consolidated durable memory stack
+  svg.appendChild(
+    rc.curve(
+      [
+        [134, 56],
+        [145, 55],
+        [155, 56],
+      ],
+      { stroke: MID, strokeWidth: 1.1, roughness: 0.9, seed: SEED + 75 }
+    )
+  );
+  addArrowHead(svg, rc, 155, 56, 0.05, MID, SEED + 76);
+
+  // Right: stacked durable memories & active resume checkpoint
+  svg.appendChild(
+    rc.rectangle(160, 24, 44, 18, {
+      stroke: INK,
+      strokeWidth: 1.25,
       fill: "rgba(255,255,255,0.12)",
       fillStyle: "hachure",
       hachureGap: 4.5,
-      roughness: 1.1,
-      seed: SEED + 67,
+      roughness: 1.25,
+      seed: SEED + 77,
     })
   );
-  svg.appendChild(rc.line(119, 44, 119, 60, { stroke: INK, strokeWidth: 2.0, roughness: 0.5, seed: SEED + 68 }));
+  svg.appendChild(rc.line(167, 33, 196, 33, { stroke: INK, strokeWidth: 1.2, roughness: 0.8, seed: SEED + 78 }));
 
-  svg.appendChild(rc.line(126, 34, 146, 34, { stroke: MID, strokeWidth: 1.2, roughness: 0.8, seed: SEED + 69 }));
-  svg.appendChild(rc.line(152, 34, 182, 34, { stroke: DIM, strokeWidth: 1.1, roughness: 0.8, seed: SEED + 70 }));
+  svg.appendChild(
+    rc.rectangle(160, 48, 44, 17, {
+      stroke: MID,
+      strokeWidth: 1.1,
+      roughness: 1.25,
+      seed: SEED + 79,
+    })
+  );
+  svg.appendChild(rc.line(167, 56.5, 192, 56.5, { stroke: MID, strokeWidth: 1.05, roughness: 0.8, seed: SEED + 80 }));
 
-  svg.appendChild(rc.line(126, 52, 140, 52, { stroke: INK, strokeWidth: 1.35, roughness: 0.8, seed: SEED + 71 }));
-  svg.appendChild(rc.line(146, 52, 174, 52, { stroke: INK, strokeWidth: 1.35, roughness: 0.8, seed: SEED + 72 }));
-  svg.appendChild(rc.line(180, 52, 194, 52, { stroke: MID, strokeWidth: 1.2, roughness: 0.8, seed: SEED + 73 }));
-
-  svg.appendChild(rc.line(132, 70, 164, 70, { stroke: MID, strokeWidth: 1.1, roughness: 0.8, seed: SEED + 74 }));
-  svg.appendChild(rc.line(170, 70, 188, 70, { stroke: DIM, strokeWidth: 1.05, roughness: 0.8, seed: SEED + 75 }));
-
-  svg.appendChild(rc.line(126, 87, 150, 87, { stroke: DIM, strokeWidth: 1.1, roughness: 0.8, seed: SEED + 76 }));
+  svg.appendChild(
+    rc.rectangle(160, 71, 44, 17, {
+      stroke: DIM,
+      strokeWidth: 1.05,
+      roughness: 1.25,
+      seed: SEED + 81,
+    })
+  );
+  svg.appendChild(rc.line(167, 79.5, 188, 79.5, { stroke: DIM, strokeWidth: 1.0, roughness: 0.8, seed: SEED + 82 }));
 }
 
 const DRAWERS = {
   symphony: drawSymphony,
   "chat-sdk": drawChatSdk,
-  "code-markdown": drawCodeMarkdown,
+  somnia: drawSomnia,
 };
 
 const TAGS = {
   symphony: "Agent harness",
   "chat-sdk": "React chat UI",
-  "code-markdown": "Code renderer",
+  somnia: "Agent memory",
 };
 
 function ProjectSketchItem({ project }) {
@@ -300,7 +356,7 @@ function ProjectSketchItem({ project }) {
     if (!svg) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     const rc = rough.svg(svg);
-    const draw = DRAWERS[project.name] || drawCodeMarkdown;
+    const draw = DRAWERS[project.name] || drawSomnia;
     draw(svg, rc);
   }, [project.name]);
 

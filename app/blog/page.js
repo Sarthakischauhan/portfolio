@@ -74,7 +74,7 @@ export default function BlogListing() {
 
   return (
     <main className="min-h-[calc(100dvh-56px)] bg-black font-geist text-white">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-9 px-6 pb-24 pt-10">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-9 px-8 pb-24 pt-10 sm:px-6">
         {/* Header */}
         <header>
           <h1 className="text-2xl font-medium text-white">Writing</h1>

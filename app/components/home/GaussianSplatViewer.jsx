@@ -288,15 +288,14 @@ export default function GaussianSplatViewer({ className = "" }) {
   const canvasRef = useRef(null);
 
   const cameraRef = useRef({
-    yaw: 0.22,
-    pitch: 0.06,
+    yaw: 0,
+    pitch: 0,
     distance: 2.45,
-    targetYaw: 0.22,
-    targetPitch: 0.06,
+    targetYaw: 0,
+    targetPitch: 0,
     dragging: false,
     lastX: 0,
     lastY: 0,
-    userInteractedAt: 0,
   });
 
   useEffect(() => {
@@ -304,7 +303,6 @@ export default function GaussianSplatViewer({ className = "" }) {
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = canvas.getContext("webgl2", {
       alpha: false,
       antialias: true,
@@ -423,13 +421,6 @@ export default function GaussianSplatViewer({ className = "" }) {
       lastTs = now;
 
       const cam = cameraRef.current;
-      const idleMs = now - cam.userInteractedAt;
-      if (!reducedMotion && !cam.dragging && idleMs > 2400) {
-        const t = now * 0.0003;
-        cam.targetYaw = Math.sin(t) * 0.32;
-        cam.targetPitch = Math.sin(t * 0.7) * 0.08 + 0.05;
-      }
-
       const damp = 1 - Math.exp(-dt * 8.0);
       cam.yaw += (cam.targetYaw - cam.yaw) * damp;
       cam.pitch += (cam.targetPitch - cam.pitch) * damp;
@@ -538,7 +529,6 @@ export default function GaussianSplatViewer({ className = "" }) {
     cam.dragging = true;
     cam.lastX = e.clientX;
     cam.lastY = e.clientY;
-    cam.userInteractedAt = performance.now();
   };
 
   const handlePointerMove = (e) => {
@@ -550,7 +540,6 @@ export default function GaussianSplatViewer({ className = "" }) {
     cam.lastY = e.clientY;
     cam.targetYaw -= dx * 0.0065;
     cam.targetPitch = Math.max(-0.75, Math.min(0.75, cam.targetPitch + dy * 0.0055));
-    cam.userInteractedAt = performance.now();
   };
 
   const handlePointerUp = () => {
@@ -590,11 +579,9 @@ export default function GaussianSplatViewer({ className = "" }) {
       </div>
       <div
         aria-hidden="true"
-        className="mt-4 flex items-center justify-center gap-2 whitespace-nowrap font-geist text-xs"
+        className="mt-4 flex items-center justify-center whitespace-nowrap font-geist text-xs"
       >
-        <span className="font-medium text-white/80">SF Skyline</span>
-        <span className="text-white/25">·</span>
-        <span className="tabular-nums text-white/50">Feb 25, 2022 · 16:17 PST</span>
+        <span className="font-medium text-white/75">SF Skyline</span>
       </div>
     </div>
   );

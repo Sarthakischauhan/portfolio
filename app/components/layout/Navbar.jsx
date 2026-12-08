@@ -43,7 +43,7 @@ export default function Navbar() {
       aria-label="Main navigation"
       className="pt-7 pb-3 font-geist select-none"
     >
-      <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4 px-6">
+      <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4 px-8 sm:px-6">
         <Link
           href="/"
           className="shrink-0 text-lg font-medium tracking-tight text-white/95 transition-colors hover:text-white sm:text-xl"
