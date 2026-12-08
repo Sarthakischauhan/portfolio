@@ -46,7 +46,7 @@ export default function Navbar() {
       <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4 px-8 sm:px-6">
         <Link
           href="/"
-          className="shrink-0 text-lg font-medium tracking-tight text-white/95 transition-colors hover:text-white sm:text-xl"
+          className="shrink-0 text-base font-medium tracking-tight text-white/95 transition-colors hover:text-white sm:text-lg"
         >
           {siteName}
         </Link>
