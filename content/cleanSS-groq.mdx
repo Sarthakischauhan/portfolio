@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { BlogHeader, CodeSnippet } from "../app/components"
  
  
@@ -46,26 +47,23 @@ If you are like me and have hundreds of screenshots just lying on your desktop w
 I have a really cluttered desktop with random photos or memes, code snippets and images that I take screenshots of. Llama will clean and organize them to make it look from this: 
 
 <div className="relative w-full mx-auto mt-[10px] mb-[10px]">
-    <img
+    <Image
       src="/pre-cleanss.webp"
       alt="Desktop before running our script"
       width={1200}
       height={750}
-      loading="lazy"
-      decoding="async"
+      priority
       className="h-auto w-full rounded object-cover"
     />
 </div>
 
 #### To this:
 <div className="relative w-full mx-auto mt-[10px] mb-[10px]">
-    <img
+    <Image
       src="/post-cleanss.webp"
       alt="Desktop after running our script"
       width={1200}
       height={750}
-      loading="lazy"
-      decoding="async"
       className="h-auto w-full rounded object-cover"
     />
 </div>

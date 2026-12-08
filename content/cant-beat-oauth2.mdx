@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { BlogHeader } from "../app/components"
 
 <BlogHeader date='2024-12-21'>
@@ -53,13 +54,12 @@ To explain in simple terms, we will take an example of the classic cryptography 
 For all my visual learners, **Take a look at the image below**.
 
 <div className="relative w-full mx-auto mt-[10px] mb-[10px] p-4 border-[1.5px] border-imgborder rounded-[3px]">
-    <img
+    <Image
       src="/nontech-oauth.webp"
       alt="non-tech oauth information"
       width={982}
       height={818}
-      loading="lazy"
-      decoding="async"
+      priority
       className="h-auto w-full rounded object-cover"
     />
 </div>
@@ -67,13 +67,11 @@ For all my visual learners, **Take a look at the image below**.
 I hope the image does help you with your understanding of this protocol. I would also like to share a more techy diagram for this concept which we will discuss and explain in the next part.
 
 <div className="relative w-full mx-auto mt-[10px] mb-[10px] p-4 border-[1.5px] border-imgborder rounded-[3px]">
-    <img
+    <Image
       src="/techintro-oauth.webp"
       alt="technical oauth diagram"
       width={1425}
       height={659}
-      loading="lazy"
-      decoding="async"
       className="h-auto w-full rounded object-cover"
     />
 </div>

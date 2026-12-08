@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { siteName } from "@/app/lib/site";
 
@@ -32,11 +33,12 @@ export default function BlogHeader({ children, date }) {
       ) : null}
 
       <div className="mt-3.5 flex items-center gap-2 text-[13px] text-white/50 sm:mt-4">
-        <img
+        <Image
           src="/D.png"
           alt={siteName}
           width={20}
           height={20}
+          priority
           className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-white/15"
         />
         <div className="flex flex-wrap items-center gap-1.5">

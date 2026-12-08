@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import fs from "fs";
 import path from "path";
 import { ExternalCTA, PageContainer } from "../../components";
@@ -62,7 +61,7 @@ const ProjectPage = async ({ params }) => {
   const fileExists = slug && fs.existsSync(filePath);
 
   const Project = fileExists
-    ? dynamic(() => import(`../../../content/projects/${slug}.mdx`))
+    ? (await import(`../../../content/projects/${slug}.mdx`)).default
     : null;
 
   return (
