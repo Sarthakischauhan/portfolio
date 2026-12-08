@@ -17,7 +17,6 @@ module.exports = {
         "70%": "70%",
       },
       fontFamily: {
-        inter: ["var(--font-inter)", "sans"],
         mono: ["var(--font-ibm-mono)", "monospace"],
         geist: ["var(--font-geist-sans)", "sans"]
       },

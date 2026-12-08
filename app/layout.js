@@ -5,15 +5,6 @@ import "@sarchauhan/code-markdown/styles.css";
 import { Navbar } from "./components";
 import { siteDescription, siteName, siteTitle, siteUrl } from "./lib/site";
 
-const inter = localFont({
-  variable: "--font-inter",
-  display: "swap",
-  src: [
-    { path: "../node_modules/@fontsource/inter/files/inter-latin-200-normal.woff2", weight: "200", style: "normal" },
-    { path: "../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-});
 const ibmPlexMono = localFont({
   variable: "--font-ibm-mono",
   display: "swap",
@@ -109,7 +100,7 @@ const personJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${ibmPlexMono.variable} ${GeistSans.variable} antialiased`}>
+      <body className={`${ibmPlexMono.variable} ${GeistSans.variable} antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

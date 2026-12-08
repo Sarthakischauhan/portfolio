@@ -2,6 +2,9 @@ import nextMDX from "@next/mdx";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: {
+    unoptimized: true,
+  },
   async redirects() {
     return [
       { source: "/llm.txt", destination: "/llms.txt", permanent: true },
