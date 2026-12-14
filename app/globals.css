@@ -83,3 +83,26 @@ body {
     animation: none;
   }
 }
+
+/* CacheSketch: highlight pulse for matched / shared parts of a diagram */
+@keyframes cs-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+}
+
+.cs-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cs-pulse 0.9s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-pulse {
+    animation: none;
+  }
+}

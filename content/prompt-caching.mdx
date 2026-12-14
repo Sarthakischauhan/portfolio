@@ -96,7 +96,7 @@ Hosted APIs run this machinery for you and expose a few knobs. The details chang
 - The minimum cacheable prompt is **1,024 tokens** on the newest models and varies by request settings on earlier ones.
 - Newer models can place breakpoints **implicitly** or **explicitly**, and the docs list a **30-minute** default lifetime with a 12-hour option that costs more to write. Older models use a retention setting instead (around 5 to 10 minutes of inactivity for in-memory).
 - Cached state lives on individual machines, so a request only hits if it is routed to one that holds a matching, unexpired entry. On older models a stable `prompt_cache_key` helps routing.
-- You read the result from `usage.input_tokens_details.cached_tokens`.
+- You read the result as `cached_tokens` inside `usage.input_tokens_details`.
 
 <h2 id="cost-latency">7. What you actually save</h2>
 
