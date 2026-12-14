@@ -18,6 +18,7 @@ This file is the short map for agents. Pages are written for people, not as a do
 
 ## Writing
 
+- [Prompt caching, and the internals behind it](https://www.sarchauhan.dev/blog/prompt-caching): What the KV cache holds, why a repeated prefix can be reused, how servers find it, and how to lay out requests so they hit (December 14, 2026)
 - [A visual guide to agent harnesses](https://www.sarchauhan.dev/blog/symphony-harness): What sits around the model, how each piece works, and how one harness becomes many agents (December 3, 2026)
 - [Automate the boring stuff](https://www.sarchauhan.dev/blog/cleanSS-groq): Organizing screenshots with Python, PIL, and a Groq vision model (February 25, 2025)
 - [Can't beat OAuth2](https://www.sarchauhan.dev/blog/cant-beat-oauth2): High-level introduction to OAuth as authorization, not authentication (December 21, 2024)

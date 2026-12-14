@@ -342,7 +342,77 @@ function drawFallbackPlate(svg, rc) {
   svg.appendChild(rc.line(184, 84, 294, 84, { stroke: DIM, strokeWidth: 1.1, roughness: 1, seed: SEED + 72 }));
 }
 
+function drawPromptCachePlate(svg, rc) {
+  // Prompt cache schematic: [tools | system | history] reused prefix + fresh question -> model -> reply
+  svg.appendChild(
+    rc.rectangle(34, 46, 236, 62, {
+      stroke: DIM,
+      strokeWidth: 1,
+      strokeLineDash: [5, 5],
+      roughness: 1.1,
+      seed: SEED + 80,
+    })
+  );
+  addText(svg, 46, 38, "cached prefix", 9, DIM, "start");
+
+  const blocks = [
+    { x: 44, w: 54, label: "tools" },
+    { x: 104, w: 62, label: "system" },
+    { x: 172, w: 88, label: "history" },
+  ];
+  blocks.forEach((b, i) => {
+    svg.appendChild(
+      rc.rectangle(b.x, 58, b.w, 38, {
+        stroke: INK,
+        strokeWidth: 1.25,
+        roughness: 1.3,
+        seed: SEED + 81 + i,
+      })
+    );
+    addText(svg, b.x + b.w / 2, 81, b.label, 10, INK);
+  });
+
+  svg.appendChild(
+    rc.rectangle(282, 58, 64, 38, {
+      stroke: MID,
+      strokeWidth: 1.2,
+      strokeLineDash: [4, 4],
+      roughness: 1.3,
+      seed: SEED + 85,
+    })
+  );
+  addText(svg, 314, 81, "ask", 10, MID);
+
+  svg.appendChild(rc.line(348, 77, 394, 77, { stroke: MID, strokeWidth: 1.15, roughness: 0.9, seed: SEED + 86 }));
+  addArrowHead(svg, rc, 395, 77, 0, MID, SEED + 87);
+
+  svg.appendChild(
+    rc.circle(430, 77, 56, {
+      stroke: INK,
+      strokeWidth: 1.35,
+      roughness: 1.35,
+      seed: SEED + 88,
+    })
+  );
+  addText(svg, 430, 80, "model", 10.5, INK);
+
+  // Reuse arc: saved K/V skip prefill and feed the model directly
+  svg.appendChild(
+    rc.curve(
+      [
+        [150, 112],
+        [260, 138],
+        [410, 108],
+      ],
+      { stroke: MID, strokeWidth: 1.1, strokeLineDash: [4, 4], roughness: 0.9, seed: SEED + 89 }
+    )
+  );
+  addArrowHead(svg, rc, 411, 106, -1.0, MID, SEED + 90);
+  addText(svg, 270, 148, "reuse saved K/V", 9, DIM);
+}
+
 const PLATES = {
+  "prompt-caching": drawPromptCachePlate,
   "symphony-harness": drawHarnessPlate,
   "cleanSS-groq": drawCleanSSPlate,
   "cant-beat-oauth2": drawOAuthPlate,

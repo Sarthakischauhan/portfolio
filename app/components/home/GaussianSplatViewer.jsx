@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_SPLAT_FILTER,
   PRESET_SCENES,
   loadImageElement,
   runGaussianSplatFilter,
 } from "@/app/lib/gaussianSplatFilter";
+import { SPLAT_PLACEHOLDER_SRC } from "@/app/lib/splatPlaceholder";
 
 const SPLAT_VERT = `#version 300 es
 precision highp float;
@@ -283,9 +284,45 @@ function sortSplatsBackToFront(xyz, count, viewDir, depthRelief, outSorted, scra
 const SCENE = PRESET_SCENES[0];
 const CONFIG = { ...DEFAULT_SPLAT_FILTER, ...SCENE.defaults };
 
+// Loading milestones for the placeholder progress line. The image download reports
+// real byte progress; the remaining steps are the real stages of the pipeline.
+const PROGRESS = {
+  start: 0.04,
+  downloaded: 0.4,
+  building: 0.45,
+  uploaded: 0.92,
+  ready: 1,
+};
+
+const nextPaint = () =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+  });
+
+async function fetchBlobWithProgress(src, onProgress) {
+  const res = await fetch(src);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body || !total) return res.blob();
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    onProgress(Math.min(1, received / total));
+  }
+  return new Blob(chunks, { type: res.headers.get("content-type") || "image/jpeg" });
+}
+
 export default function GaussianSplatViewer({ className = "" }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
+  const [progress, setProgress] = useState(PROGRESS.start);
+  const [stage, setStage] = useState("Loading scene");
 
   const cameraRef = useRef({
     yaw: 0,
@@ -309,12 +346,16 @@ export default function GaussianSplatViewer({ className = "" }) {
       depth: false,
       powerPreference: "high-performance",
     });
-    if (!gl) return;
+    if (!gl) {
+      setStatus("error");
+      return;
+    }
 
     let splatProgram;
     try {
       splatProgram = createProgram(gl, SPLAT_VERT, SPLAT_FRAG);
     } catch {
+      setStatus("error");
       return;
     }
 
@@ -365,9 +406,39 @@ export default function GaussianSplatViewer({ className = "" }) {
     let cancelled = false;
     let visible = true;
 
-    loadImageElement(SCENE.src)
-      .then((img) => {
+    let revealed = false;
+    const fail = () => {
+      if (!cancelled) setStatus("error");
+    };
+    const onContextLost = (e) => {
+      e.preventDefault();
+      fail();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
+    const load = async () => {
+      let objectUrl = null;
+      try {
+        let img;
+        try {
+          const blob = await fetchBlobWithProgress(SCENE.src, (f) => {
+            if (!cancelled) {
+              setProgress(PROGRESS.start + f * (PROGRESS.downloaded - PROGRESS.start));
+            }
+          });
+          objectUrl = URL.createObjectURL(blob);
+          img = await loadImageElement(objectUrl);
+        } catch {
+          img = await loadImageElement(SCENE.src);
+        }
         if (cancelled) return;
+
+        setProgress(PROGRESS.building);
+        setStage("Building splats");
+        // Let the placeholder paint before the (synchronous) splat build blocks the thread.
+        await nextPaint();
+        if (cancelled) return;
+
         const result = runGaussianSplatFilter(img, CONFIG);
         if (cancelled) return;
         splatData = result;
@@ -387,8 +458,17 @@ export default function GaussianSplatViewer({ className = "" }) {
 
         gl.bindBuffer(gl.ARRAY_BUFFER, indexBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, sortedIndices, gl.DYNAMIC_DRAW);
-      })
-      .catch(() => {});
+
+        setProgress(PROGRESS.uploaded);
+        setStage("Almost ready");
+      } catch {
+        splatData = null;
+        fail();
+      } finally {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
+    };
+    load();
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -492,6 +572,13 @@ export default function GaussianSplatViewer({ className = "" }) {
 
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, splatData.count);
 
+      // First real frame is on screen: fade the loading placeholder out.
+      if (!revealed) {
+        revealed = true;
+        setProgress(PROGRESS.ready);
+        setStatus("ready");
+      }
+
       // 3D Gaussian splats only (no wireframe camera frustums or trajectory lines)
       gl.bindVertexArray(null);
     };
@@ -509,6 +596,7 @@ export default function GaussianSplatViewer({ className = "" }) {
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       ro.disconnect();
       io.disconnect();
       if (posTex) gl.deleteTexture(posTex);
@@ -561,6 +649,45 @@ export default function GaussianSplatViewer({ className = "" }) {
           aria-label="3D Gaussian Splatting and SLAM view of San Francisco"
           className="block h-full w-full cursor-grab active:cursor-grabbing touch-none"
         />
+        <div
+          aria-hidden="true"
+          data-splat-loader={status}
+          className={"pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none " + (status === "ready" ? "opacity-0" : "opacity-100")}
+        >
+          {/* Blurred poster: a 48px thumbnail of the photo the splat is built from, inlined so it paints
+              immediately. It fills the exact canvas box, so nothing shifts when the splat arrives. */}
+          <div className={status === "loading" ? "h-full w-full animate-pulse motion-reduce:animate-none" : "h-full w-full"}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={SPLAT_PLACEHOLDER_SRC}
+              alt=""
+              decoding="async"
+              className={
+                status === "error"
+                  ? "h-full w-full scale-105 object-cover opacity-40 blur-md"
+                  : "h-full w-full scale-110 object-cover opacity-50 blur-2xl"
+              }
+            />
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 font-geist text-xs text-white/55">
+            {status === "error" ? (
+              <span>Interactive view unavailable</span>
+            ) : (
+              <>
+                <span>{stage}</span>
+                <span className="block h-px w-24 overflow-hidden bg-white/15">
+                  <span
+                    className="block h-full w-full origin-left bg-white/70 transition-transform duration-500 ease-out motion-reduce:transition-none"
+                    style={{ transform: "scaleX(" + progress + ")" }}
+                  />
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+        <span role="status" className="sr-only">
+          {status === "loading" ? stage : status === "error" ? "3D view unavailable" : "3D scene ready"}
+        </span>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
