@@ -273,7 +273,7 @@ function sceneKV(W) {
     steps: [
       { kicker: "1 · tokens in", note: "The prompt arrives as tokens. Each token will leave a key (K) and a value (V) behind.", ms: 1700 },
       { kicker: "2 · prefill", note: "Prefill: the whole prompt goes through in one parallel pass and fills the KV cache.", ms: 2300 },
-      { kicker: "3 · decode", note: "Decode: the new token brings a query (Q) that reads every stored K and blends the Vs.", ms: 2300 },
+      { kicker: "3 · decode", note: "Decode: the new token brings a query (Q) that reads every stored K (and its own) and blends the Vs.", ms: 2300 },
       { kicker: "4 · append", note: "Only the new token's K and V are computed and appended. Nothing old is recomputed.", ms: 2000 },
       { kicker: "5 · repeat", note: "Next token, same again: one new column in the cache per step.", ms: 2400 },
     ],
@@ -489,7 +489,7 @@ function sceneRadix(W) {
   // eviction: the oldest leaf goes first
   b.circle(P.Lr[0], P.Lr[1], 7.5, { stroke: FAINT, fill: "#101010", s: 4, dash: [3, 3], sw: 1.5, rough: 0.5 });
   b.stopwatch(P.Lr[0] + (nar ? 0 : 22), P.Lr[1] + (nar ? 34 : 0), 11, ROSE, 300, { s: 4, delay: 250 });
-  b.text(P.Lr[0] + (nar ? 0 : 22), P.Lr[1] + (nar ? 56 : 24), "oldest", { size: sm, fill: ROSE, s: 4, delay: 400 });
+  b.text(P.Lr[0] + (nar ? 0 : 22), P.Lr[1] + (nar ? 56 : 24), "least recent", { size: sm, fill: ROSE, s: 4, delay: 400 });
 
   return {
     H: nar ? 330 : 262,
@@ -497,7 +497,7 @@ function sceneRadix(W) {
     steps: [
       { kicker: "1 · first request", note: "The first request lays down a path. Edges hold whole runs of tokens, not single tokens.", ms: 2800 },
       { kicker: "2 · shared start", note: "A second request with the same system and tools reuses that edge and branches where it differs.", ms: 2800 },
-      { kicker: "3 · shared more", note: "A third request shares even more: the system prompt and the same document.", ms: 2600 },
+      { kicker: "3 · shared more", note: "A third request shares even more: system, tools and the same document.", ms: 2600 },
       { kicker: "4 · new branch", note: "A different document branches off right after the shared system and tools.", ms: 2600 },
       { kicker: "5 · evict", note: "When memory fills up, the least recently used leaf is evicted first.", ms: 3000 },
     ],
