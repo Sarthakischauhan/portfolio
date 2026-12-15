@@ -22,6 +22,13 @@
   ],
   "blogData": [
     {
+      "title": "Prompt caching, and the internals behind it",
+      "date_posted": "2026-12-14",
+      "tags": ["LLMs", "Engineering", "9 min read"],
+      "desc": "What the KV cache holds, why a repeated prefix can be reused, how servers find it, and how to lay out requests so they hit.",
+      "slug": "prompt-caching"
+    },
+    {
       "title": "A visual guide to agent harnesses",
       "date_posted": "2026-12-03",
       "tags": ["Agents", "Engineering", "10 min read"],

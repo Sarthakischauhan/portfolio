@@ -1,0 +1,166 @@
+import { BlogHeader, CodeSnippet } from "../app/components";
+import CacheSketch from "../app/components/blog/CacheSketch";
+
+<BlogHeader date='2026-12-14'>
+  # Prompt caching, and the internals behind it
+  ## How a repeated prefix stops costing you compute, explained one easy piece at a time
+  <p className="tag">LLMs</p>
+  <p className="tag">Engineering</p>
+  <p className="tag">9 min read</p>
+</BlogHeader>
+
+<div className="mt-6 sm:mt-8 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-white/40 [&_h2]:scroll-mt-20">
+
+Every request to an LLM API carries the whole conversation: tools, system prompt, and every earlier turn. Most of that text is identical to what you sent a moment ago. An agent with 20,000 tokens of tools and instructions resends all of them on every turn, and the model reads them again from scratch each time. **Prompt caching** lets the provider keep the work it already did on that repeated start, so you pay less for it and the first token shows up sooner.
+
+I ran into this while building [Symphony](https://github.com/Sarthakischauhan/symphony) (the [harness guide](/blog/symphony-harness#lessons) has the short version). This post is the longer one: what is actually being cached, how servers find a match, what Anthropic and OpenAI expose, and how to lay out a request so it hits.
+
+<h2 id="attention">1. What the model remembers about each token</h2>
+
+A model reads text as **tokens**. Inside every layer, each token is turned into three vectors:
+
+- a **query** (Q): what this token is looking for
+- a **key** (K): what this token contains, used to decide whether it matches a query
+- a **value** (V): the information it hands over when found
+
+To produce the next token, the model takes the newest token's query, compares it with the **key of every token so far** (itself included), and uses those scores to blend the **values**. That is attention.
+
+Notice what each vector is for. A token's Q is used once, at its own step, and then never again. Its K and V are read by every token that comes after it. That is why servers keep K and V and throw Q away.
+
+<CacheSketch scene="kv-per-token" caption="Each token leaves behind a K and a V. A new token only needs to bring a Q." />
+
+The other key point: in a decoder-only model, a token only looks backwards. So the K and V of a token depend on that token and the ones before it, never on anything after. Once computed, they never change. Keeping them around is the **KV cache**.
+
+<h2 id="prefill-decode">2. Prefill and decode</h2>
+
+Serving a request has two phases.
+
+- **Prefill:** the model reads your whole prompt in one parallel pass, computes K and V for every token, stores them, and produces the first output token. This is big matrix math over many tokens at once, so it is limited by the GPU's compute. Longer prompts mean a longer wait for that first token.
+- **Decode:** the model writes the answer one token at a time. Each step computes Q, K, and V for the single new token, appends its K and V to the cache, and attends over everything stored. There is little math per step, but the GPU has to read the model weights and the whole cache from memory every time, so decode is limited by memory bandwidth, not compute.
+
+Without a KV cache, every decode step would redo the work for the whole text so far. Every inference server keeps one, but normally it is thrown away when the request finishes. Prompt caching is about keeping it for the next request.
+
+It also takes real memory. Per token it holds 2 vectors (K and V) for every layer and every KV head, so it grows linearly with the length of the text. For Llama 3 8B (32 layers, 8 KV heads of 128 numbers each, 16-bit values) that is 2 × 32 × 8 × 128 × 2 bytes = **128 KB per token**, so a 20,000-token prompt holds about 2.6 GB of K and V. The [PagedAttention paper](https://arxiv.org/abs/2309.06180) opens with exactly this problem: KV cache memory per request is huge and grows and shrinks dynamically, and managing it badly limits how many requests fit on a GPU.
+
+<h2 id="why-prefix">3. Why a prefix can be reused</h2>
+
+Here is the leap. If two requests start with the **same tokens**, then the K and V for those tokens are **identical** too, because they only depend on what came before. So the server can keep the KV cache after the first request and skip prefill for the shared start of the next one.
+
+<CacheSketch scene="prefix-match" caption="The cache is a prefix cache: it matches from the first token and stops at the first difference." />
+
+Two consequences follow:
+
+- **It has to be a prefix.** Change one token at position 500 and every K and V after position 500 changes as well. Identical text in the middle of a different prompt cannot be reused.
+- **It is exact, not approximate.** The server reuses numbers it already computed instead of guessing at similar ones. The [vLLM docs](https://docs.vllm.ai/en/latest/design/prefix_caching/) call prefix caching "almost a free lunch" that won't change model output.
+
+<h2 id="block-hashing">4. How a server finds the match: block hashing</h2>
+
+Servers don't store one big blob per request. vLLM uses [PagedAttention](https://arxiv.org/abs/2309.06180), which stores the KV cache in fixed-size **blocks** (like pages in an operating system). Its [automatic prefix caching](https://docs.vllm.ai/en/latest/design/prefix_caching/) gives each block an identity by hashing:
+
+- the **tokens in the block**,
+- the **hash of the parent block** (the block right before it), and
+- any **extra values** that make it unique, such as a LoRA ID, multimodal input hashes, or a cache salt to isolate tenants.
+
+<CacheSketch scene="block-hash" caption="Block hashes chain together, so a block's identity is its tokens plus everything before it." />
+
+Including the parent hash matters. The same four tokens at a different place in a different prompt have different K and V, so a block's identity has to cover the whole prefix up to it, not just its own words.
+
+When a new request arrives, the server hashes the prompt block by block, looks each hash up in a table, and reuses blocks until the first miss. A few details from the docs:
+
+- **Only full blocks are cached.** A partly filled last block is always computed fresh.
+- **Eviction is LRU.** Blocks no running request is using sit in a free queue, and the least recently used ones are reclaimed first.
+
+<h2 id="radix-tree">5. The other approach: a radix tree</h2>
+
+[SGLang](https://www.lmsys.org/blog/2024-01-17-sglang/) does the same job with a different index. Its **RadixAttention** keeps the KV cache of both prompts and generated text in a [radix tree](https://arxiv.org/abs/2312.07104), a space-efficient prefix tree whose edges can hold whole runs of tokens. The tree maps token sequences to their KV tensors, so finding a cached prefix is just walking down from the root as far as the new prompt matches.
+
+<CacheSketch scene="radix-tree" caption="Requests that share a start share the path. Leaves nobody has touched lately are evicted first." />
+
+Many requests share a prefix, such as one system prompt, a chat that keeps growing, or many questions about one document. The tree stores the shared part once and branches only where requests differ. SGLang evicts with LRU too, removing leaf nodes first, and adds cache-aware scheduling to raise the hit rate.
+
+Hash table of blocks or tree of tokens, the idea is the same: **the key is the token prefix**.
+
+<h2 id="providers">6. What providers let you control</h2>
+
+Hosted APIs run this machinery for you and expose a few knobs. The details change by model and over time, so treat this as a map and read the docs linked at the end.
+
+**Anthropic** ([docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)):
+
+- The cached prefix follows the order **tools → system → messages**, up to a block marked with `cache_control`. A change at one level invalidates that level and everything after it.
+- You can set **up to 4 breakpoints**, or add one top-level `cache_control` for **automatic caching**, which puts the breakpoint on the last block and moves it forward as a chat grows.
+- From each breakpoint the server looks backwards for an entry an earlier request wrote, checking at most 20 blocks. It only finds earlier writes; it does not discover stable content sitting behind a breakpoint that changes every call.
+- Entries live for **5 minutes** by default, refreshed at no cost every time they are used. A **1-hour** option costs more to write.
+- There is a **minimum cacheable length** that depends on the model (the docs list thresholds between 512 and 4,096 tokens). A shorter prompt is processed normally with no error, so check the usage fields.
+- Pricing multipliers on the base input price: 5-minute writes **1.25×**, 1-hour writes **2×**, cache reads **0.1×** (a few models list a lower read rate).
+
+**OpenAI** ([docs](https://developers.openai.com/api/docs/guides/prompt-caching)):
+
+- Caching is **on by default** for supported models. Reused tokens are billed at a reduced cached-input rate, which the docs say is discounted up to 95%.
+- The minimum cacheable prompt is **1,024 tokens** on the newest models and varies by request settings on earlier ones.
+- Newer models can place breakpoints **implicitly** or **explicitly**, and the docs list a **30-minute** default lifetime (writes at 1.25×) with a 12-hour option (writes at 2.5×). Reads cost 0.1× on most of these models. Older models use a retention setting instead (around 5 to 10 minutes of inactivity for in-memory).
+- Cached state lives on individual machines, so a request only hits if it is routed to one that holds a matching, unexpired entry. On older models a stable `prompt_cache_key` helps routing.
+- You read the result as `cached_tokens` inside `usage.input_tokens_details`.
+
+<h2 id="cost-latency">7. What you actually save</h2>
+
+Two things get cheaper, and one does not.
+
+- **Input cost.** Cached reads cost a fraction of normal input. But the first request pays a **write premium**, so caching only wins when the prefix is reused. With a 1.25× write and 0.1× reads, two requests cost 1.35× the price of one uncached prompt instead of 2×, and ten requests cost 2.15× instead of 10×. (OpenAI's guide works the same example.)
+- **Time to first token.** Prefill for the cached part is skipped, so long prompts start answering sooner. OpenAI's docs are careful to say this is not guaranteed on every request.
+- **Output.** Decoding is unchanged. You still pay for and wait on every generated token.
+
+<h2 id="layout">8. Lay out requests so they hit</h2>
+
+Everything above leads to one rule: **put what never changes first, and what always changes last.**
+
+<CacheSketch scene="request-layout" caption="Stable on top, a breakpoint in the middle, anything that changes each call at the bottom." />
+
+- **Keep tools and system frozen.** Don't reorder tools, rename them, or edit their descriptions mid-session. Anthropic's table lists tool definition changes as invalidating the entire cache.
+- **Put timestamps and IDs last.** A "current time" line at the top of the system prompt makes every request unique, so nothing matches. Move per-request data next to the latest user message.
+- **Make history append-only.** Add new turns at the end. Rewriting or trimming old turns shifts every token after the edit.
+- **Serialize deterministically.** Same JSON key order, same whitespace, same tool order. Different bytes mean different tokens.
+- **Mark the end of the stable part.** Anthropic's advice is to put the breakpoint on the last block that stays identical, not on the block that varies. In a long chat, add a second breakpoint on the latest turn (or use automatic caching) so the growing history gets cached too.
+- **Keep settings steady.** Per Anthropic's docs, changing things like `tool_choice`, images, or thinking settings can invalidate parts of the cache.
+- **Stay warm.** Entries expire, so a request after a long pause pays the write again.
+- **Measure it.** Track cached tokens against total input tokens. If the number is zero, you are probably under the minimum length or something early in the prompt is changing.
+
+A minimal Anthropic request that follows the layout:
+
+<CodeSnippet>
+```python
+response = client.messages.create(
+    model=MODEL,
+    max_tokens=1024,
+    tools=TOOLS,  # stable, never reordered
+    system=[
+        {
+            "type": "text",
+            "text": SYSTEM_PROMPT,  # frozen for the whole session
+            "cache_control": {"type": "ephemeral"},  # cache everything up to here
+        }
+    ],
+    messages=history + [{"role": "user", "content": question}],  # append only
+)
+
+usage = response.usage
+print(usage.cache_creation_input_tokens, usage.cache_read_input_tokens)
+```
+</CodeSnippet>
+
+<h2 id="takeaways">What I took away</h2>
+
+Prompt caching is not magic. The server saves the K and V it computed for a prefix and reuses them when the next request starts with exactly the same tokens. Block hashes and radix trees are two ways to find that prefix quickly.
+
+So the work on your side is mostly discipline: a stable start, an append-only middle, and the changing parts at the end. If you only do one thing, log cached tokens against input tokens on every request. A ratio near zero tells you something early in the prompt is changing.
+
+<h2 id="sources">Sources</h2>
+
+- [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [OpenAI: Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+- [vLLM: Automatic Prefix Caching](https://docs.vllm.ai/en/latest/design/prefix_caching/)
+- [Efficient Memory Management for LLM Serving with PagedAttention](https://arxiv.org/abs/2309.06180)
+- [SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104) and the [SGLang blog on RadixAttention](https://www.lmsys.org/blog/2024-01-17-sglang/)
+
+Prices, minimums, and lifetimes above were read from the linked docs in December 2026. Providers change them, so check the docs before you plan around a number.
+
+</div>

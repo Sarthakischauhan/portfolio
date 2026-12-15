@@ -24,6 +24,27 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
           <circle cx="10.2" cy="32" r="2.6" fill="#000" stroke="currentColor" />
         </svg>
       );
+    case "prompt-caching":
+      // Stacked prompt blocks: a cached prefix (solid) with a dashed fresh block beneath and a reuse arc
+      return (
+        <svg
+          viewBox="5 5 38 38"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={className}
+        >
+          <rect x="11" y="9" width="22" height="7" rx="1.2" strokeOpacity="0.5" />
+          <rect x="11" y="18" width="22" height="7" rx="1.2" strokeOpacity="0.5" />
+          <rect x="11" y="27" width="22" height="7" rx="1.2" strokeDasharray="3 2.5" />
+          <path d="M37 13.5C41 17 41 26 37 29.5" strokeOpacity="0.6" />
+          <path d="M37 29.5l-3.4-0.4M37 29.5l0.5-3.4" strokeOpacity="0.6" />
+          <circle cx="15" cy="38.5" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
     case "cleanSS-groq":
       // Sculptural viewfinder crop + layered auto-sorted screenshots emblem
       return (
