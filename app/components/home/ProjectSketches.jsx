@@ -211,6 +211,130 @@ function drawChatSdk(svg, rc) {
   addText(svg, 64, 92, "stream", 8.5, DIM);
 }
 
+function drawOsmo(svg, rc) {
+  // Left: a spoken question, drawn as a waveform
+  const bars = [
+    [20, 8],
+    [26, 16],
+    [32, 26],
+    [38, 14],
+    [44, 20],
+    [50, 9],
+  ];
+  bars.forEach(([x, h], i) => {
+    svg.appendChild(
+      rc.line(x, 58 - h / 2, x, 58 + h / 2, {
+        stroke: i % 2 ? MID : INK,
+        strokeWidth: 1.15,
+        roughness: 0.6,
+        seed: SEED + 90 + i,
+      })
+    );
+  });
+  addText(svg, 35, 93, "voice", 8.5, DIM);
+
+  svg.appendChild(
+    rc.curve(
+      [
+        [56, 58],
+        [63, 56],
+        [70, 57],
+      ],
+      { stroke: MID, strokeWidth: 1.1, roughness: 0.9, seed: SEED + 97 }
+    )
+  );
+  addArrowHead(svg, rc, 70, 57, 0.05, MID, SEED + 98);
+
+  // Center: the orb, with a soft hatched core
+  svg.appendChild(
+    rc.circle(96, 57, 44, {
+      stroke: INK,
+      strokeWidth: 1.35,
+      roughness: 1.35,
+      seed: SEED + 99,
+    })
+  );
+  svg.appendChild(
+    rc.circle(96, 57, 24, {
+      stroke: MID,
+      strokeWidth: 1.05,
+      fill: "rgba(255,255,255,0.16)",
+      fillStyle: "hachure",
+      hachureGap: 3.5,
+      roughness: 1.0,
+      seed: SEED + 100,
+    })
+  );
+  svg.appendChild(
+    rc.arc(96, 57, 58, 58, -0.95, -0.2, false, {
+      stroke: DIM,
+      strokeWidth: 1.0,
+      roughness: 0.8,
+      seed: SEED + 101,
+    })
+  );
+  addText(svg, 96, 93, "orb", 8.5, DIM);
+
+  // Delegation: background work fans out to tasks, notes, and calendar
+  svg.appendChild(
+    rc.curve(
+      [
+        [116, 46],
+        [130, 32],
+        [146, 28],
+      ],
+      { stroke: MID, strokeWidth: 1.1, roughness: 1.0, seed: SEED + 102 }
+    )
+  );
+  addArrowHead(svg, rc, 146, 28, -0.15, MID, SEED + 103);
+  svg.appendChild(
+    rc.line(119, 58, 146, 58, { stroke: MID, strokeWidth: 1.1, roughness: 1.0, seed: SEED + 104 })
+  );
+  addArrowHead(svg, rc, 146, 58, 0, MID, SEED + 105);
+  svg.appendChild(
+    rc.curve(
+      [
+        [116, 69],
+        [130, 83],
+        [146, 88],
+      ],
+      { stroke: DIM, strokeWidth: 1.05, roughness: 1.0, seed: SEED + 106 }
+    )
+  );
+  addArrowHead(svg, rc, 146, 88, 0.15, DIM, SEED + 107);
+
+  // Task with a check
+  svg.appendChild(
+    rc.rectangle(150, 16, 44, 22, { stroke: INK, strokeWidth: 1.2, roughness: 1.25, seed: SEED + 108 })
+  );
+  svg.appendChild(rc.line(156, 27, 159, 30, { stroke: INK, strokeWidth: 1.15, roughness: 0.5, seed: SEED + 109 }));
+  svg.appendChild(rc.line(159, 30, 164, 23, { stroke: INK, strokeWidth: 1.15, roughness: 0.5, seed: SEED + 110 }));
+  svg.appendChild(rc.line(169, 27, 188, 27, { stroke: MID, strokeWidth: 1.05, roughness: 0.8, seed: SEED + 111 }));
+
+  // Note
+  svg.appendChild(
+    rc.rectangle(150, 47, 44, 22, { stroke: MID, strokeWidth: 1.1, roughness: 1.25, seed: SEED + 112 })
+  );
+  svg.appendChild(rc.line(156, 54, 187, 54, { stroke: MID, strokeWidth: 1.05, roughness: 0.8, seed: SEED + 113 }));
+  svg.appendChild(rc.line(156, 61, 178, 61, { stroke: DIM, strokeWidth: 1.0, roughness: 0.8, seed: SEED + 114 }));
+
+  // Calendar
+  svg.appendChild(
+    rc.rectangle(150, 78, 44, 22, { stroke: DIM, strokeWidth: 1.05, roughness: 1.25, seed: SEED + 115 })
+  );
+  svg.appendChild(rc.line(151, 84, 193, 84, { stroke: DIM, strokeWidth: 0.95, roughness: 0.8, seed: SEED + 116 }));
+  svg.appendChild(
+    rc.rectangle(166, 88, 11, 8, {
+      stroke: MID,
+      fill: "rgba(255,255,255,0.18)",
+      fillStyle: "solid",
+      strokeWidth: 1.0,
+      roughness: 0.9,
+      seed: SEED + 117,
+    })
+  );
+}
+
 function drawSomnia(svg, rc) {
   // Left: incoming completed agent session cards
   svg.appendChild(
@@ -335,13 +459,15 @@ function drawSomnia(svg, rc) {
 }
 
 const DRAWERS = {
+  osmo: drawOsmo,
   symphony: drawSymphony,
   "chat-sdk": drawChatSdk,
   somnia: drawSomnia,
 };
 
 const TAGS = {
-  symphony: "Agent harness",
+  osmo: "Voice assistant",
+  symphony: "Coding agent",
   "chat-sdk": "React chat UI",
   somnia: "Agent memory",
 };

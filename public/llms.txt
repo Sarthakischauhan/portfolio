@@ -12,9 +12,17 @@ This file is the short map for agents. Pages are written for people, not as a do
 
 ## Projects
 
+- [Osmo](https://osmo.sarchauhan.dev): Voice-first assistant you run yourself. Talk to the orb, hand research and browser work to a background Symphony agent, and keep notes, calendar, and automations in one workspace
+- [Osmo source](https://github.com/Sarthakischauhan/osmo): Repository and docs
 - [Symphony](https://symphony.sarchauhan.dev): Personal coding agent. Python TUI, ACP connections to editors, workspace tools, subagents, and a reusable harness. PyPI package `symphony-code`. MIT licensed
 - [Symphony source](https://github.com/Sarthakischauhan/symphony): Repository and docs
 - [Somnia](https://somnia.sarchauhan.dev): Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint
+- [Somnia source](https://github.com/Sarthakischauhan/somnia): Repository and docs
+
+## SDKs
+
+- [Chat SDK](https://www.sarchauhan.dev/projects/chat-sdk): Embeddable React chat with streaming, interactive tool widgets, a typed protocol, and AI SDK support. npm package `@sarchauhan/chat`. The UI behind Symphony Web and Osmo
+- [Symphony Harness](https://github.com/Sarthakischauhan/symphony/blob/main/docs/developer-guide.md#symphony-harness): Python agent runtime behind Symphony, Osmo, and Somnia. Tool calling, subagents, context compaction, sessions, and a typed event stream. PyPI package `symphony-harness`
 
 ## Writing
 

@@ -7,6 +7,7 @@ import {
   GaussianSplatViewer,
   HomeBio,
   ProjectSketches,
+  SdkList,
 } from "./components";
 
 const posts = [...publicBlogPosts].sort(
@@ -45,6 +46,12 @@ export default function Home() {
         <section aria-label="Projects" className="w-full space-y-4">
           <h2 className="text-sm font-medium text-white/55">Projects</h2>
           <ProjectSketches projects={projects} />
+        </section>
+
+        {/* SDKs (the libraries the projects are built on) */}
+        <section aria-label="SDKs" className="w-full space-y-3">
+          <h2 className="text-sm font-medium text-white/55">SDKs</h2>
+          <SdkList sdks={data.sdks} />
         </section>
 
         {/* Writing (date & read time stacked on top, full width for title & description) */}

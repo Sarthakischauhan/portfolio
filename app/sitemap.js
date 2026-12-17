@@ -18,7 +18,7 @@ export default function sitemap() {
       priority: 0.7,
     }));
 
-  const projects = data.projects
+  const projects = [...data.projects, ...(data.sdks || [])]
     .filter((project) => {
       const slug = project.href?.split("/").pop();
       return (

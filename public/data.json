@@ -1,23 +1,43 @@
 {
   "projects": [
     {
+      "name": "osmo",
+      "href": "https://osmo.sarchauhan.dev",
+      "github": "https://github.com/Sarthakischauhan/osmo",
+      "desc": "A voice-first workspace you run yourself. Talk to the orb, hand research and browser work to a background agent, and keep notes, calendar, and automations in one place."
+    },
+    {
+      "name": "somnia",
+      "href": "https://somnia.sarchauhan.dev",
+      "desc": "Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint.",
+      "github": "https://github.com/Sarthakischauhan/somnia"
+    },
+    {
       "name": "symphony",
       "href": "https://symphony.sarchauhan.dev",
       "pypi": "https://pypi.org/project/symphony-code/",
       "github": "https://github.com/Sarthakischauhan/symphony",
       "desc": "An open-source coding agent for your terminal, browser, and ACP editors—any model, approvals, subagents, and a reusable Python harness."
-    },
+    }
+  ],
+  "sdks": [
     {
       "name": "chat-sdk",
       "href": "/projects/chat-sdk",
       "npm": "https://www.npmjs.com/package/@sarchauhan/chat",
       "github": "https://github.com/Sarthakischauhan/chat-sdk",
-      "desc": "Embeddable React chat with streaming, interactive tool widgets, a typed protocol, and AI SDK support."
+      "desc": "Embeddable React chat with streaming, interactive tool widgets, a typed protocol, and AI SDK support. The UI behind Symphony Web and Osmo.",
+      "title": "Chat SDK",
+      "install": "npm i @sarchauhan/chat"
     },
     {
-      "name": "somnia",
-      "href": "https://somnia.sarchauhan.dev",
-      "desc": "Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint."
+      "name": "symphony-harness",
+      "title": "Symphony Harness",
+      "href": "https://github.com/Sarthakischauhan/symphony/blob/main/docs/developer-guide.md#symphony-harness",
+      "pypi": "https://pypi.org/project/symphony-harness/",
+      "github": "https://github.com/Sarthakischauhan/symphony",
+      "install": "pip install symphony-harness",
+      "desc": "The Python agent runtime under Symphony, Osmo, and Somnia: tool calling, subagents, context compaction, sessions, and a typed event stream."
     }
   ],
   "blogData": [
