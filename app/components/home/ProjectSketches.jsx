@@ -231,7 +231,6 @@ function drawOsmo(svg, rc) {
       })
     );
   });
-  addText(svg, 35, 93, "voice", 8.5, DIM);
 
   svg.appendChild(
     rc.curve(
@@ -263,14 +262,6 @@ function drawOsmo(svg, rc) {
       hachureGap: 3.5,
       roughness: 1.0,
       seed: SEED + 100,
-    })
-  );
-  svg.appendChild(
-    rc.arc(96, 57, 58, 58, -0.95, -0.2, false, {
-      stroke: DIM,
-      strokeWidth: 1.0,
-      roughness: 0.8,
-      seed: SEED + 101,
     })
   );
   addText(svg, 96, 93, "orb", 8.5, DIM);
