@@ -22,7 +22,7 @@ This file is the short map for agents. Pages are written for people, not as a do
 ## SDKs
 
 - [Chat SDK](https://www.sarchauhan.dev/projects/chat-sdk): Embeddable React chat with streaming, interactive tool widgets, a typed protocol, and AI SDK support. npm package `@sarchauhan/chat`. The UI behind Symphony Web and Osmo
-- [Symphony Harness](https://github.com/Sarthakischauhan/symphony/blob/main/docs/developer-guide.md#symphony-harness): Python agent runtime behind Symphony, Osmo, and Somnia. Tool calling, subagents, context compaction, sessions, and a typed event stream. PyPI package `symphony-harness`
+- [Symphony Harness](https://www.sarchauhan.dev/projects/symphony-harness): Python agent runtime behind Symphony, Osmo, and Somnia. Tool calling, subagents, context compaction, sessions, and a typed event stream. PyPI package `symphony-harness`
 
 ## Writing
 

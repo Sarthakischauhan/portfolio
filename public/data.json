@@ -33,7 +33,7 @@
     {
       "name": "symphony-harness",
       "title": "Symphony Harness",
-      "href": "https://github.com/Sarthakischauhan/symphony/blob/main/docs/developer-guide.md#symphony-harness",
+      "href": "/projects/symphony-harness",
       "pypi": "https://pypi.org/project/symphony-harness/",
       "github": "https://github.com/Sarthakischauhan/symphony",
       "install": "pip install symphony-harness",
