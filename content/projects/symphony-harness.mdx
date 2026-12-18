@@ -1,0 +1,66 @@
+import Link from "next/link";
+import CodeMarkdownBlock from "@/app/components/layout/CodeMarkdownBlock";
+import HarnessEventStream from "@/app/components/projects/HarnessEventStream";
+import { portfolioTheme } from "@/app/styles/portfolioTheme";
+import { install, quickStart, events, policy, limits, conversation } from "./symphony-harness-content";
+
+<div className="space-y-10">
+  <header className="space-y-4">
+    <Link href="/" className="text-[11px] tracking-wide text-white/50 hover:text-white">← All projects</Link>
+    <h1 className="text-name-heading font-medium text-white">Symphony Harness</h1>
+    <nav aria-label="Symphony Harness links" className="flex flex-wrap gap-4 text-nav font-medium text-white/60">
+      <a href="https://pypi.org/project/symphony-harness/" className="hover:text-white hover:underline underline-offset-4">pypi ↗</a>
+      <a href="https://github.com/Sarthakischauhan/symphony/tree/main/core_harness" className="hover:text-white hover:underline underline-offset-4">github ↗</a>
+      <a href="https://github.com/Sarthakischauhan/symphony/blob/main/docs/developer-guide.md#symphony-harness" className="hover:text-white hover:underline underline-offset-4">docs ↗</a>
+      <Link href="/projects/symphony/changelog" className="text-white/60 hover:text-white hover:underline underline-offset-4">changelog</Link>
+    </nav>
+    <p className="leading-relaxed tracking-wider text-white/80">An async agent loop for Python. Give it a model and some functions; it runs the turns, calls the tools, and tells you everything that happened.</p>
+    <p className="text-xs leading-relaxed tracking-wide text-white/55">The runtime under <a href="https://symphony.sarchauhan.dev" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">Symphony</a>, Osmo, and Somnia, packaged on its own. It ships no workspace tools, no UI, and no approval policy, so your product decides those. Import it as <code>core_harness</code>. For how the pieces fit, read <Link href="/blog/symphony-harness" className="underline underline-offset-4 hover:text-white">A visual guide to agent harnesses</Link>.</p>
+  </header>
+
+  <HarnessEventStream />
+
+  <div className="min-w-0 space-y-10">
+  <section aria-labelledby="harness-start" className="min-w-0 space-y-4">
+    <h2 id="harness-start" className="text-section-heading font-medium tracking-section-label text-white/60">A MODEL, A FUNCTION, A RUN</h2>
+    <div className="overflow-hidden rounded-lg border border-white/10"><CodeMarkdownBlock language="bash" theme={portfolioTheme} className="border-0">{install}</CodeMarkdownBlock></div>
+    <p className="text-xs leading-relaxed tracking-wide text-white/60">Python 3.11 or later. <code>symphony-core</code> comes with it and registers every provider whose key is set. Wrap any sync or async function in <code>Tool</code>; its type hints and docstring become the schema the model sees.</p>
+    <div className="overflow-hidden rounded-lg border border-white/10"><CodeMarkdownBlock language="python" theme={portfolioTheme} className="border-0">{quickStart}</CodeMarkdownBlock></div>
+    <p className="text-xs leading-relaxed tracking-wide text-white/60"><code>run</code> keeps going until the model stops calling tools, then returns a <code>HarnessResult</code> with the text, messages, tool calls, and token usage.</p>
+  </section>
+
+  <section aria-labelledby="harness-events" className="min-w-0 space-y-4">
+    <h2 id="harness-events" className="text-section-heading font-medium tracking-section-label text-white/60">WATCH EVERY STEP</h2>
+    <p className="text-xs leading-relaxed tracking-wide text-white/60">Each run emits an ordered stream of typed events: text and reasoning deltas, tool calls, usage, context, and exactly one terminal outcome. Subscribe to drive a UI, write logs, or forward the stream over SSE. Listeners run inline, so keep them quick.</p>
+    <div className="overflow-hidden rounded-lg border border-white/10"><CodeMarkdownBlock language="python" theme={portfolioTheme} className="border-0">{events}</CodeMarkdownBlock></div>
+    <a href="https://github.com/Sarthakischauhan/symphony/blob/main/docs/developer-guide.md#harness-events" className="inline-block text-[11px] text-white/55 underline underline-offset-4 hover:text-white">Read the full event catalog ↗</a>
+  </section>
+
+  <section aria-labelledby="harness-policy" className="min-w-0 space-y-4">
+    <h2 id="harness-policy" className="text-section-heading font-medium tracking-section-label text-white/60">YOUR RULES, BEFORE EVERY TOOL</h2>
+    <p className="text-xs leading-relaxed tracking-wide text-white/60">The harness runs the tools you register and does not sandbox them. Add-ons hook into runs, turns, tools, and compaction. Return a reason from <code>before_tool</code> and the call is blocked; the model gets the reason back as the tool result and can try something else.</p>
+    <div className="overflow-hidden rounded-lg border border-white/10"><CodeMarkdownBlock language="python" theme={portfolioTheme} className="border-0">{policy}</CodeMarkdownBlock></div>
+  </section>
+
+  <section aria-labelledby="harness-limits" className="min-w-0 space-y-4">
+    <h2 id="harness-limits" className="text-section-heading font-medium tracking-section-label text-white/60">BOUNDED RUNS, SUBAGENTS, LONG CONTEXT</h2>
+    <p className="text-xs leading-relaxed tracking-wide text-white/60">Cap turns, tool calls, runtime, or tokens in <code>HarnessConfig</code>; going over raises <code>HarnessLimitExceeded</code>. <code>SubagentAddon</code> gives the model a <code>spawn_agent</code> tool for child runs, and the compaction add-on trims older turns as the context window fills.</p>
+    <div className="overflow-hidden rounded-lg border border-white/10"><CodeMarkdownBlock language="python" theme={portfolioTheme} className="border-0">{limits}</CodeMarkdownBlock></div>
+  </section>
+
+  <section aria-labelledby="harness-sessions" className="min-w-0 space-y-4">
+    <h2 id="harness-sessions" className="text-section-heading font-medium tracking-section-label text-white/60">PICK UP WHERE IT LEFT OFF</h2>
+    <p className="text-xs leading-relaxed tracking-wide text-white/60">Pass the previous messages back in to continue a conversation. For storage across restarts, attach a <code>PersistenceAddon</code> with your own backend.</p>
+    <div className="overflow-hidden rounded-lg border border-white/10"><CodeMarkdownBlock language="python" theme={portfolioTheme} className="border-0">{conversation}</CodeMarkdownBlock></div>
+  </section>
+
+  <section aria-labelledby="harness-packages" className="min-w-0 space-y-4">
+    <h2 id="harness-packages" className="text-section-heading font-medium tracking-section-label text-white/60">THE PACKAGES</h2>
+    <div className="divide-y divide-white/10 rounded-lg border border-white/10 px-4 text-xs">
+      <a href="https://pypi.org/project/symphony-harness/" className="block py-3 hover:text-white"><span className="font-mono">symphony-harness ↗</span><span className="mt-1 block text-white/50">The agent loop, tools, events, add-ons, and limits. Imports as core_harness.</span></a>
+      <a href="https://pypi.org/project/symphony-core/" className="block py-3 hover:text-white"><span className="font-mono">symphony-core ↗</span><span className="mt-1 block text-white/50">Providers, the model registry, and streaming message types. Imports as core_ai.</span></a>
+      <a href="https://pypi.org/project/symphony-code/" className="block py-3 hover:text-white"><span className="font-mono">symphony-code ↗</span><span className="mt-1 block text-white/50">The Symphony coding agent, built on the harness.</span></a>
+    </div>
+  </section>
+  </div>
+</div>

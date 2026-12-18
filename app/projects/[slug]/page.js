@@ -4,8 +4,10 @@ import { ExternalCTA, PageContainer } from "../../components";
 import { ArrowUpRight } from "lucide-react";
 import data from "../../../public/data.json";
 
+const entries = [...data.projects, ...(data.sdks || [])];
+
 export function generateStaticParams() {
-  return data.projects
+  return entries
     .filter((project) => project.href?.startsWith("/projects/"))
     .map((project) => ({
       slug: project.href.split("/").pop(),
@@ -14,8 +16,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const project = data.projects.find(
-    (entry) => entry.href.split("/").pop() === slug
+  const project = entries.find(
+    (entry) => entry.href.startsWith("/projects/") && entry.href.split("/").pop() === slug
   );
 
   if (!project) {
@@ -23,13 +25,13 @@ export async function generateMetadata({ params }) {
   }
 
   return {
-    title: project.name,
+    title: project.title || project.name,
     description: project.desc,
     alternates: {
       canonical: `/projects/${slug}`,
     },
     openGraph: {
-      title: `${project.name} — Sarthak Chauhan`,
+      title: `${project.title || project.name} — Sarthak Chauhan`,
       description: project.desc,
       url: `/projects/${slug}`,
     },
