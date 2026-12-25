@@ -4,7 +4,8 @@ import { ExternalCTA, PageContainer } from "../../components";
 import { ArrowUpRight } from "lucide-react";
 import data from "../../../public/data.json";
 
-const entries = [...data.projects, ...(data.sdks || [])];
+const entries = [...data.projects, ...(data.sdks || [])]
+  .map((entry) => ({ ...entry, href: entry.page ?? entry.href }));
 
 export function generateStaticParams() {
   return entries

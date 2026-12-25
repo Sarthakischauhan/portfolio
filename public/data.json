@@ -18,6 +18,13 @@
       "pypi": "https://pypi.org/project/symphony-code/",
       "github": "https://github.com/Sarthakischauhan/symphony",
       "desc": "An open-source coding agent for your terminal, browser, and ACP editors—any model, approvals, subagents, and a reusable Python harness."
+    },
+    {
+      "name": "garmrr",
+      "title": "Garmrr",
+      "href": "/projects/garmrr",
+      "github": "https://github.com/Sarthakischauhan/garmrr",
+      "desc": "A self-hosted AI code reviewer for GitHub pull requests. Explore a missed retry scenario and how I evaluate reviews with and without repository tools."
     }
   ],
   "sdks": [
@@ -33,6 +40,7 @@
     {
       "name": "symphony-harness",
       "title": "Symphony Harness",
+      "page": "/projects/symphony-harness",
       "href": "https://symphony.sarchauhan.dev/docs/",
       "pypi": "https://pypi.org/project/symphony-harness/",
       "github": "https://github.com/Sarthakischauhan/symphony",

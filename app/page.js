@@ -27,7 +27,7 @@ function getReadTime(tags = []) {
 }
 
 export default function Home() {
-  const projects = data.projects.slice(0, 3);
+  const projects = data.projects.filter((project) => project.name !== "garmrr");
 
   return (
     <main className="flex min-h-[calc(100dvh-56px)] flex-col overflow-x-hidden bg-black font-geist text-white">
@@ -46,6 +46,11 @@ export default function Home() {
         <section aria-label="Projects" className="w-full space-y-4">
           <h2 className="text-sm font-medium text-white/55">Projects</h2>
           <ProjectSketches projects={projects} />
+          <Link href="/projects/garmrr" className="group block rounded-md py-1 text-sm text-white/70 hover:text-white">
+            <span className="font-medium text-white group-hover:underline">Garmrr</span>
+            {" "}reviews GitHub pull requests. See how it flagged a retry bug in its own queue.
+            <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
+          </Link>
         </section>
 
         {/* SDKs (the libraries the projects are built on) */}
