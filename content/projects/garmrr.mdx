@@ -15,5 +15,6 @@ import Link from "next/link";
   <p>The test I would want here checks both sides of recovery. A delivery after a transient failure should be able to restart work. Two deliveries while that work is running should still produce only one review.</p>
   <h2 className="text-xl font-medium text-white">Does reading more code help?</h2>
   <p>One finding alone cannot answer that. I built a replay suite that runs the same labeled changes with a diff-based review and with read-only access to repository snapshots. I want to know which defects the extra context helps catch, how often it introduces a false alarm and what it costs in time and tokens.</p>
+  <p><Link className="underline" href="/blog/code-review-grader">Read the experiment that exposed a flaw in my grader →</Link></p>
   <p><a className="underline" href="https://github.com/Sarthakischauhan/garmrr/blob/main/evals/README.md">Run the comparison on your own changes ↗</a></p>
 </article>

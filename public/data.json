@@ -50,6 +50,13 @@
   ],
   "blogData": [
     {
+      "title": "How “Please check this line” scored 100% precision",
+      "date_posted": "2026-12-24",
+      "tags": ["Evaluation", "Developer tools", "3 min read"],
+      "desc": "I sent 77 identical comments through my code review grader. Seven got credit for finding a bug. Here’s where the other 70 went.",
+      "slug": "code-review-grader"
+    },
+    {
       "title": "Prompt caching, and the internals behind it",
       "date_posted": "2026-12-14",
       "tags": ["LLMs", "Engineering", "9 min read"],
