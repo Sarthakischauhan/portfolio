@@ -62,7 +62,10 @@ export default function Home() {
         {/* Writing (date & read time stacked on top, full width for title & description) */}
         <section aria-label="Writing" className="w-full space-y-3">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-medium text-white/55">Writing</h2>
+            <h2 className="text-sm font-medium text-white/55">
+              Writing
+              <a className="ml-3 text-xs hover:text-white" href="/feed.xml" aria-label="Subscribe to writing via RSS">RSS</a>
+            </h2>
             <Link
               href="/blog"
               className="inline-flex items-center gap-0.5 text-xs text-white/50 transition-colors hover:text-white"
