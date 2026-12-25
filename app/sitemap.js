@@ -19,15 +19,17 @@ export default function sitemap() {
     }));
 
   const projects = [...data.projects, ...(data.sdks || [])]
-    .filter((project) => {
-      const slug = project.href?.split("/").pop();
+    .map((project) => project.page ?? project.href)
+    .filter((href) => href.startsWith("/projects/"))
+    .filter((href) => {
+      const slug = href.split("/").pop();
       return (
         slug &&
         fs.existsSync(path.join(contentDir, "projects", `${slug}.mdx`))
       );
     })
-    .map((project) => ({
-      url: `${siteUrl}${project.href}`,
+    .map((href) => ({
+      url: `${siteUrl}${href}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,

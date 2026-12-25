@@ -5,7 +5,7 @@ export default function HomeBio() {
   return (
     <header className="space-y-2.5 text-sm leading-relaxed text-white/75 sm:text-[15px]">
       <p>
-        Hi, I am an engineer and a student of computer science. I work at{" "}
+        I’m Sarthak. I build voice agents at{" "}
         <a
           href="https://www.tesla.com"
           target="_blank"
@@ -14,14 +14,18 @@ export default function HomeBio() {
         >
           Tesla
         </a>
-        , building voice AI agents and digital experiences.
+        . Outside work, I built{" "}
+        <a href="/projects/symphony-harness" className={linkClass}>Symphony</a>{" "}
+        to write code in my terminal.
+        Its Python runtime also powers a voice assistant and a code reviewer that’s{" "}
+        <a href="https://github.com/Sarthakischauhan/garmrr/pull/9#discussion_r4998670813" className={linkClass}>flagged a bug in its own retry logic</a>.
       </p>
       <p>
-        If you have a tougher problem for me to solve, hit me up via{" "}
+        Get in touch by{" "}
         <a href="mailto:sarthakchauhann@gmail.com" className={linkClass}>
           email
         </a>{" "}
-        or ping me on{" "}
+        or on{" "}
         <a
           href="https://x.com/sarchauhann"
           target="_blank"
@@ -30,16 +34,19 @@ export default function HomeBio() {
         >
           X
         </a>{" "}
-        (formerly known as Twitter). Check out my{" "}
+        ·{" "}
+        <a href="https://github.com/Sarthakischauhan" className={linkClass}>GitHub</a>{" "}
+        ·{" "}
+        <a href="https://www.linkedin.com/in/sarthakchauhan01/" className={linkClass}>LinkedIn</a>{" "}
+        ·{" "}
         <a
           href="/Resume.pdf"
           target="_blank"
           rel="noopener noreferrer"
           className={linkClass}
         >
-          resume
+          Resume
         </a>
-        .
       </p>
     </header>
   );

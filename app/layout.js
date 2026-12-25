@@ -34,6 +34,7 @@ export const metadata = {
   ],
   alternates: {
     canonical: "/",
+    types: { "application/rss+xml": "/feed.xml" },
   },
   openGraph: {
     type: "website",
@@ -79,6 +80,8 @@ const personJsonLd = {
   url: siteUrl,
   image: `${siteUrl}/D.png`,
   jobTitle: "Software Engineer",
+  worksFor: { "@type": "Organization", name: "Tesla", url: "https://www.tesla.com/" },
+  knowsAbout: ["AI agents", "Developer tools", "Software testing", "Voice interfaces"],
   email: "mailto:sarthakchauhann@gmail.com",
   address: {
     "@type": "PostalAddress",

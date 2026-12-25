@@ -1,0 +1,94 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[top=0.30in,left=0.48in,right=0.48in,bottom=0.30in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,urlcolor=RoyalBlue,linkcolor=RoyalBlue]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\renewcommand{\familydefault}{\sfdefault}
+
+\titleformat{\section}{\large\bfseries\uppercase}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+\setlist[itemize]{leftmargin=13pt,itemsep=1.6pt,topsep=1pt,parsep=0pt,partopsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.0}
+\pagestyle{empty}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\DisableLigatures{encoding = *, family = *}
+\hyphenpenalty=10000
+\raggedright
+\hypersetup{pdftitle={Sarthak Chauhan - Software Engineer},pdfauthor={Sarthak Chauhan}}
+
+\newcommand{\role}[4]{\textbf{#1} \textbar\ \textit{#2} \hfill #3 - #4\par}
+\newcommand{\project}[2]{\textbf{#1} \hfill \href{#2}{GitHub}\par}
+\newcommand{\resumeItemsStart}{\begin{itemize}}
+\newcommand{\resumeItemsEnd}{\end{itemize}\vspace{3pt}}
+\newcommand{\projectItemsStart}{\begin{itemize}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\textbf{Sarthak Chauhan}}\\[-1pt]
+  \small
+  \href{mailto:sarthakchauhann@gmail.com}{sarthakchauhann@gmail.com} \textbar\
+  (669) 265-5666 \textbar\
+  \href{https://www.linkedin.com/in/sarthakchauhan01}{linkedin.com/in/sarthakchauhan01} \textbar\
+  \href{https://github.com/Sarthakischauhan}{github.com/Sarthakischauhan}
+\end{center}
+
+\section{Summary}
+Creator of Symphony, an open-source Python runtime powering a coding agent, a GitHub reviewer, and a voice assistant. At Tesla, I build voice agents for customers and browser automation tools for engineers.
+
+\section{Experience}
+\role{Tesla}{Software Engineer, Digital Products}{Jan 2026}{Present}
+\resumeItemsStart
+  \item Increased demo drive conversion by 60\% with a TypeScript and LangGraph voice agent that verifies customer preferences, finds nearby stores, and books appointments during the call.
+  \item Built evaluation datasets and distributed traces for support agents serving 33{,}000+ users, letting engineers trace a failed conversation back to the tool call that caused it.
+  \item Reduced startup time by 50\% for Playwright agents using cached Firecracker workspace filesystems.
+  \item Streamed browser frames and tool calls over Server-Sent Events (SSE) so engineers could inspect a failing run before the sandbox shut down.
+\resumeItemsEnd
+\role{Tesla}{Software Engineering Intern, Design System}{May 2025}{Aug 2025}
+\resumeItemsStart
+  \item Built a LangGraph and FastAPI assistant for 800+ engineers to search and compare design system components across React, Angular, and React Native.
+  \item Migrated React, Angular, and CSS packages to an Nx monorepo, reducing build times by 55\%.
+  \item Deployed the assistant on Kubernetes with health checks and multi-region replicas, maintaining 99.9\% uptime.
+\resumeItemsEnd
+\role{Tesla}{Software Engineering Intern, Insurance}{May 2024}{Aug 2024}
+\resumeItemsStart
+  \item Shipped six React and React Native features for insurance quotes, claims, policy management, and Safety Score.
+  \item Optimized PHP and Go APIs for vehicle telemetry and insurance services, reducing pipeline latency by 40\%.
+\resumeItemsEnd
+
+\section{Projects}
+\project{Symphony | Python, asyncio, Agent Client Protocol}{https://github.com/Sarthakischauhan/symphony}
+\projectItemsStart
+  \item Designed a Python runtime that lets the same coding agent run in a terminal, browser, or editor. Published the runtime, model adapters, and coding agent as separate PyPI packages.
+  \item Built a typed event stream for tool approvals, subagent progress, and cancellation. Added session checkpoints and context compaction so long tasks can resume across process restarts.
+\resumeItemsEnd
+\project{Garmrr | Python, GitHub Apps, Cloudflare Workers}{https://github.com/Sarthakischauhan/garmrr}
+\projectItemsStart
+  \item Built a GitHub reviewer that follows changed code into unchanged callers, runs tests in an isolated Fly Sprite, and posts findings on the lines that introduced the defect.
+  \item Coordinated queued reviews with per-PR leases in Cloudflare Durable Objects and checked the latest commit before posting to avoid stale feedback after a push.
+\resumeItemsEnd
+\project{Osmo | TypeScript, Electron, WebSockets}{https://github.com/Sarthakischauhan/osmo}
+\projectItemsStart
+  \item Decoupled real-time voice conversations from background agent execution so users can interrupt a spoken answer or ask a follow-up while research continues.
+\resumeItemsEnd
+\project{Somnia | Python, PostgreSQL, pgvector}{https://github.com/Sarthakischauhan/somnia}
+\projectItemsStart
+  \item Built hooks for Claude Code and Codex that turn tool events into branch-specific checkpoints, letting one agent pick up another's task with its file paths, decisions, and next step.
+\resumeItemsEnd
+
+\section{Education}
+\textbf{San Jose State University} \hfill Dec 2025\\
+Bachelor of Science in Computer Science
+
+\section{Technical Skills}
+\textbf{Languages:} Python, TypeScript, JavaScript, Go, PHP, Java, C++, SQL\\
+\textbf{Frameworks:} React, React Native, Next.js, Node.js, FastAPI, LangGraph, Playwright\\
+\textbf{Data and Infrastructure:} PostgreSQL, Redis, SQLite, Docker, Kubernetes, GitHub Actions, OpenTelemetry
+\end{document}
