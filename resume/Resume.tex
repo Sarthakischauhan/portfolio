@@ -41,15 +41,15 @@
 \end{center}
 
 \section{Summary}
-Software engineer at Tesla building voice agents and developer tools in TypeScript and Python. Creator of Symphony, an open-source agent harness for coding, code review, and voice applications.
+Creator of Symphony, an open-source Python runtime powering a coding agent, a GitHub reviewer, and a voice assistant. At Tesla, I build voice agents for customers and browser automation tools for engineers.
 
 \section{Experience}
 \role{Tesla}{Software Engineer, Digital Products}{Jan 2026}{Present}
 \resumeItemsStart
-  \item Built a voice agent with TypeScript and LangGraph that matched customers to stores and booked demo drives, increasing conversion from interest to booking by 60\%.
-  \item Instrumented support agents serving 33{,}000+ users with distributed tracing and evaluation datasets to trace failures across multi-turn conversations.
-  \item Cut sandbox startup time by 50\% by caching filesystems for Playwright agents in Firecracker microVMs.
-  \item Built a live debugging view for long-running agents by streaming browser screenshots and tool calls over Server-Sent Events (SSE).
+  \item Increased demo drive conversion by 60\% with a TypeScript and LangGraph voice agent that verifies customer preferences, finds nearby stores, and books appointments during the call.
+  \item Built evaluation datasets and distributed traces for support agents serving 33{,}000+ users, letting engineers trace a failed conversation back to the tool call that caused it.
+  \item Reduced startup time by 50\% for Playwright agents using cached Firecracker workspace filesystems.
+  \item Streamed browser frames and tool calls over Server-Sent Events (SSE) so engineers could inspect a failing run before the sandbox shut down.
 \resumeItemsEnd
 \role{Tesla}{Software Engineering Intern, Design System}{May 2025}{Aug 2025}
 \resumeItemsStart
@@ -64,24 +64,23 @@ Software engineer at Tesla building voice agents and developer tools in TypeScri
 \resumeItemsEnd
 
 \section{Projects}
-\project{Symphony | Python, asyncio, Textual}{https://github.com/Sarthakischauhan/symphony}
+\project{Symphony | Python, asyncio, Agent Client Protocol}{https://github.com/Sarthakischauhan/symphony}
 \projectItemsStart
-  \item Published a Python agent harness and terminal coding agent on PyPI. Separated model providers from the agent loop so applications can reuse tool execution, approvals, and streaming events.
-  \item Implemented context compaction, session checkpoints, and cancellation so users can pause work and resume long coding sessions.
+  \item Designed a Python runtime that lets the same coding agent run in a terminal, browser, or editor. Published the runtime, model adapters, and coding agent as separate PyPI packages.
+  \item Built a typed event stream for tool approvals, subagent progress, and cancellation. Added session checkpoints and context compaction so long tasks can resume across process restarts.
 \resumeItemsEnd
 \project{Garmrr | Python, GitHub Apps, Cloudflare Workers}{https://github.com/Sarthakischauhan/garmrr}
 \projectItemsStart
-  \item Built a GitHub App that reviews pull requests in isolated sandboxes, checks callers across files, and posts findings on the relevant lines.
-  \item Ran a negative control for the review grader. Generic comments received credit for all seven labeled defects across 11 test cases, exposing a flaw in location-based scoring.
+  \item Built a GitHub reviewer that follows changed code into unchanged callers, runs tests in an isolated Fly Sprite, and posts findings on the lines that introduced the defect.
+  \item Coordinated queued reviews with per-PR leases in Cloudflare Durable Objects and checked the latest commit before posting to avoid stale feedback after a push.
 \resumeItemsEnd
-\project{Chat SDK | TypeScript, React}{https://github.com/Sarthakischauhan/chat-sdk}
+\project{Osmo | TypeScript, Electron, WebSockets}{https://github.com/Sarthakischauhan/osmo}
 \projectItemsStart
-  \item Built a React SDK that converts streamed tool calls into interactive diffs, search results, and approval prompts through a shared event protocol.
+  \item Decoupled real-time voice conversations from background agent execution so users can interrupt a spoken answer or ask a follow-up while research continues.
 \resumeItemsEnd
-
 \project{Somnia | Python, PostgreSQL, pgvector}{https://github.com/Sarthakischauhan/somnia}
 \projectItemsStart
-  \item Built a shared memory service that lets Codex resume work started in Claude Code by retrieving decisions and checkpoints for the current repository and branch.
+  \item Built hooks for Claude Code and Codex that turn tool events into branch-specific checkpoints, letting one agent pick up another's task with its file paths, decisions, and next step.
 \resumeItemsEnd
 
 \section{Education}

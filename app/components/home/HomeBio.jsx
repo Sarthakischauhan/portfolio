@@ -5,7 +5,7 @@ export default function HomeBio() {
   return (
     <header className="space-y-2.5 text-sm leading-relaxed text-white/75 sm:text-[15px]">
       <p>
-        I’m Sarthak, a software engineer at{" "}
+        I’m Sarthak. I build voice agents at{" "}
         <a
           href="https://www.tesla.com"
           target="_blank"
@@ -14,10 +14,11 @@ export default function HomeBio() {
         >
           Tesla
         </a>
-        , where I build voice AI agents and web products. Outside work, I build open-source
-        developer tools around{" "}
-        <a href="/projects/symphony-harness" className={linkClass}>Symphony</a>,
-        my Python agent harness.
+        . Outside work, I built{" "}
+        <a href="/projects/symphony-harness" className={linkClass}>Symphony</a>{" "}
+        to write code in my terminal.
+        Its Python runtime also powers a voice assistant and a code reviewer that’s{" "}
+        <a href="https://github.com/Sarthakischauhan/garmrr/pull/9#discussion_r4998670813" className={linkClass}>flagged a bug in its own retry logic</a>.
       </p>
       <p>
         Get in touch by{" "}
