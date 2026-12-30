@@ -215,7 +215,7 @@ body {
  * half the screen, and the height cap keeps a whole project in one view.
  */
 @media (min-width: 640px) {
-  .page {
+  .page-wide {
     width: min(100vw - 4rem, max(54rem, 60vw), max(36rem, (100vh - 12rem) * 1.6));
   }
 }

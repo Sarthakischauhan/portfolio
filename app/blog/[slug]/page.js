@@ -68,7 +68,7 @@ const BlogPost = async ({ params }) => {
 
   return (
     <>
-      <PageContainer className="prose-sm flex flex-col gap-8 pb-20 pt-7 text-body font-sans text-ink/80 prose-h2:text-xl prose-h2:font-medium prose-h2:tracking-tight prose-h2:text-ink/95 sm:pb-24 sm:pt-14">
+      <PageContainer className="prose-sm flex flex-col gap-8 text-body font-sans text-ink/80 prose-h2:text-xl prose-h2:font-medium prose-h2:tracking-tight prose-h2:text-ink/95">
         <div className="relative">
           {Blog ? <BlogTableOfContents key={slug} containerId="blog-article" /> : null}
           <article id="blog-article">{Blog ? <Blog /> : <NotFound />}</article>

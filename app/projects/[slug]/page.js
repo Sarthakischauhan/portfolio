@@ -67,7 +67,7 @@ const ProjectPage = async ({ params }) => {
     : null;
 
   return (
-    <PageContainer className="flex flex-col gap-8 mt-10 mb-10 pt-8 text-body font-sans text-ink/80">
+    <PageContainer className="flex flex-col gap-8 text-body font-sans text-ink/80">
       {Project ? <Project /> : <NotFound />}
     </PageContainer>
   );

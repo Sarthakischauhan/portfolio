@@ -43,7 +43,7 @@ export default async function ChangelogPage({ params }) {
   const [latest] = releases;
 
   return (
-    <PageContainer as="main" className="relative mb-10 mt-10 pt-8 font-sans text-body text-ink/80">
+    <PageContainer className="relative font-sans text-body text-ink/80">
       <header className="space-y-4">
         <Link href={`/projects/${slug}`} className={`text-[11px] tracking-wide text-ink/65 ${linkStyle}`}>
           {project.name}

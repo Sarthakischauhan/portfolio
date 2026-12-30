@@ -25,7 +25,7 @@ export default function BlogHeader({ children, date }) {
   const formattedDate = formatMonthYear(date);
 
   return (
-    <header className="not-prose mt-10 border-b border-ink/[0.08] pb-5 text-left font-sans sm:pb-6">
+    <header className="not-prose border-b border-ink/[0.08] pb-5 text-left font-sans sm:pb-6">
       {title ? (
         <h1 className="m-0 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:max-w-md sm:text-[42px] sm:leading-[1.1] sm:text-balance">
           {title.props.children}

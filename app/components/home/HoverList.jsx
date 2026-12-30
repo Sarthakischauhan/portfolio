@@ -27,9 +27,9 @@ export default function HoverList({ children }) {
   };
 
   return (
-    <div className="relative" onPointerOver={onPointerOver} onPointerLeave={onPointerLeave}>
+    <div className="relative flex-1" onPointerOver={onPointerOver} onPointerLeave={onPointerLeave}>
       <span ref={highlight} aria-hidden="true" className="row-highlight" />
-      <ul className="relative divide-y divide-ink/[0.08] border-b border-ink/[0.08]">{children}</ul>
+      <ul className="relative grid h-full auto-rows-fr divide-y divide-ink/[0.08] border-y border-ink/[0.08]">{children}</ul>
     </div>
   );
 }

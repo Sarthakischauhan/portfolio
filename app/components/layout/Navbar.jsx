@@ -2,39 +2,44 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import NameWave from "../home/NameWave";
+import PageContainer from "./PageContainer";
 import ThemeToggle from "./ThemeToggle";
 import { siteName } from "@/app/lib/site";
 
+/** The one navigation, on every page. It lines up with the page below it. */
 export default function Navbar() {
   const pathname = usePathname();
-  // The home page opens with its own introduction
-  if (pathname === "/") return null;
+  const home = pathname === "/";
+  // On the home page the name is also the title
+  const Name = home ? "h1" : "span";
 
   return (
-    <nav aria-label="Main navigation" className="pb-3 pt-7">
-      <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4 px-6">
-        <Link href="/" className="group flex items-center gap-2.5 py-1.5 font-semibold">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/D.png"
-            alt=""
-            width={28}
-            height={28}
-            className="h-7 w-7 rounded-full transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-110"
-          />
-          {siteName}
-        </Link>
-        <div className="flex items-center gap-2">
+    <PageContainer
+      as="nav"
+      width={home ? "wide" : "text"}
+      aria-label="Main navigation"
+      className="flex items-center justify-between gap-4 pt-6 text-[15px] leading-6 sm:pt-14"
+    >
+      <Link href="/" aria-current={home ? "page" : undefined} className="flex min-h-11 items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/D.png" alt="" width={32} height={32} className="h-8 w-8 rounded-full" />
+        <Name className="font-semibold">
+          <NameWave>{siteName}</NameWave>
+        </Name>
+      </Link>
+      <div className="flex items-center gap-2">
+        {/* The writing page doesn't link to itself */}
+        {pathname !== "/blog" && (
           <Link
             href="/blog"
-            aria-current={pathname === "/blog" ? "page" : undefined}
-            className="py-1.5 text-ink/65 transition-colors hover:text-ink aria-[current=page]:text-ink"
+            className="inline-flex min-h-11 items-center text-ink/65 transition-colors hover:text-ink"
           >
             Writing
           </Link>
-          <ThemeToggle className="-mr-3" />
-        </div>
+        )}
+        <ThemeToggle className="-mr-3" />
       </div>
-    </nav>
+    </PageContainer>
   );
 }

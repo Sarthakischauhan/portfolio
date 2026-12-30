@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { publicBlogPosts } from "../lib/publicBlogPosts";
 import { BlogSymbol } from "../components/home/BlogSymbols";
+import PageContainer from "../components/layout/PageContainer";
 import EssaySketchPlate from "../components/blog/EssaySketchPlate";
 
 const ALL_POSTS = [...publicBlogPosts].sort(
@@ -73,8 +74,7 @@ export default function BlogListing() {
   }, [hoveredSlug, filteredPosts]);
 
   return (
-    <main className="min-h-[calc(100dvh-56px)] bg-paper font-sans text-ink">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-9 px-8 pb-24 pt-10 sm:px-6">
+    <PageContainer className="flex flex-col gap-9 font-sans text-ink">
         {/* Header */}
         <header>
           <h1 className="text-2xl font-medium text-ink">Writing</h1>
@@ -188,7 +188,6 @@ export default function BlogListing() {
             ))}
           </div>
         )}
-      </div>
-    </main>
+    </PageContainer>
   );
 }

@@ -38,8 +38,20 @@ Every shot is the whole product in a Mac window, floating on a painted landscape
 - Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
-- The page has one width and one left edge (`.page`). Each window covers about half the screen, and running text stops at 36rem. Record apps in a small window (about 1120x700) so their text stays readable.
+- The page has one width and one left edge (`PageContainer width="wide"`). Each window covers about half the screen, and running text stops at 36rem. Record apps in a small window (about 1120x700) so their text stays readable.
 - Keep the scene's detail near the edges. The window covers the middle.
+
+## Layout
+
+Three components own the spacing. Don't set page margins anywhere else.
+
+| Component | Owns |
+| --- | --- |
+| `Navbar` | The one navigation, on every page: face, name, Writing (except on the writing page), theme |
+| `PageContainer` | Column width, side gutters (24px), the gap under the navigation, the bottom of the page |
+| `Section` | A heading, 16px to its content, and the gap above: 80px, or 64px on phones |
+
+Projects sit 64px apart (48px on phones). Neighbouring lists stretch to the same height.
 
 ## Motion
 
