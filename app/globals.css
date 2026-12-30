@@ -210,6 +210,18 @@ body {
   opacity: 1;
 }
 
+/*
+ * Projects break out of the text column on larger screens. The window inside is 84% of
+ * this, so it covers at least half the screen, and the height cap keeps a card in one view.
+ */
+@media (min-width: 640px) {
+  .wide {
+    --wide: min(100vw - 4rem, max(70rem, 64vw), max(40rem, (100vh - 7rem) * 1.6));
+    width: var(--wide);
+    margin-inline: calc((100% - var(--wide)) / 2);
+  }
+}
+
 /* A Mac window, drawn once and used in the card and the lightbox */
 .mac-window {
   --mac-bar: 246 246 245;
@@ -318,7 +330,7 @@ body {
 .lightbox img {
   width: auto;
   height: auto;
-  max-width: min(1200px, calc(100vw - 32px));
+  max-width: min(1600px, calc(100vw - 32px));
   max-height: calc(100dvh - 72px);
 }
 /* On a phone the whole window would shrink past reading, so fill the height and pan */

@@ -8,7 +8,7 @@ A quiet page where the work supplies the color. One narrow column, one typeface,
 
 The page should answer three questions fast: who is this, what have they built, how do I reach them. Résumé, email and profiles sit above the first project as plain text links, with no buttons or icons.
 
-The top holds four things only: face, name, one sentence, links. The contribution map uses the page ink at five strengths, so it belongs to both themes. The dog and the clock sign off at the bottom.
+The top holds four things only: face, name, one sentence, links. The contribution map uses the page ink at five strengths, so it belongs to both themes. It sits right under the intro. The dog and the clock sign off at the bottom.
 
 ## Color
 
@@ -35,14 +35,15 @@ Home is one size (15/24). Hierarchy comes from weight (400 and 600) and ink opac
 Every shot is the whole product in a Mac window, floating on a painted landscape. Each project owns a place: Osmo a mountain lake, Somnia a sea of clouds, Symphony a desert. Light theme is day and dark theme is night, for the scene and the product together.
 
 - Captures come from each project's own site; never mock up a product. Symphony is always the TUI.
-- Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1440x900, and its first frame as `.webp`. Both themes must have the same timing.
+- Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
+- Text stays in a 576px column. On larger screens the projects break out of it (`.wide`), so each window covers at least half the screen. Record apps in a small window (about 1120x700) so their text stays readable.
 - Keep the scene's detail near the edges. The window covers the middle.
 
 ## Motion
 
-Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings are the exception: they loop while on screen, with a Pause beside each.
+Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings follow the same rule: they wait for the mouse to rest on the window, or for Play, and one plays at a time.
 
 | Element | Trigger | What it does |
 | --- | --- | --- |
@@ -59,4 +60,4 @@ Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the na
 
 ## Content
 
-Recordings show the real apps, with sample data. They play only on screen, and each can be paused. Don't invent metrics, quotes or logos.
+Recordings show the real apps, with sample data. They never start on their own. Don't invent metrics, quotes or logos.

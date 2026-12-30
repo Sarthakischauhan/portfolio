@@ -56,7 +56,7 @@ export default function ContributionMap({ initialDays }) {
   const day = active === null ? null : days[active];
 
   return (
-    <section aria-labelledby="contributions" className="mt-14">
+    <section aria-labelledby="contributions" className="mt-10">
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <h2 id="contributions" className="font-semibold">
           Contributions

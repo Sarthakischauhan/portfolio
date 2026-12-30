@@ -85,18 +85,18 @@ export default async function Home() {
         </div>
       </header>
 
+      <ContributionMap initialDays={contributions} />
+
       <section aria-labelledby="projects" className="mt-12">
         <h2 id="projects" className="mb-4 font-semibold">
           Projects
         </h2>
-        <div className="space-y-10">
+        <div className="wide space-y-10 sm:space-y-16">
           {data.projects.slice(0, 3).map((project) => (
             <ProjectCard key={project.name} project={project} />
           ))}
         </div>
       </section>
-
-      <ContributionMap initialDays={contributions} />
 
       <section aria-labelledby="writing" className="mt-14">
         <div className="mb-2 flex items-center justify-between">

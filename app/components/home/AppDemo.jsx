@@ -41,8 +41,8 @@ export default function AppDemo({ name, alt, playing, clock }) {
           key={version}
           src={`/home/${name}-${version}.webp`}
           alt={alt}
-          width={1440}
-          height={900}
+          width={1920}
+          height={1200}
           loading="lazy"
           className={version === "light" ? "dark:hidden" : "hidden dark:block"}
         />

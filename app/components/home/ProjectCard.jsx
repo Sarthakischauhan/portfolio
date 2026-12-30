@@ -11,6 +11,8 @@ const DEMOS = {
   somnia: "Somnia’s dashboard of memories saved by coding agents",
 };
 
+const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** Both versions are in the page, but a hidden lazy image is never downloaded. */
@@ -48,19 +50,34 @@ export default function ProjectCard({ project }) {
   const full = useRef(null);
   const closing = useRef(false);
   const clock = useRef(0);
-  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [paused, setPaused] = useState(true);
+  const [still, setStill] = useState(false);
+  const playing = (hovered || pinned) && !expanded;
 
-  // Play only what is on screen, and nothing on its own if the visitor prefers less motion
+  // Nothing plays until asked, and only one demo plays at a time
   useEffect(() => {
-    setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      threshold: 0.4,
+    if (!playing) return undefined;
+    window.dispatchEvent(new CustomEvent("demo:play", { detail: project.name }));
+    const yieldTo = (event) => event.detail !== project.name && setPinned(false);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setPinned(false);
     });
     observer.observe(card.current);
-    return () => observer.disconnect();
-  }, []);
+    window.addEventListener("demo:play", yieldTo);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("demo:play", yieldTo);
+    };
+  }, [playing, project.name]);
+
+  // A mouse resting on the window is enough; touch and keyboard use Play
+  const hover = (on) => (event) => {
+    if (event.pointerType !== "mouse") return;
+    if (on && prefersStill()) return;
+    setHovered(on);
+  };
 
   const demo = { name: project.name, alt: DEMOS[project.name], clock };
 
@@ -68,7 +85,7 @@ export default function ProjectCard({ project }) {
   const fly = (reverse) => {
     const from = card.current.getBoundingClientRect();
     const to = full.current.getBoundingClientRect();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !to.width) {
+    if (prefersStill() || !to.width) {
       return Promise.resolve();
     }
     const frames = [
@@ -90,6 +107,7 @@ export default function ProjectCard({ project }) {
 
   const open = async () => {
     dialog.current.showModal();
+    setStill(prefersStill() && !pinned);
     setExpanded(true);
     const visible = [...full.current.querySelectorAll("img")].find((img) => img.offsetWidth);
     try {
@@ -117,13 +135,15 @@ export default function ProjectCard({ project }) {
       <button
         type="button"
         onClick={open}
+        onPointerEnter={hover(true)}
+        onPointerLeave={hover(false)}
         aria-label={`Expand the ${project.title} demo`}
-        className="capture relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
+        className="capture relative flex aspect-[4/3] w-full sm:aspect-[16/10] cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
       >
         <Scene name={project.name} />
-        <span ref={card} className="mac-window w-[87%] sm:w-[82%]">
+        <span ref={card} className="mac-window w-[92%] sm:w-[84%]">
           <TitleBar title={project.title} />
-          <AppDemo {...demo} playing={inView && !paused && !expanded} />
+          <AppDemo {...demo} playing={playing} />
         </span>
       </button>
 
@@ -142,11 +162,11 @@ export default function ProjectCard({ project }) {
         </p>
         <button
           type="button"
-          onClick={() => setPaused(!paused)}
-          aria-label={`${paused ? "Play" : "Pause"} the ${project.title} demo`}
+          onClick={() => setPinned(!playing)}
+          aria-label={`${playing ? "Pause" : "Play"} the ${project.title} demo`}
           className="-my-2 py-2 text-ink/65 transition-colors hover:text-ink"
         >
-          {paused ? "Play" : "Pause"}
+          {playing ? "Pause" : "Play"}
         </button>
       </div>
 
@@ -163,7 +183,7 @@ export default function ProjectCard({ project }) {
         <div ref={full} className="mac-window lightbox-frame">
           <TitleBar title={project.title} />
           <div className="lightbox-pan">
-            <AppDemo {...demo} playing={expanded && !paused} />
+            <AppDemo {...demo} playing={expanded && !still} />
           </div>
         </div>
         <button type="button" className="sr-only">
