@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import AppDemo from "./AppDemo";
 
@@ -46,34 +46,66 @@ function TitleBar({ title }) {
 
 export default function ProjectCard({ project }) {
   const scene = useRef(null);
+  const middle = useRef(null);
   const card = useRef(null);
   const dialog = useRef(null);
   const full = useRef(null);
   const closing = useRef(false);
   const clock = useRef(0);
-  const [reached, setReached] = useState(false);
+  const [near, setNear] = useState(false);
+  const [active, setActive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const playing = reached && !paused && !expanded;
+  const playing = active && !paused && !expanded;
 
-  // A demo plays while its card crosses the middle of the screen, so only one can play at a time
   useEffect(() => {
     setPaused(prefersStill());
-    const observer = new IntersectionObserver(([entry]) => setReached(entry.isIntersecting), {
-      rootMargin: "-50% 0px",
+
+    // Load one screen ahead, so the demo is ready on arrival
+    const loading = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
+      rootMargin: "100% 0px",
     });
-    observer.observe(scene.current);
-    return () => observer.disconnect();
-  }, []);
+    // Start once the middle of the card reaches the middle of the screen: the window is in full view
+    const arriving = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setActive(true);
+        window.dispatchEvent(new CustomEvent("demo:active", { detail: project.name }));
+      },
+      { rootMargin: "-49.9% 0px" }
+    );
+    // Keep going until another demo takes over or this one is nearly gone. Next visit starts over
+    const leaving = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio < 0.25) setActive(false);
+        if (!entry.isIntersecting) clock.current = 0;
+      },
+      { threshold: [0, 0.25] }
+    );
+    const yieldTo = (event) => event.detail !== project.name && setActive(false);
+
+    loading.observe(scene.current);
+    arriving.observe(middle.current);
+    leaving.observe(scene.current);
+    window.addEventListener("demo:active", yieldTo);
+    return () => {
+      loading.disconnect();
+      arriving.disconnect();
+      leaving.disconnect();
+      window.removeEventListener("demo:active", yieldTo);
+    };
+  }, [project.name]);
 
   const toggle = () => {
     setPaused(playing);
-    if (!playing && !reached) {
-      scene.current.scrollIntoView({ block: "center", behavior: prefersStill() ? "auto" : "smooth" });
-    }
+    if (playing) return;
+    setActive(true);
+    window.dispatchEvent(new CustomEvent("demo:active", { detail: project.name }));
   };
 
-  const demo = { name: project.name, alt: DEMOS[project.name], clock };
+  const blocked = useCallback(() => setPaused(true), []);
+
+  const demo = { name: project.name, alt: DEMOS[project.name], clock, onBlocked: blocked };
 
   // Grow the full capture out of the card, and shrink it back on close
   const fly = (reverse) => {
@@ -132,10 +164,11 @@ export default function ProjectCard({ project }) {
         aria-label={`Expand the ${project.title} demo`}
         className="capture relative flex aspect-[4/3] w-full sm:aspect-[16/10] cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
       >
+        <span ref={middle} aria-hidden="true" className="absolute inset-x-0 inset-y-[35%]" />
         <Scene name={project.name} />
         <span ref={card} className="mac-window w-[92%] sm:w-[84%]">
           <TitleBar title={project.title} />
-          <AppDemo {...demo} playing={playing} />
+          <AppDemo {...demo} near={near} playing={playing} />
         </span>
       </button>
 

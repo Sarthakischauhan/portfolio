@@ -13,25 +13,29 @@ const readTheme = () => document.documentElement.dataset.theme;
  * A recording of the app over its own first frame. The still shows until the video can
  * play, and stays if it never does. `clock` keeps the position across themes and the lightbox.
  */
-export default function AppDemo({ name, alt, playing, clock }) {
+export default function AppDemo({ name, alt, playing, near = false, clock, onBlocked }) {
   const video = useRef(null);
   const theme = useSyncExternalStore(watchTheme, readTheme, () => null);
   const started = useRef(false);
-  if (playing) started.current = true;
+  if (playing || near) started.current = true;
 
   useEffect(() => {
     const el = video.current;
     if (!el) return;
     if (!playing) {
-      el.pause();
+      if (!el.paused) {
+        clock.current = el.currentTime;
+        el.pause();
+      }
       return;
     }
     // The card and the lightbox take turns, so pick up where the other one stopped
     if (el.readyState && Math.abs(el.currentTime - clock.current) > 0.3) {
       el.currentTime = clock.current;
     }
-    el.play().catch(() => {});
-  }, [playing, theme, clock]);
+    // Low Power Mode refuses to start video by itself, so offer Play instead
+    el.play().catch((error) => error.name === "NotAllowedError" && onBlocked());
+  }, [playing, theme, clock, onBlocked]);
 
   return (
     <span className="app-demo">
@@ -55,11 +59,12 @@ export default function AppDemo({ name, alt, playing, clock }) {
           muted
           loop
           playsInline
+          preload="auto"
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}
           onLoadedMetadata={(event) => {
-            event.currentTarget.currentTime = clock.current;
+            if (clock.current) event.currentTarget.currentTime = clock.current;
           }}
           onTimeUpdate={(event) => {
             if (!event.currentTarget.paused) clock.current = event.currentTarget.currentTime;

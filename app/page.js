@@ -2,18 +2,17 @@ import Link from "next/link";
 import { ArrowUpRight, Code2, Terminal } from "lucide-react";
 import data from "../public/data.json";
 import { publicBlogPosts } from "./lib/publicBlogPosts";
-import { getContributions } from "./lib/contributions";
 import { siteName } from "./lib/site";
 import {
   BlogSymbol,
   Clock,
-  ContributionMap,
   CopyInstall,
   HoverList,
   NameWave,
   ProjectCard,
   StatusDog,
   ThemeToggle,
+  TurnTuner,
 } from "./components";
 
 const posts = [...publicBlogPosts]
@@ -41,8 +40,7 @@ function formatDate(dateStr) {
   });
 }
 
-export default async function Home() {
-  const contributions = await getContributions();
+export default function Home() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-6 pb-12 pt-8 text-[15px] leading-6 sm:pt-20">
@@ -85,7 +83,7 @@ export default async function Home() {
         </div>
       </header>
 
-      <ContributionMap initialDays={contributions} />
+      <TurnTuner />
 
       <section aria-labelledby="projects" className="mt-12">
         <h2 id="projects" className="mb-4 font-semibold">
