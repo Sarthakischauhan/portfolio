@@ -5,4 +5,3 @@ export { default as HoverList } from "./HoverList";
 export { default as NameWave } from "./NameWave";
 export { default as ProjectCard } from "./ProjectCard";
 export { default as StatusDog } from "./StatusDog";
-export { default as TurnTuner } from "./TurnTuner";

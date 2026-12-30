@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 
 const STATUSES = [
-  "Tinkering with voice interfaces",
-  "Shaving the pause before Osmo replies",
-  "Teaching agents what to remember",
-  "Reading more about KV caches",
+  "Tinkering with voice",
+  "Making Osmo reply faster",
+  "Teaching agents to remember",
+  "Reading about KV caches",
 ];
 
 // One character is one pixel: # body, t tail, a and b are the two leg pairs
@@ -47,7 +47,7 @@ export default function StatusDog() {
       type="button"
       onClick={next}
       data-running={running}
-      className="status-dog group -my-1.5 flex min-h-11 items-center gap-2.5 text-left text-ink/65 transition-colors hover:text-ink"
+      className="status-dog group -my-1.5 flex min-h-11 min-w-0 items-center gap-2.5 whitespace-nowrap text-left text-ink/65 transition-colors hover:text-ink"
     >
       <svg viewBox="0 0 19 9" shapeRendering="crispEdges" fill="currentColor" aria-hidden="true" className="dog h-[18px] w-[38px] shrink-0 text-ink">
         <path d={pixels("#")} />

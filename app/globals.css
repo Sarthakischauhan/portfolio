@@ -210,105 +210,13 @@ body {
   opacity: 1;
 }
 
-/* The voice agent tuner plays one short conversation in real time */
-.tuner-bar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  margin-block: auto;
-  border-radius: 99px;
-  animation: tuner-speak 260ms var(--ease-out) backwards;
-}
-.tuner-word {
-  animation: tuner-appear 200ms ease-out backwards;
-}
-.tuner-wait {
-  transform-origin: left;
-  animation: tuner-count linear backwards;
-}
-@keyframes tuner-speak {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes tuner-appear {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes tuner-count {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.tuner-range {
-  display: block;
-  width: 100%;
-  height: 44px;
-  appearance: none;
-  background: none;
-  cursor: grab;
-  touch-action: pan-y;
-}
-.tuner-range:active {
-  cursor: grabbing;
-}
-.tuner-range::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 2px;
-  background: rgb(var(--ink) / 0.18);
-}
-.tuner-range::-moz-range-track {
-  height: 2px;
-  border-radius: 2px;
-  background: rgb(var(--ink) / 0.18);
-}
-.tuner-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -8px;
-  border-radius: 50%;
-  background: rgb(var(--ink));
-  transition: transform 200ms var(--ease-out);
-}
-.tuner-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(var(--ink));
-  transition: transform 200ms var(--ease-out);
-}
-.tuner-range:hover::-webkit-slider-thumb {
-  transform: scale(1.15);
-}
-.tuner-range:hover::-moz-range-thumb {
-  transform: scale(1.15);
-}
-
-.tuner-range:focus-visible {
-  outline: none;
-}
-.tuner-range:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid rgb(var(--ink));
-  outline-offset: 3px;
-}
-.tuner-range:focus-visible::-moz-range-thumb {
-  outline: 2px solid rgb(var(--ink));
-  outline-offset: 3px;
-}
-
 /*
- * Projects break out of the text column on larger screens. The window inside is 84% of
- * this, so it covers half the screen, and the height cap keeps a card in one view.
+ * The home page has one width and one left edge. The app window is 84% of it, so it covers
+ * half the screen, and the height cap keeps a whole project in one view.
  */
 @media (min-width: 640px) {
-  .wide {
-    --wide: min(100vw - 4rem, max(54rem, 60vw), max(36rem, (100vh - 12rem) * 1.6));
-    width: var(--wide);
-    margin-inline: calc((100% - var(--wide)) / 2);
+  .page {
+    width: min(100vw - 4rem, max(54rem, 60vw), max(36rem, (100vh - 12rem) * 1.6));
   }
 }
 
@@ -465,9 +373,6 @@ html:has(.lightbox[open]) {
   .dog *,
   .capture .mac-window,
   .row-highlight,
-  .tuner-bar,
-  .tuner-word,
-  .tuner-wait,
   .nudge,
   .lightbox::backdrop {
     animation: none !important;

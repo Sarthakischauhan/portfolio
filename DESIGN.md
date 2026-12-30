@@ -8,7 +8,7 @@ A quiet page where the work supplies the color. One narrow column, one typeface,
 
 The page should answer three questions fast: who is this, what have they built, how do I reach them. Résumé, email and profiles sit above the first project as plain text links, with no buttons or icons.
 
-The top holds four things only: face, name, one sentence, links. Right under the intro is one thing to try: a voice agent whose patience you can tune. It shows the work instead of describing it. The dog and the clock sign off at the bottom.
+The top holds face, name, two short paragraphs and links. Nothing else goes above the first project. The dog and the clock sign off at the bottom.
 
 ## Color
 
@@ -38,12 +38,12 @@ Every shot is the whole product in a Mac window, floating on a painted landscape
 - Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
-- Text stays in a 576px column. On larger screens the projects break out of it (`.wide`), so each window covers half the screen. Record apps in a small window (about 1120x700) so their text stays readable.
+- The page has one width and one left edge (`.page`). Each window covers about half the screen, and running text stops at 36rem. Record apps in a small window (about 1120x700) so their text stays readable.
 - Keep the scene's detail near the edges. The window covers the middle.
 
 ## Motion
 
-Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings are the exception: each starts once its window is in full view and stops when the next one starts or it leaves, so there is only ever one, with a Pause beside it.
+Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings are the exception: the one showing most of itself plays, so there is only ever one. There are no controls; clicking opens the full window.
 
 | Element | Trigger | What it does |
 | --- | --- | --- |
@@ -52,12 +52,11 @@ Every animation answers something the visitor did, or reports a real change. The
 | Dog | Click | Trots and brings the next status |
 | Theme button | Click | The new theme opens from the button, product shots included |
 | Windows | Hover, click | Lift off the scene; grow out of the card, and shrink back on close |
-| Voice agent tuner | Load, slider, Replay | Plays one short conversation in real time, once. The wait decides whether the agent cuts in |
 | Lists | Hover | One highlight glides between rows |
 | Install command | Click | Copies, and the icon becomes a check |
 
-Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the name is the one exception. All of it is off under `prefers-reduced-motion`, and the recordings wait for Play.
+Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the name is the one exception. All of it is off under `prefers-reduced-motion`, and recordings play only when opened.
 
 ## Content
 
-Recordings show the real apps, with sample data. Each can be paused. Don't invent metrics, quotes or logos.
+Recordings show the real apps, with sample data. Don't invent metrics, quotes or logos.

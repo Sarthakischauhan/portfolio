@@ -13,7 +13,7 @@ const readTheme = () => document.documentElement.dataset.theme;
  * A recording of the app over its own first frame. The still shows until the video can
  * play, and stays if it never does. `clock` keeps the position across themes and the lightbox.
  */
-export default function AppDemo({ name, alt, playing, near = false, clock, onBlocked }) {
+export default function AppDemo({ name, alt, playing, near = false, clock }) {
   const video = useRef(null);
   const theme = useSyncExternalStore(watchTheme, readTheme, () => null);
   const started = useRef(false);
@@ -21,21 +21,25 @@ export default function AppDemo({ name, alt, playing, near = false, clock, onBlo
 
   useEffect(() => {
     const el = video.current;
-    if (!el) return;
+    if (!el) return undefined;
     if (!playing) {
       if (!el.paused) {
         clock.current = el.currentTime;
         el.pause();
       }
-      return;
+      return undefined;
     }
     // The card and the lightbox take turns, so pick up where the other one stopped
     if (el.readyState && Math.abs(el.currentTime - clock.current) > 0.3) {
       el.currentTime = clock.current;
     }
-    // Low Power Mode refuses to start video by itself, so offer Play instead
-    el.play().catch((error) => error.name === "NotAllowedError" && onBlocked());
-  }, [playing, theme, clock, onBlocked]);
+    // Low Power Mode refuses to start video by itself, so try again on the first tap
+    const retry = () => el.play().catch(() => {});
+    el.play().catch((error) => {
+      if (error.name === "NotAllowedError") window.addEventListener("click", retry, { once: true });
+    });
+    return () => window.removeEventListener("click", retry);
+  }, [playing, theme, clock]);
 
   return (
     <span className="app-demo">
