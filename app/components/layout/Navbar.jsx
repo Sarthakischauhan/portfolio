@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
 import { siteName } from "@/app/lib/site";
 
 export default function Navbar() {
@@ -23,13 +24,16 @@ export default function Navbar() {
           />
           {siteName}
         </Link>
-        <Link
-          href="/blog"
-          aria-current={pathname === "/blog" ? "page" : undefined}
-          className="py-1.5 text-ink/65 transition-colors hover:text-ink aria-[current=page]:text-ink"
-        >
-          Writing
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/blog"
+            aria-current={pathname === "/blog" ? "page" : undefined}
+            className="py-1.5 text-ink/65 transition-colors hover:text-ink aria-[current=page]:text-ink"
+          >
+            Writing
+          </Link>
+          <ThemeToggle className="-mr-3" />
+        </div>
       </div>
     </nav>
   );

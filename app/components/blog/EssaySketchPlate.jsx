@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import rough from "roughjs";
 
-const INK = "#1c1c1a";
-const MID = "#73736d";
-const DIM = "#a3a39c";
+const INK = "rgb(var(--ink))";
+const MID = "rgb(var(--ink) / 0.6)";
+const DIM = "rgb(var(--ink) / 0.45)";
 const SEED = 29;
 
 function addText(svg, x, y, text, size = 10, fill = MID, anchor = "middle") {

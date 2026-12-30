@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Code2, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, Github, Linkedin, Mail, Terminal } from "lucide-react";
 import data from "../public/data.json";
 import { publicBlogPosts } from "./lib/publicBlogPosts";
 import { siteName } from "./lib/site";
@@ -11,6 +11,7 @@ import {
   NameWave,
   ProjectCard,
   StatusDog,
+  ThemeToggle,
 } from "./components";
 
 const posts = [...publicBlogPosts]
@@ -19,12 +20,18 @@ const posts = [...publicBlogPosts]
 
 const toolIcons = { "chat-sdk": Code2, "symphony-harness": Terminal };
 
-const links = [
-  { label: "Email", href: "mailto:sarthakchauhann@gmail.com" },
-  { label: "GitHub", href: "https://github.com/Sarthakischauhan" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sarthakchauhan01/" },
-  { label: "X", href: "https://x.com/sarchauhann" },
-  { label: "Résumé", href: "/Resume.pdf" },
+function XLogo(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+const profiles = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/sarthakchauhan01/", Icon: Linkedin },
+  { label: "GitHub", href: "https://github.com/Sarthakischauhan", Icon: Github },
+  { label: "X", href: "https://x.com/sarchauhann", Icon: XLogo },
 ];
 
 const newTab = { target: "_blank", rel: "noopener noreferrer" };
@@ -64,6 +71,7 @@ export default function Home() {
               <Clock />
             </p>
           </div>
+          <ThemeToggle className="-mr-3" />
         </div>
 
         <p className="mb-3 mt-7 max-w-[30rem] text-ink/75">
@@ -75,6 +83,37 @@ export default function Home() {
           . I also build open-source tools for developers and write about how AI works.
         </p>
         <StatusDog />
+
+        <div className="mt-6 flex items-center gap-2">
+          <a
+            href="/Resume.pdf"
+            {...newTab}
+            className="inline-flex h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper transition hover:bg-ink/85 active:scale-[0.97]"
+          >
+            Résumé
+          </a>
+          <a
+            href="mailto:sarthakchauhann@gmail.com"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-ink/15 px-5 font-semibold transition hover:border-ink/40 active:scale-[0.97]"
+          >
+            <Mail aria-hidden="true" className="h-4 w-4" />
+            Email
+          </a>
+          <div className="ml-auto flex sm:ml-2">
+            {profiles.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                {...newTab}
+                aria-label={label}
+                title={label}
+                className="grid h-11 w-9 place-items-center text-ink/65 transition-colors hover:text-ink sm:w-11"
+              >
+                <Icon aria-hidden="true" className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
+        </div>
       </header>
 
       <section aria-labelledby="projects" className="mt-12">
@@ -82,8 +121,8 @@ export default function Home() {
           Projects
         </h2>
         <div className="space-y-10">
-          {data.projects.slice(0, 3).map((project, i) => (
-            <ProjectCard key={project.name} project={project} eager={i < 2} />
+          {data.projects.slice(0, 3).map((project) => (
+            <ProjectCard key={project.name} project={project} />
           ))}
         </div>
       </section>
@@ -140,22 +179,6 @@ export default function Home() {
         </HoverList>
       </section>
 
-      <footer className="mt-12">
-        <ul className="flex flex-wrap gap-x-7">
-          {links.map(({ label, href }) => (
-            <li key={label}>
-              <a
-                href={href}
-                {...(href.startsWith("mailto:") ? {} : newTab)}
-                className="group/link inline-flex min-h-11 items-center gap-1"
-              >
-                {label}
-                <ArrowUpRight aria-hidden="true" className="nudge h-3.5 w-3.5 text-ink/50" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </footer>
     </main>
   );
 }

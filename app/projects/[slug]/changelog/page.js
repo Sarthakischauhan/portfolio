@@ -95,7 +95,7 @@ export default async function ChangelogPage({ params }) {
               </div>
               <h2 id={`${tag}-title`} className="mt-4 font-medium text-ink">{title}</h2>
               {body && (
-                <div className="prose prose-sm mt-2 max-w-none break-words text-xs leading-relaxed tracking-wide prose-headings:font-medium prose-a:underline-offset-4 prose-pre:overflow-x-auto prose-li:my-0 prose-li:pl-1 [&_li+li]:mt-2 [&_li>p:first-child]:mt-0 [&_li>p:last-child]:mb-0">
+                <div className="prose prose-sm dark:prose-invert mt-2 max-w-none break-words text-xs leading-relaxed tracking-wide prose-headings:font-medium prose-a:underline-offset-4 prose-pre:overflow-x-auto prose-li:my-0 prose-li:pl-1 [&_li+li]:mt-2 [&_li>p:first-child]:mt-0 [&_li>p:last-child]:mb-0">
                   <Markdown
                     remarkPlugins={[remarkGfm]}
                     skipHtml

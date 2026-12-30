@@ -76,8 +76,15 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fdfdfb",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fdfdfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0b" },
+  ],
 };
+
+// Runs before first paint, so a saved or system dark theme never flashes light
+const themeScript = `try{var t=localStorage.getItem("theme")}catch(e){}
+document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -108,6 +115,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${ibmPlexMono.variable} ${schibstedGrotesk.variable} antialiased`}>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
