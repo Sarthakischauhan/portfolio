@@ -8,6 +8,8 @@ A quiet page where the work supplies the color. One narrow column, one typeface,
 
 The page should answer three questions fast: who is this, what have they built, how do I reach them. Résumé, email and profiles sit above the first project as plain text links, with no buttons or icons.
 
+The top holds four things only: face, name, one sentence, links. Work history is plain text. The dog and the clock sign off at the bottom.
+
 ## Color
 
 | Token | Light | Dark | Use |

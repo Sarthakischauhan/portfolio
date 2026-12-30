@@ -29,6 +29,13 @@ const profiles = [
 const contactLink =
   "inline-flex min-h-11 min-w-6 items-center underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-ink";
 
+const work = [
+  { role: "Software Engineer, Digital Products", company: "Tesla", years: "2026 – Now" },
+  { role: "Intern, Design System", company: "Tesla", years: "2025" },
+  { role: "Intern, Insurance", company: "Tesla", years: "2024" },
+  { role: "BS Computer Science", company: "San José State", years: "2025" },
+];
+
 const newTab = { target: "_blank", rel: "noopener noreferrer" };
 
 function formatDate(dateStr) {
@@ -39,47 +46,27 @@ function formatDate(dateStr) {
   });
 }
 
-function TeslaMark() {
-  return (
-    <svg viewBox="0 0 24 24" fill="#e31937" aria-hidden="true" className="mr-1 inline-block h-[0.95em] w-[0.95em] align-[-0.1em]">
-      <path d="M12 5.4 14.6 4c3.1.1 5.6.6 8 1.7-.7 1-2 1.5-2 1.5-.4-1.3-2.5-1.7-5.3-1.7L12 23 8.7 5.5C5.9 5.5 3.8 5.9 3.4 7.2c0 0-1.3-.5-2-1.5C3.8 4.6 6.3 4.1 9.4 4L12 5.4ZM12 2.9c3.3 0 7 .5 10.8 2.1.5-.9.6-1.3.6-1.3C19.3 2 15.4 1.5 12 1.5S4.7 2 .6 3.7c0 0 .2.5.6 1.3C5 3.4 8.7 2.9 12 2.9Z" />
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-xl px-6 pb-16 pt-10 text-[15px] leading-6 sm:pt-20">
+    <main className="mx-auto w-full max-w-xl px-6 pb-12 pt-8 text-[15px] leading-6 sm:pt-20">
       <header>
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/D.png" alt="" width={44} height={44} className="h-11 w-11 rounded-full" />
-          <div className="min-w-0 flex-1">
-            <h1 className="font-semibold">
-              <NameWave>{siteName}</NameWave>
-            </h1>
-            <p className="text-ink/65">Software Engineer</p>
-          </div>
-          <div className="shrink-0 text-right">
-            <p>Bay Area, CA</p>
-            <p className="text-ink/65">
-              <Clock />
-            </p>
-          </div>
+          <img src="/D.png" alt="" width={32} height={32} className="h-8 w-8 rounded-full" />
+          <h1 className="flex-1 font-semibold">
+            <NameWave>{siteName}</NameWave>
+          </h1>
           <ThemeToggle className="-mr-3" />
         </div>
 
-        <p className="mb-3 mt-7 max-w-[30rem] text-ink/75">
-          I build voice AI agents at{" "}
-          <a href="https://www.tesla.com" {...newTab} className="ink-link whitespace-nowrap font-semibold text-ink">
-            <TeslaMark />
+        <p className="mt-5 max-w-[30rem] text-ink/75">
+          Software engineer building voice AI agents at{" "}
+          <a href="https://www.tesla.com" {...newTab} className="ink-link text-ink">
             Tesla
-          </a>
-          . I also build open-source tools for developers and write about how AI works.
+          </a>{" "}
+          and open-source tools for developers.
         </p>
-        <StatusDog />
-
-        <div className="mt-3 flex flex-wrap gap-x-5">
+        <div className="mt-2 flex flex-wrap gap-x-5">
           <a
             href="/Resume.pdf"
             {...newTab}
@@ -110,6 +97,22 @@ export default function Home() {
             <ProjectCard key={project.name} project={project} />
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="work" className="mt-14">
+        <h2 id="work" className="mb-3 font-semibold">
+          Work
+        </h2>
+        <ul className="space-y-3 sm:space-y-2">
+          {work.map(({ role, company, years }) => (
+            <li key={role} className="flex gap-4">
+              <span className="min-w-0 flex-1">
+                {company} <span className="block text-ink/65 sm:ml-2 sm:inline">{role}</span>
+              </span>
+              <span className="shrink-0 tabular-nums text-ink/65">{years}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="writing" className="mt-14">
@@ -164,6 +167,13 @@ export default function Home() {
         </HoverList>
       </section>
 
+
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-6">
+        <StatusDog />
+        <p className="py-2 text-ink/65">
+          Bay Area, <Clock />
+        </p>
+      </footer>
     </main>
   );
 }
