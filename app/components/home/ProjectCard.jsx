@@ -45,38 +45,32 @@ function TitleBar({ title }) {
 }
 
 export default function ProjectCard({ project }) {
+  const scene = useRef(null);
   const card = useRef(null);
   const dialog = useRef(null);
   const full = useRef(null);
   const closing = useRef(false);
   const clock = useRef(0);
-  const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  const [reached, setReached] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [still, setStill] = useState(false);
-  const playing = (hovered || pinned) && !expanded;
+  const playing = reached && !paused && !expanded;
 
-  // Nothing plays until asked, and only one demo plays at a time
+  // A demo plays while its card crosses the middle of the screen, so only one can play at a time
   useEffect(() => {
-    if (!playing) return undefined;
-    window.dispatchEvent(new CustomEvent("demo:play", { detail: project.name }));
-    const yieldTo = (event) => event.detail !== project.name && setPinned(false);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setPinned(false);
+    setPaused(prefersStill());
+    const observer = new IntersectionObserver(([entry]) => setReached(entry.isIntersecting), {
+      rootMargin: "-50% 0px",
     });
-    observer.observe(card.current);
-    window.addEventListener("demo:play", yieldTo);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("demo:play", yieldTo);
-    };
-  }, [playing, project.name]);
+    observer.observe(scene.current);
+    return () => observer.disconnect();
+  }, []);
 
-  // A mouse resting on the window is enough; touch and keyboard use Play
-  const hover = (on) => (event) => {
-    if (event.pointerType !== "mouse") return;
-    if (on && prefersStill()) return;
-    setHovered(on);
+  const toggle = () => {
+    setPaused(playing);
+    if (!playing && !reached) {
+      scene.current.scrollIntoView({ block: "center", behavior: prefersStill() ? "auto" : "smooth" });
+    }
   };
 
   const demo = { name: project.name, alt: DEMOS[project.name], clock };
@@ -107,7 +101,6 @@ export default function ProjectCard({ project }) {
 
   const open = async () => {
     dialog.current.showModal();
-    setStill(prefersStill() && !pinned);
     setExpanded(true);
     const visible = [...full.current.querySelectorAll("img")].find((img) => img.offsetWidth);
     try {
@@ -134,9 +127,8 @@ export default function ProjectCard({ project }) {
     <article>
       <button
         type="button"
+        ref={scene}
         onClick={open}
-        onPointerEnter={hover(true)}
-        onPointerLeave={hover(false)}
         aria-label={`Expand the ${project.title} demo`}
         className="capture relative flex aspect-[4/3] w-full sm:aspect-[16/10] cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
       >
@@ -162,7 +154,7 @@ export default function ProjectCard({ project }) {
         </p>
         <button
           type="button"
-          onClick={() => setPinned(!playing)}
+          onClick={toggle}
           aria-label={`${playing ? "Pause" : "Play"} the ${project.title} demo`}
           className="-my-2 py-2 text-ink/65 transition-colors hover:text-ink"
         >
@@ -183,7 +175,7 @@ export default function ProjectCard({ project }) {
         <div ref={full} className="mac-window lightbox-frame">
           <TitleBar title={project.title} />
           <div className="lightbox-pan">
-            <AppDemo {...demo} playing={expanded && !still} />
+            <AppDemo {...demo} playing={expanded && !paused} />
           </div>
         </div>
         <button type="button" className="sr-only">

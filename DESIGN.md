@@ -8,7 +8,7 @@ A quiet page where the work supplies the color. One narrow column, one typeface,
 
 The page should answer three questions fast: who is this, what have they built, how do I reach them. Résumé, email and profiles sit above the first project as plain text links, with no buttons or icons.
 
-The top holds four things only: face, name, one sentence, links. The contribution map uses the page ink at five strengths, so it belongs to both themes. It sits right under the intro. The dog and the clock sign off at the bottom.
+The top holds four things only: face, name, one sentence, links. The contribution map covers six months and uses the page ink at five strengths, so it belongs to both themes. It sits right under the intro. The dog and the clock sign off at the bottom.
 
 ## Color
 
@@ -43,7 +43,7 @@ Every shot is the whole product in a Mac window, floating on a painted landscape
 
 ## Motion
 
-Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings follow the same rule: they wait for the mouse to rest on the window, or for Play, and one plays at a time.
+Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings are the exception: each plays while its card crosses the middle of the screen, so there is only ever one, with a Pause beside it.
 
 | Element | Trigger | What it does |
 | --- | --- | --- |
@@ -60,4 +60,4 @@ Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the na
 
 ## Content
 
-Recordings show the real apps, with sample data. They never start on their own. Don't invent metrics, quotes or logos.
+Recordings show the real apps, with sample data. Each can be paused. Don't invent metrics, quotes or logos.

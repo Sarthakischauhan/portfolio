@@ -5,14 +5,22 @@ import { CONTRIBUTIONS_URL } from "../../lib/contributions";
 
 // One ink, five strengths. The ink itself changes with the theme.
 const STRENGTH = [0.07, 0.28, 0.5, 0.74, 1];
+const WEEKS = 26;
 const CELL = 10;
 const GAP = 2;
+
+// The last six months, starting on a Sunday so every column is a whole week
+const recent = (days) => {
+  if (!days.length) return days;
+  const today = new Date(`${days[days.length - 1].date}T00:00:00Z`).getUTCDay();
+  return days.slice(-(WEEKS * 7 - 6 + today));
+};
 
 const utc = (date, options) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
 
 export default function ContributionMap({ initialDays }) {
-  const [days, setDays] = useState(initialDays);
+  const [days, setDays] = useState(() => recent(initialDays));
   const [active, setActive] = useState(null);
 
   // The build could not reach the service, so ask once from the browser
@@ -21,7 +29,7 @@ export default function ContributionMap({ initialDays }) {
     const request = new AbortController();
     fetch(CONTRIBUTIONS_URL, { signal: request.signal })
       .then((response) => (response.ok ? response.json() : { contributions: [] }))
-      .then((data) => setDays(data.contributions ?? []))
+      .then((data) => setDays(recent(data.contributions ?? [])))
       .catch(() => {});
     return () => request.abort();
   }, [initialDays]);
@@ -64,7 +72,7 @@ export default function ContributionMap({ initialDays }) {
         <p className="text-ink/65">
           {day
             ? `${day.count.toLocaleString("en-US")} on ${utc(day.date, { month: "short", day: "numeric" })}`
-            : `${total.toLocaleString("en-US")} in the last year`}
+            : `${total.toLocaleString("en-US")} in the last 6 months`}
         </p>
       </div>
       <svg
