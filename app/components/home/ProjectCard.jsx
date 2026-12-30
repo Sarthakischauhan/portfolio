@@ -7,33 +7,30 @@ import { ArrowUpRight } from "lucide-react";
 const CAPTURES = {
   osmo: {
     alt: "An Osmo conversation about what slows down a spoken reply",
-    light: [2880, 1800],
-    dark: [2880, 1800],
+    size: { light: [2880, 1800], dark: [2880, 1800] },
   },
   symphony: {
     alt: "Symphony running in a terminal, with its command menu open",
-    light: [2560, 1570],
-    dark: [2560, 1570],
+    size: { light: [2560, 1570], dark: [2560, 1570] },
   },
   somnia: {
     alt: "Somnia’s list of memories saved by coding agents",
-    light: [1280, 800],
-    dark: [960, 540],
+    size: { light: [1280, 800], dark: [960, 540] },
   },
 };
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** Both versions are in the page, but a hidden lazy image is never downloaded. */
-function Themed({ name, crop = false, className = "" }) {
+function Themed({ src, alt, size, className = "" }) {
   return ["light", "dark"].map((theme) => {
-    const [width, height] = crop ? [1200, 675] : CAPTURES[name][theme];
+    const [width, height] = size[theme];
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         key={theme}
-        src={`/home/${name}-${theme}${crop ? "-crop" : ""}.webp`}
-        alt={CAPTURES[name].alt}
+        src={`${src}-${theme}.webp`}
+        alt={alt}
         width={width}
         height={height}
         loading="lazy"
@@ -41,6 +38,21 @@ function Themed({ name, crop = false, className = "" }) {
       />
     );
   });
+}
+
+const SCENE = { light: [1200, 750], dark: [1200, 750] };
+
+function TitleBar({ title }) {
+  return (
+    <span className="mac-bar" aria-hidden="true">
+      <span className="mac-lights">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span>{title}</span>
+    </span>
+  );
 }
 
 export default function ProjectCard({ project }) {
@@ -60,10 +72,8 @@ export default function ProjectCard({ project }) {
       {
         transformOrigin: "0 0",
         transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`,
-        opacity: 0,
       },
-      { opacity: 1, offset: 0.5 },
-      { transformOrigin: "0 0", transform: "none", opacity: 1 },
+      { transformOrigin: "0 0", transform: "none" },
     ];
     return full.current
       .animate(frames, {
@@ -77,7 +87,7 @@ export default function ProjectCard({ project }) {
 
   const open = async () => {
     dialog.current.showModal();
-    const visible = [...full.current.children].find((img) => img.offsetWidth);
+    const visible = [...full.current.querySelectorAll("img")].find((img) => img.offsetWidth);
     try {
       await visible?.decode();
     } catch {
@@ -100,13 +110,21 @@ export default function ProjectCard({ project }) {
   return (
     <article>
       <button
-        ref={card}
         type="button"
         onClick={open}
         aria-label={`Expand the ${project.title} screenshot`}
-        className="capture block w-full cursor-zoom-in overflow-hidden rounded-lg border border-ink/10"
+        className="capture relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
       >
-        <Themed name={project.name} crop className="h-auto w-full" />
+        <Themed
+          src={`/home/scenes/${project.name}`}
+          alt=""
+          size={SCENE}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <span ref={card} className="mac-window w-[87%] sm:w-[82%]">
+          <TitleBar title={project.title} />
+          <Themed src={`/home/${project.name}`} {...CAPTURES[project.name]} className="h-auto w-full" />
+        </span>
       </button>
 
       <p className="mt-3 flex flex-wrap items-center gap-x-3">
@@ -132,8 +150,11 @@ export default function ProjectCard({ project }) {
         }}
         onClick={close}
       >
-        <div ref={full} className="lightbox-frame">
-          <Themed name={project.name} />
+        <div ref={full} className="mac-window lightbox-frame">
+          <TitleBar title={project.title} />
+          <div className="lightbox-pan">
+            <Themed src={`/home/${project.name}`} {...CAPTURES[project.name]} />
+          </div>
         </div>
         <button type="button" className="sr-only">
           Close

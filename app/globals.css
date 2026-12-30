@@ -210,16 +210,82 @@ body {
   opacity: 1;
 }
 
-.capture {
-  transition:
-    border-color 200ms,
-    transform 300ms var(--ease-out);
+/* A Mac window, drawn once and used in the card and the lightbox */
+.mac-window {
+  --mac-bar: 246 246 245;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(var(--mac-bar));
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.22),
+    0 2px 6px rgb(0 0 0 / 0.12),
+    0 22px 44px -10px rgb(0 0 0 / 0.42);
 }
-.capture:hover {
-  border-color: rgb(var(--ink) / 0.3);
+[data-theme="dark"] .mac-window {
+  --mac-bar: 32 32 31;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.8),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.2),
+    0 22px 44px -10px rgb(0 0 0 / 0.7);
 }
-.capture:active {
-  transform: scale(0.99);
+.mac-bar {
+  position: relative;
+  display: flex;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: rgb(var(--ink) / 0.65);
+}
+.mac-lights {
+  position: absolute;
+  left: 9px;
+  display: flex;
+  gap: 6px;
+}
+.mac-lights i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.mac-lights i:nth-child(2) {
+  background: #febc2e;
+}
+.mac-lights i:nth-child(3) {
+  background: #28c840;
+}
+@media (max-width: 640px) {
+  .capture .mac-window {
+    border-radius: 7px;
+  }
+  .capture .mac-bar {
+    height: 18px;
+    font-size: 9px;
+  }
+  .capture .mac-lights {
+    left: 7px;
+    gap: 4px;
+  }
+  .capture .mac-lights i {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* The window lifts off the scene when pointed at, and settles when pressed */
+.capture .mac-window {
+  transition: transform 420ms var(--ease-out);
+}
+.capture:hover .mac-window {
+  transform: translateY(-4px);
+}
+.capture:active .mac-window {
+  transform: scale(0.985);
 }
 
 .lightbox {
@@ -230,24 +296,19 @@ body {
   overflow: visible;
   cursor: zoom-out;
 }
-.lightbox-frame {
-  overflow: hidden;
-  border: 1px solid rgb(var(--ink) / 0.12);
-  border-radius: 10px;
-}
 .lightbox img {
   width: auto;
   height: auto;
   max-width: min(1200px, calc(100vw - 32px));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - 72px);
 }
 /* On a phone the whole window would shrink past reading, so fill the height and pan */
 @media (max-width: 640px) {
   .lightbox-frame {
-    width: 100vw;
+    width: calc(100vw - 16px);
+  }
+  .lightbox-pan {
     overflow-x: auto;
-    border-inline: 0;
-    border-radius: 0;
   }
   .lightbox img {
     height: 62dvh;
@@ -281,7 +342,7 @@ html:has(.lightbox[open]) {
   .swap-in,
   .dog,
   .dog *,
-  .capture,
+  .capture .mac-window,
   .row-highlight,
   .nudge,
   .lightbox::backdrop {

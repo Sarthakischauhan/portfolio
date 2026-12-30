@@ -4,7 +4,7 @@ The source of truth for how the site looks and moves. Tokens live in `app/global
 
 ## Direction
 
-A quiet page where the work supplies the color. One narrow column, one typeface, two type weights. No scenery, frames or decoration around the product shots. References: Benji Taylor (interactions that reward curiosity), Lee Robinson (plain text, no ornament), Vercel's design team (small, precise state changes).
+A quiet page where the work supplies the color. One narrow column, one typeface, two type weights. References: Benji Taylor (interactions that reward curiosity), Lee Robinson (plain text, no ornament), Vercel's design team (small, precise state changes).
 
 The page should answer three questions fast: who is this, what have they built, how do I reach them. The résumé and email buttons sit above the first project.
 
@@ -30,7 +30,12 @@ Home is one size (15/24). Hierarchy comes from weight (400 and 600) and ink opac
 
 ## Product shots
 
-Take captures from each project's own site; never mock up a product. Each needs a light and a dark version in `public/home`, plus a 16:9 `-crop` tight enough to read in the column. Symphony is always shown as the TUI.
+Every shot is the whole product in a Mac window, floating on a painted landscape. Each project owns a place: Osmo a mountain lake, Somnia a sea of clouds, Symphony a desert. Light theme is day and dark theme is night, for the scene and the product together.
+
+- Captures come from each project's own site; never mock up a product. Symphony is always the TUI.
+- Captures live in `public/home/<name>-{light,dark}.webp`, scenes in `public/home/scenes/` at 1200x750.
+- The window is CSS (`.mac-window`), so captures should not include their own title bar.
+- Keep the scene's detail near the edges. The window covers the middle.
 
 ## Motion
 
@@ -42,7 +47,7 @@ Every animation answers something the visitor did, or reports a real change. Not
 | Clock | The minute changes | Only the changed digits roll |
 | Dog | Click | Trots and brings the next status |
 | Theme button | Click | The new theme opens from the button, product shots included |
-| Captures | Click | Grow out of the card, and shrink back on close |
+| Windows | Hover, click | Lift off the scene; grow out of the card, and shrink back on close |
 | Lists | Hover | One highlight glides between rows |
 | Install command | Click | Copies, and the icon becomes a check |
 
