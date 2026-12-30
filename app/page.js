@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ArrowUpRight, Code2, Terminal } from "lucide-react";
 import data from "../public/data.json";
 import { publicBlogPosts } from "./lib/publicBlogPosts";
+import { getContributions } from "./lib/contributions";
 import { siteName } from "./lib/site";
 import {
   BlogSymbol,
   Clock,
+  ContributionMap,
   CopyInstall,
   HoverList,
   NameWave,
@@ -29,13 +31,6 @@ const profiles = [
 const contactLink =
   "inline-flex min-h-11 min-w-6 items-center underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-ink";
 
-const work = [
-  { role: "Software Engineer, Digital Products", company: "Tesla", years: "2026 – Now" },
-  { role: "Intern, Design System", company: "Tesla", years: "2025" },
-  { role: "Intern, Insurance", company: "Tesla", years: "2024" },
-  { role: "BS Computer Science", company: "San José State", years: "2025" },
-];
-
 const newTab = { target: "_blank", rel: "noopener noreferrer" };
 
 function formatDate(dateStr) {
@@ -46,7 +41,9 @@ function formatDate(dateStr) {
   });
 }
 
-export default function Home() {
+export default async function Home() {
+  const contributions = await getContributions();
+
   return (
     <main className="mx-auto w-full max-w-xl px-6 pb-12 pt-8 text-[15px] leading-6 sm:pt-20">
       <header>
@@ -99,21 +96,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="work" className="mt-14">
-        <h2 id="work" className="mb-3 font-semibold">
-          Work
-        </h2>
-        <ul className="space-y-3 sm:space-y-2">
-          {work.map(({ role, company, years }) => (
-            <li key={role} className="flex gap-4">
-              <span className="min-w-0 flex-1">
-                {company} <span className="block text-ink/65 sm:ml-2 sm:inline">{role}</span>
-              </span>
-              <span className="shrink-0 tabular-nums text-ink/65">{years}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ContributionMap initialDays={contributions} />
 
       <section aria-labelledby="writing" className="mt-14">
         <div className="mb-2 flex items-center justify-between">
@@ -166,7 +149,6 @@ export default function Home() {
           })}
         </HoverList>
       </section>
-
 
       <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-6">
         <StatusDog />

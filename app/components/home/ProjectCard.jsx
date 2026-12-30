@@ -1,46 +1,33 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import AppDemo from "./AppDemo";
 
-// Captures come from each project's own site. Every one has a light and a dark version.
-const CAPTURES = {
-  osmo: {
-    alt: "An Osmo conversation about what slows down a spoken reply",
-    size: { light: [2880, 1800], dark: [2880, 1800] },
-  },
-  symphony: {
-    alt: "Symphony running in a terminal, with its command menu open",
-    size: { light: [2560, 1570], dark: [2560, 1570] },
-  },
-  somnia: {
-    alt: "Somnia’s list of memories saved by coding agents",
-    size: { light: [1280, 800], dark: [960, 540] },
-  },
+// Recordings of each app running, with a light and a dark version of the same length
+const DEMOS = {
+  osmo: "Osmo answering a question about what slows down a spoken reply",
+  symphony: "Symphony working on a task in the terminal",
+  somnia: "Somnia’s dashboard of memories saved by coding agents",
 };
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** Both versions are in the page, but a hidden lazy image is never downloaded. */
-function Themed({ src, alt, size, className = "" }) {
-  return ["light", "dark"].map((theme) => {
-    const [width, height] = size[theme];
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        key={theme}
-        src={`${src}-${theme}.webp`}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        className={`${theme === "light" ? "dark:hidden" : "hidden dark:block"} ${className}`}
-      />
-    );
-  });
+function Scene({ name }) {
+  return ["light", "dark"].map((theme) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={theme}
+      src={`/home/scenes/${name}-${theme}.webp`}
+      alt=""
+      width={1200}
+      height={750}
+      loading="lazy"
+      className={`absolute inset-0 h-full w-full object-cover ${theme === "light" ? "dark:hidden" : "hidden dark:block"}`}
+    />
+  ));
 }
-
-const SCENE = { light: [1200, 750], dark: [1200, 750] };
 
 function TitleBar({ title }) {
   return (
@@ -60,6 +47,22 @@ export default function ProjectCard({ project }) {
   const dialog = useRef(null);
   const full = useRef(null);
   const closing = useRef(false);
+  const clock = useRef(0);
+  const [inView, setInView] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [paused, setPaused] = useState(true);
+
+  // Play only what is on screen, and nothing on its own if the visitor prefers less motion
+  useEffect(() => {
+    setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.4,
+    });
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const demo = { name: project.name, alt: DEMOS[project.name], clock };
 
   // Grow the full capture out of the card, and shrink it back on close
   const fly = (reverse) => {
@@ -87,6 +90,7 @@ export default function ProjectCard({ project }) {
 
   const open = async () => {
     dialog.current.showModal();
+    setExpanded(true);
     const visible = [...full.current.querySelectorAll("img")].find((img) => img.offsetWidth);
     try {
       await visible?.decode();
@@ -102,6 +106,7 @@ export default function ProjectCard({ project }) {
     dialog.current.dataset.closing = "true";
     await fly(true);
     dialog.current.close();
+    setExpanded(false);
     delete dialog.current.dataset.closing;
     full.current.getAnimations().forEach((a) => a.cancel());
     closing.current = false;
@@ -112,22 +117,18 @@ export default function ProjectCard({ project }) {
       <button
         type="button"
         onClick={open}
-        aria-label={`Expand the ${project.title} screenshot`}
+        aria-label={`Expand the ${project.title} demo`}
         className="capture relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
       >
-        <Themed
-          src={`/home/scenes/${project.name}`}
-          alt=""
-          size={SCENE}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        <Scene name={project.name} />
         <span ref={card} className="mac-window w-[87%] sm:w-[82%]">
           <TitleBar title={project.title} />
-          <Themed src={`/home/${project.name}`} {...CAPTURES[project.name]} className="h-auto w-full" />
+          <AppDemo {...demo} playing={inView && !paused && !expanded} />
         </span>
       </button>
 
-      <p className="mt-3 flex flex-wrap items-center gap-x-3">
+      <div className="mt-3 flex items-start gap-3">
+        <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5">
         <a
           href={project.href}
           target="_blank"
@@ -138,11 +139,20 @@ export default function ProjectCard({ project }) {
           <ArrowUpRight aria-hidden="true" className="nudge h-3.5 w-3.5 text-ink/50" />
         </a>
         <span className="text-ink/65">{project.tagline}</span>
-      </p>
+        </p>
+        <button
+          type="button"
+          onClick={() => setPaused(!paused)}
+          aria-label={`${paused ? "Play" : "Pause"} the ${project.title} demo`}
+          className="-my-2 py-2 text-ink/65 transition-colors hover:text-ink"
+        >
+          {paused ? "Play" : "Pause"}
+        </button>
+      </div>
 
       <dialog
         ref={dialog}
-        aria-label={`${project.title} screenshot`}
+        aria-label={`${project.title} demo`}
         className="lightbox"
         onCancel={(e) => {
           e.preventDefault();
@@ -153,7 +163,7 @@ export default function ProjectCard({ project }) {
         <div ref={full} className="mac-window lightbox-frame">
           <TitleBar title={project.title} />
           <div className="lightbox-pan">
-            <Themed src={`/home/${project.name}`} {...CAPTURES[project.name]} />
+            <AppDemo {...demo} playing={expanded && !paused} />
           </div>
         </div>
         <button type="button" className="sr-only">

@@ -288,6 +288,22 @@ body {
   transform: scale(0.985);
 }
 
+/* The recording sits exactly over its own first frame */
+.app-demo {
+  position: relative;
+  display: block;
+}
+.app-demo img {
+  width: 100%;
+  height: auto;
+}
+.app-demo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .lightbox {
   max-width: none;
   max-height: none;
@@ -295,6 +311,9 @@ body {
   background: none;
   overflow: visible;
   cursor: zoom-out;
+}
+.lightbox .app-demo {
+  width: fit-content;
 }
 .lightbox img {
   width: auto;

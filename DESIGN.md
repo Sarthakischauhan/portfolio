@@ -8,7 +8,7 @@ A quiet page where the work supplies the color. One narrow column, one typeface,
 
 The page should answer three questions fast: who is this, what have they built, how do I reach them. Résumé, email and profiles sit above the first project as plain text links, with no buttons or icons.
 
-The top holds four things only: face, name, one sentence, links. Work history is plain text. The dog and the clock sign off at the bottom.
+The top holds four things only: face, name, one sentence, links. The contribution map uses the page ink at five strengths, so it belongs to both themes. The dog and the clock sign off at the bottom.
 
 ## Color
 
@@ -35,13 +35,14 @@ Home is one size (15/24). Hierarchy comes from weight (400 and 600) and ink opac
 Every shot is the whole product in a Mac window, floating on a painted landscape. Each project owns a place: Osmo a mountain lake, Somnia a sea of clouds, Symphony a desert. Light theme is day and dark theme is night, for the scene and the product together.
 
 - Captures come from each project's own site; never mock up a product. Symphony is always the TUI.
-- Captures live in `public/home/<name>-{light,dark}.webp`, scenes in `public/home/scenes/` at 1200x750.
+- Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1440x900, and its first frame as `.webp`. Both themes must have the same timing.
+- Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
 - Keep the scene's detail near the edges. The window covers the middle.
 
 ## Motion
 
-Every animation answers something the visitor did, or reports a real change. Nothing loops at rest and nothing animates on scroll.
+Every animation answers something the visitor did, or reports a real change. The interface never loops at rest or animates on scroll. The app recordings are the exception: they loop while on screen, with a Pause beside each.
 
 | Element | Trigger | What it does |
 | --- | --- | --- |
@@ -50,11 +51,12 @@ Every animation answers something the visitor did, or reports a real change. Not
 | Dog | Click | Trots and brings the next status |
 | Theme button | Click | The new theme opens from the button, product shots included |
 | Windows | Hover, click | Lift off the scene; grow out of the card, and shrink back on close |
+| Contribution map | Hover, tap | Outlines the day and the total becomes that day's count |
 | Lists | Hover | One highlight glides between rows |
 | Install command | Click | Copies, and the icon becomes a check |
 
-Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the name is the one exception. All of it is off under `prefers-reduced-motion`.
+Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the name is the one exception. All of it is off under `prefers-reduced-motion`, and the recordings wait for Play.
 
 ## Content
 
-Captures are real product screenshots. Don't invent metrics, quotes or logos.
+Recordings show the real apps, with sample data. They play only on screen, and each can be paused. Don't invent metrics, quotes or logos.
