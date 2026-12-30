@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Code2, Github, Linkedin, Mail, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, Terminal } from "lucide-react";
 import data from "../public/data.json";
 import { publicBlogPosts } from "./lib/publicBlogPosts";
 import { siteName } from "./lib/site";
@@ -20,19 +20,14 @@ const posts = [...publicBlogPosts]
 
 const toolIcons = { "chat-sdk": Code2, "symphony-harness": Terminal };
 
-function XLogo(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
 const profiles = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sarthakchauhan01/", Icon: Linkedin },
-  { label: "GitHub", href: "https://github.com/Sarthakischauhan", Icon: Github },
-  { label: "X", href: "https://x.com/sarchauhann", Icon: XLogo },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/sarthakchauhan01/" },
+  { label: "GitHub", href: "https://github.com/Sarthakischauhan" },
+  { label: "X", href: "https://x.com/sarchauhann" },
 ];
+
+const contactLink =
+  "inline-flex min-h-11 min-w-6 items-center underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-ink";
 
 const newTab = { target: "_blank", rel: "noopener noreferrer" };
 
@@ -84,35 +79,25 @@ export default function Home() {
         </p>
         <StatusDog />
 
-        <div className="mt-6 flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap gap-x-5">
           <a
             href="/Resume.pdf"
             {...newTab}
-            className="inline-flex h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper transition hover:bg-ink/85 active:scale-[0.97]"
+            className={contactLink}
           >
             Résumé
           </a>
           <a
             href="mailto:sarthakchauhann@gmail.com"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-ink/15 px-5 font-semibold transition hover:border-ink/40 active:scale-[0.97]"
+            className={contactLink}
           >
-            <Mail aria-hidden="true" className="h-4 w-4" />
             Email
           </a>
-          <div className="ml-auto flex sm:ml-2">
-            {profiles.map(({ label, href, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                {...newTab}
-                aria-label={label}
-                title={label}
-                className="grid h-11 w-9 place-items-center text-ink/65 transition-colors hover:text-ink sm:w-11"
-              >
-                <Icon aria-hidden="true" className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
+          {profiles.map(({ label, href }) => (
+            <a key={label} href={href} {...newTab} className={contactLink}>
+              {label}
+            </a>
+          ))}
         </div>
       </header>
 

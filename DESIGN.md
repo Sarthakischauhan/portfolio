@@ -6,7 +6,7 @@ The source of truth for how the site looks and moves. Tokens live in `app/global
 
 A quiet page where the work supplies the color. One narrow column, one typeface, two type weights. References: Benji Taylor (interactions that reward curiosity), Lee Robinson (plain text, no ornament), Vercel's design team (small, precise state changes).
 
-The page should answer three questions fast: who is this, what have they built, how do I reach them. The résumé and email buttons sit above the first project.
+The page should answer three questions fast: who is this, what have they built, how do I reach them. Résumé, email and profiles sit above the first project as plain text links, with no buttons or icons.
 
 ## Color
 
