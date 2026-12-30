@@ -15,7 +15,7 @@ import {
 
 const posts = [...publicBlogPosts]
   .sort((a, b) => new Date(b.date_posted) - new Date(a.date_posted))
-  .slice(0, 4);
+  .slice(0, 3);
 
 const toolIcons = { "chat-sdk": Code2, "symphony-harness": Terminal };
 

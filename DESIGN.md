@@ -47,7 +47,7 @@ Three components own the spacing. Don't set page margins anywhere else.
 
 | Component | Owns |
 | --- | --- |
-| `Navbar` | The one navigation, on every page: face, name, Writing (except on the writing page), theme |
+| `Navbar` | The one navigation, on every page: face, name, theme, and a Writing link on posts and project pages |
 | `PageContainer` | Column width, side gutters (24px), the gap under the navigation, the bottom of the page |
 | `Section` | A heading, 16px to its content, and the gap above: 80px, or 64px on phones |
 

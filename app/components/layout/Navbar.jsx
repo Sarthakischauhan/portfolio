@@ -29,8 +29,8 @@ export default function Navbar() {
         </Name>
       </Link>
       <div className="flex items-center gap-2">
-        {/* The writing page doesn't link to itself */}
-        {pathname !== "/blog" && (
+        {/* Home already lists the writing, and the writing page doesn't link to itself */}
+        {!home && pathname !== "/blog" && (
           <Link
             href="/blog"
             className="inline-flex min-h-11 items-center text-ink/65 transition-colors hover:text-ink"
