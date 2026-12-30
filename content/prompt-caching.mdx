@@ -9,7 +9,7 @@ import CacheSketch from "../app/components/blog/CacheSketch";
   <p className="tag">9 min read</p>
 </BlogHeader>
 
-<div className="mt-6 sm:mt-8 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-white/40 [&_h2]:scroll-mt-20">
+<div className="mt-6 sm:mt-8 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-ink/40 [&_h2]:scroll-mt-20">
 
 Every request to an LLM API carries the whole conversation: tools, system prompt, and every earlier turn. Most of that text is identical to what you sent a moment ago. An agent with 20,000 tokens of tools and instructions resends all of them on every turn, and the model reads them again from scratch each time. **Prompt caching** lets the provider keep the work it already did on that repeated start, so you pay less for it and the first token shows up sooner.
 

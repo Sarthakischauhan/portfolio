@@ -16,21 +16,23 @@ module.exports = {
       margin: {
         "70%": "70%",
       },
+      // Semantic pair, defined in globals.css. Use white/black only inside a dark .plate.
+      colors: {
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        paper: "rgb(var(--paper) / <alpha-value>)",
+      },
       fontFamily: {
         mono: ["var(--font-ibm-mono)", "monospace"],
-        geist: ["var(--font-geist-sans)", "sans"]
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       textColor: {
         danger: "#e3342f",
         hyperlink: "#C175FF",
-        nav: "#C175FF",
         info: "#007FFF",
-        inlinecode: "#d2a8ff",
       },
       borderColor: {
         quote: "#C175FF",
         info: "#007FFF",
-        imgborder: "#272727",
       },
       keyframes: {
         blur: {

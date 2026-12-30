@@ -3,47 +3,42 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 237, 237, 237;
-  --background-start-rgb: 0, 0, 0;
-  --background-end-rgb: 0, 0, 0;
-  --background-start-hex: #000000;
+  --paper: 253 253 251;
+  --ink: 20 20 19;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  background-color: #000000;
-  color-scheme: dark;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.16) #000000;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background-color: rgb(var(--paper));
+  color-scheme: light;
 }
 
 body {
-  color: #ededed;
-  background-color: #000000;
-  font-family: var(--font-geist-sans), sans-serif;
+  color: rgb(var(--ink));
+  background-color: rgb(var(--paper));
+  font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: rgb(var(--ink) / 0.12);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@layer base {
+  /* Diagrams and code keep their dark ground on the light page. */
+  .plate {
+    color: rgb(255 255 255 / 0.8);
+    color-scheme: dark;
+  }
+  .plate :focus-visible {
+    outline-color: #fff;
+  }
 }
 
 @layer utilities {
@@ -57,10 +52,6 @@ body {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
-
-.home-tesla-link {
-  cursor: url("/logos/tesla-mark.svg") 12 12, pointer;
 }
 
 @keyframes page-enter {
@@ -104,5 +95,210 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cs-pulse {
     animation: none;
+  }
+}
+
+/* ---------- Home: micro-interactions. Each one answers an action. ---------- */
+
+.nudge {
+  transition: transform 200ms var(--ease-out);
+}
+.group\/link:hover .nudge {
+  transform: translate(2px, -2px);
+}
+
+.ink-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 280ms var(--ease-out);
+}
+.ink-link:hover {
+  background-size: 100% 1px;
+}
+
+@keyframes name-wave {
+  40% {
+    font-weight: 900;
+  }
+}
+.name-wave:hover .name-wave-letter {
+  animation: name-wave 520ms ease-in-out calc(var(--i) * 28ms);
+}
+
+@keyframes clock-digit {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+.clock-digit {
+  animation: clock-digit 360ms var(--ease-out);
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateX(-6px);
+  }
+}
+.swap-in {
+  animation: swap-in 320ms var(--ease-out);
+}
+
+/* The dog wags on hover and trots when it fetches the next status */
+@keyframes dog-step {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes dog-wag {
+  50% {
+    transform: translateX(1px);
+  }
+}
+@keyframes dog-trot {
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+.dog {
+  overflow: visible;
+}
+.status-dog:hover .dog-tail {
+  animation: dog-wag 240ms steps(1) infinite;
+}
+.status-dog[data-running="true"] .dog {
+  animation: dog-trot 320ms steps(4) 2;
+}
+.status-dog[data-running="true"] .dog-legs-a {
+  animation: dog-step 160ms steps(1) infinite;
+}
+.status-dog[data-running="true"] .dog-legs-b {
+  animation: dog-step 160ms steps(1) -80ms infinite;
+}
+
+.row-highlight {
+  position: absolute;
+  inset-inline: -12px;
+  top: 0;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.045);
+  opacity: 0;
+  transition:
+    transform 260ms var(--ease-out),
+    height 260ms var(--ease-out),
+    opacity 150ms;
+}
+.row-highlight[data-on="true"] {
+  opacity: 1;
+}
+
+/* One image pixel is two CSS pixels at every card size, so the dither stays even */
+.backdrop {
+  background-position: 50% 60%;
+  background-size: 576px 384px;
+  image-rendering: pixelated;
+}
+.backdrop img {
+  image-rendering: auto;
+}
+.capture img {
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.55);
+  transition: transform 420ms var(--ease-out);
+}
+.capture:hover img {
+  transform: translateY(-5px);
+}
+.capture:active img {
+  transform: translateY(-2px) scale(0.99);
+}
+
+.osmo-orb {
+  background: radial-gradient(circle at 60% 62%, #e4e6ff 0, #a9abf3 28%, #5a54cf 62%, #3d35ab 100%);
+  transition: transform 300ms var(--ease-out);
+}
+.osmo-orb:hover {
+  transform: scale(1.05);
+}
+.osmo-orb:active {
+  transform: scale(0.95);
+}
+@keyframes osmo-breathe {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.osmo[data-phase="listening"] .osmo-orb,
+.osmo[data-phase="speaking"] .osmo-orb {
+  animation: osmo-breathe 900ms ease-in-out infinite;
+}
+.osmo-bar {
+  width: 1.5px;
+  border-radius: 1px;
+  background: #5a54cf;
+  transform: scaleY(0.14);
+  transition: transform 300ms var(--ease-out);
+}
+@keyframes osmo-bar {
+  50% {
+    transform: scaleY(1);
+  }
+}
+.osmo[data-phase="listening"] .osmo-bar,
+.osmo[data-phase="speaking"] .osmo-bar {
+  animation: osmo-bar 700ms ease-in-out calc(var(--d) * -1) infinite;
+}
+
+.lightbox {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: none;
+  overflow: visible;
+  cursor: zoom-out;
+}
+.lightbox img {
+  width: auto;
+  height: auto;
+  max-width: min(1200px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  border-radius: 10px;
+}
+.lightbox::backdrop {
+  background: rgb(253 253 251 / 0.92);
+  animation: lightbox-fade 240ms ease-out;
+}
+.lightbox[data-closing]::backdrop {
+  opacity: 0;
+  transition: opacity 240ms;
+}
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-wave-letter,
+  .clock-digit,
+  .swap-in,
+  .dog,
+  .dog *,
+  .osmo-orb,
+  .osmo-bar,
+  .capture img,
+  .row-highlight,
+  .nudge,
+  .lightbox::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }

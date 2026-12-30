@@ -97,7 +97,7 @@ export default function CredentialBoundary({ caption, interval = 2800 }) {
 
   return (
     <figure className="not-prose my-7 space-y-3" ref={ref}>
-      <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5">
+      <div className="rounded-[3px] plate border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] uppercase tracking-wider text-white/45">
             Credential boundary
@@ -179,7 +179,7 @@ export default function CredentialBoundary({ caption, interval = 2800 }) {
         </div>
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">
           {caption}
         </figcaption>
       )}

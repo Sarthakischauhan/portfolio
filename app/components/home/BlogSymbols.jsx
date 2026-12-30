@@ -19,9 +19,9 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
           <line x1="24" y1="8" x2="24" y2="15" strokeOpacity="0.45" />
           <line x1="37.8" y1="32" x2="31.8" y2="28.5" strokeOpacity="0.45" />
           <line x1="10.2" y1="32" x2="16.2" y2="28.5" strokeOpacity="0.45" />
-          <circle cx="24" cy="8" r="2.6" fill="#000" stroke="currentColor" />
-          <circle cx="37.8" cy="32" r="2.6" fill="#000" stroke="currentColor" />
-          <circle cx="10.2" cy="32" r="2.6" fill="#000" stroke="currentColor" />
+          <circle cx="24" cy="8" r="2.6" fill="rgb(var(--paper))" stroke="currentColor" />
+          <circle cx="37.8" cy="32" r="2.6" fill="rgb(var(--paper))" stroke="currentColor" />
+          <circle cx="10.2" cy="32" r="2.6" fill="rgb(var(--paper))" stroke="currentColor" />
         </svg>
       );
     case "prompt-caching":
@@ -60,7 +60,7 @@ export function BlogSymbol({ slug, className = "h-11 w-11 shrink-0" }) {
         >
           <path d="M9 15V9h6M39 15V9h-6M9 33v6h6M39 33v6h-6" strokeOpacity="0.42" />
           <rect x="14" y="15" width="16" height="11" rx="1.2" strokeOpacity="0.45" />
-          <rect x="18" y="21" width="16" height="12" rx="1.2" fill="#000" stroke="currentColor" />
+          <rect x="18" y="21" width="16" height="12" rx="1.2" fill="rgb(var(--paper))" stroke="currentColor" />
           <line x1="22" y1="25.5" x2="30" y2="25.5" strokeOpacity="0.65" />
           <line x1="22" y1="29" x2="27" y2="29" strokeOpacity="0.4" />
           <circle cx="35" cy="14" r="1.4" fill="currentColor" stroke="none" />

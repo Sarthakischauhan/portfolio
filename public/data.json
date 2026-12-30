@@ -2,18 +2,24 @@
   "projects": [
     {
       "name": "osmo",
+      "title": "Osmo",
+      "tagline": "Voice-first workspace",
       "href": "https://osmo.sarchauhan.dev",
       "github": "https://github.com/Sarthakischauhan/osmo",
       "desc": "A voice-first workspace you run yourself. Talk to the orb, hand research and browser work to a background agent, and keep notes, calendar, and automations in one place."
     },
     {
       "name": "somnia",
+      "title": "Somnia",
+      "tagline": "Memory for coding agents",
       "href": "https://somnia.sarchauhan.dev",
       "desc": "Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint.",
       "github": "https://github.com/Sarthakischauhan/somnia"
     },
     {
       "name": "symphony",
+      "title": "Symphony",
+      "tagline": "Open-source coding agent",
       "href": "https://symphony.sarchauhan.dev",
       "pypi": "https://pypi.org/project/symphony-code/",
       "github": "https://github.com/Sarthakischauhan/symphony",
@@ -28,11 +34,13 @@
       "github": "https://github.com/Sarthakischauhan/chat-sdk",
       "desc": "Embeddable React chat with streaming, interactive tool widgets, a typed protocol, and AI SDK support. The UI behind Symphony Web and Osmo.",
       "title": "Chat SDK",
+      "tagline": "React chat components",
       "install": "npm i @sarchauhan/chat"
     },
     {
       "name": "symphony-harness",
       "title": "Symphony Harness",
+      "tagline": "Python agent runtime",
       "href": "https://symphony.sarchauhan.dev/docs/",
       "pypi": "https://pypi.org/project/symphony-harness/",
       "github": "https://github.com/Sarthakischauhan/symphony",

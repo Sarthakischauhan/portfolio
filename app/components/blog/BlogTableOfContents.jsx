@@ -137,7 +137,7 @@ export default function BlogTableOfContents({ containerId = "blog-article" }) {
     };
   }, [items]);
 
-  // Measure active link position so the single white indicator glides smoothly
+  // Measure active link position so the single indicator glides smoothly
   useLayoutEffect(() => {
     const updateIndicator = () => {
       const link = linkRefs.current.get(activeId);
@@ -173,16 +173,16 @@ export default function BlogTableOfContents({ containerId = "blog-article" }) {
   return (
     <aside
       aria-label="Jump to"
-      className="not-prose pointer-events-auto hidden min-[1100px]:block absolute inset-y-0 right-full mr-12 w-52 font-geist"
+      className="not-prose pointer-events-auto hidden min-[1100px]:block absolute inset-y-0 right-full mr-12 w-52 font-sans"
     >
       <nav className="sticky top-20 max-h-[calc(100dvh-7rem)] overflow-y-auto no-scrollbar">
-        <p className="mb-3 text-[11px] font-medium text-white/35">
+        <p className="mb-3 text-[11px] font-medium text-ink/65">
           Jump to
         </p>
-        <div className="relative border-l border-white/[0.08]">
+        <div className="relative border-l border-ink/[0.08]">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -left-px top-0 w-[1.5px] rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.35)] motion-reduce:transition-none"
+            className="pointer-events-none absolute -left-px top-0 w-[1.5px] rounded-full bg-ink motion-reduce:transition-none"
             style={{
               transform: `translate3d(0, ${indicator.top}px, 0)`,
               height: `${indicator.height}px`,
@@ -208,8 +208,8 @@ export default function BlogTableOfContents({ containerId = "blog-article" }) {
                       item.level > 0 ? "pl-5" : "pl-3"
                     } ${
                       isActive
-                        ? "font-medium text-white"
-                        : "text-white/40 hover:text-white/80"
+                        ? "font-medium text-ink"
+                        : "text-ink/65 hover:text-ink/80"
                     }`}
                   >
                     {item.label}

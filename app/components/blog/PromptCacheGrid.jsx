@@ -149,7 +149,7 @@ export default function PromptCacheGrid({ caption, interval = 2900 }) {
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frameRef}>
-      <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5 sm:text-xs">
+      <div className="rounded-[3px] plate border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5 sm:text-xs">
         {/* Top live counter + subtle in-place stage selector (mirrors ContextGrid) */}
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
           <div className="flex flex-wrap items-baseline gap-x-2">
@@ -311,7 +311,7 @@ export default function PromptCacheGrid({ caption, interval = 2900 }) {
         </p>
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">
           {caption}
         </figcaption>
       )}

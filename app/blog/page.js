@@ -73,11 +73,11 @@ export default function BlogListing() {
   }, [hoveredSlug, filteredPosts]);
 
   return (
-    <main className="min-h-[calc(100dvh-56px)] bg-black font-geist text-white">
+    <main className="min-h-[calc(100dvh-56px)] bg-paper font-sans text-ink">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-9 px-8 pb-24 pt-10 sm:px-6">
         {/* Header */}
         <header>
-          <h1 className="text-2xl font-medium text-white">Writing</h1>
+          <h1 className="text-2xl font-medium text-ink">Writing</h1>
         </header>
 
         {/* Interactive Excalidraw schematic plate — updates live as you hover any post */}
@@ -100,15 +100,15 @@ export default function BlogListing() {
                 onClick={() => setSelectedTag(tag)}
                 className={`relative pb-1 text-xs transition-colors ${
                   active
-                    ? "font-medium text-white"
-                    : "text-white/40 hover:text-white/80"
+                    ? "font-medium text-ink"
+                    : "text-ink/65 hover:text-ink/80"
                 }`}
               >
                 {tag}
                 {active ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-white/85"
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-ink/85"
                   />
                 ) : null}
               </button>
@@ -119,11 +119,11 @@ export default function BlogListing() {
         {/* Year-grouped archive */}
         {groupedByYear.length === 0 ? (
           <div className="py-12 text-center">
-            <p className="text-sm text-white/45">No matching posts.</p>
+            <p className="text-sm text-ink/65">No matching posts.</p>
             <button
               type="button"
               onClick={() => setSelectedTag("All")}
-              className="mt-3 text-xs text-white/75 underline underline-offset-4 transition-colors hover:text-white"
+              className="mt-3 text-xs text-ink/75 underline underline-offset-4 transition-colors hover:text-ink"
             >
               Reset filter
             </button>
@@ -132,10 +132,10 @@ export default function BlogListing() {
           <div className="space-y-8">
             {groupedByYear.map(([year, yearPosts]) => (
               <section key={year} aria-label={`Posts from ${year}`} className="space-y-2">
-                <h2 className="text-xs font-medium tabular-nums text-white/35">
+                <h2 className="text-xs font-medium tabular-nums text-ink/65">
                   {year}
                 </h2>
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-ink/[0.06]">
                   {yearPosts.map((post) => {
                     const readTime = getReadTime(post.tags);
                     const topics = getTopicTags(post.tags);
@@ -145,14 +145,14 @@ export default function BlogListing() {
                           href={`/blog/${post.slug}`}
                           onMouseEnter={() => setHoveredSlug(post.slug)}
                           onFocus={() => setHoveredSlug(post.slug)}
-                          className="group -mx-2.5 flex items-center gap-4 rounded-md px-2.5 py-4 transition-colors hover:bg-white/[0.035]"
+                          className="group -mx-2.5 flex items-center gap-4 rounded-md px-2.5 py-4 transition-colors hover:bg-ink/[0.035]"
                         >
                           <BlogSymbol
                             slug={post.slug}
-                            className="h-8 w-8 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                            className="h-8 w-8 shrink-0 text-ink/65 transition-colors group-hover:text-ink"
                           />
                           <div className="min-w-0 flex-1 space-y-1">
-                            <div className="flex items-center justify-between gap-2 text-xs text-white/40">
+                            <div className="flex items-center justify-between gap-2 text-xs text-ink/65">
                               <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
                                 <span>{formatMonthDay(post.date_posted)}</span>
                                 {readTime ? (
@@ -164,18 +164,18 @@ export default function BlogListing() {
                                 {topics.length > 0 ? (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="text-white/35">
+                                    <span className="text-ink/65">
                                       {topics.join(", ")}
                                     </span>
                                   </>
                                 ) : null}
                               </div>
-                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                             </div>
-                            <div className="text-sm font-medium leading-snug text-white/90 transition-colors group-hover:text-white">
+                            <div className="text-sm font-medium leading-snug text-ink/90 transition-colors group-hover:text-ink">
                               {post.title}
                             </div>
-                            <p className="text-xs leading-relaxed text-white/45">
+                            <p className="text-xs leading-relaxed text-ink/65">
                               {post.desc}
                             </p>
                           </div>

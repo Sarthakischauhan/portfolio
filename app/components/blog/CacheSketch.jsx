@@ -771,7 +771,7 @@ export default function CacheSketch({ scene, caption }) {
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frame}>
-      <div className="overflow-hidden rounded-[3px] border border-white/10 bg-[#0d0d0d] px-3 py-3 sm:py-4">
+      <div className="overflow-hidden rounded-[3px] plate border border-white/10 bg-[#0d0d0d] px-3 py-3 sm:py-4">
         <div className="mb-2 flex items-center justify-between gap-3 px-1">
           <p className="text-[13px] tracking-wide text-[#cda059]" style={{ fontFamily: "Kalam, cursive" }}>
             {shown.kicker}
@@ -819,7 +819,7 @@ export default function CacheSketch({ scene, caption }) {
         </p>
       </div>
       {caption ? (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">{caption}</figcaption>
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">{caption}</figcaption>
       ) : null}
     </figure>
   );

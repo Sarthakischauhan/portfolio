@@ -192,7 +192,7 @@ export default function SubagentBranches({ caption, interval = 1900 }) {
           setPlaying(false);
           setIndex((i) => (i + 1) % STEPS.length);
         }}
-        className="relative cursor-pointer overflow-hidden rounded-[3px] border border-white/10 bg-[#0d0d0d]"
+        className="relative cursor-pointer overflow-hidden rounded-[3px] plate border border-white/10 bg-[#0d0d0d]"
       >
         <canvas
           ref={canvasRef}
@@ -307,7 +307,7 @@ export default function SubagentBranches({ caption, interval = 1900 }) {
         </svg>
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">
           {caption}
         </figcaption>
       )}

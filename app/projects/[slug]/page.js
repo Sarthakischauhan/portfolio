@@ -39,9 +39,9 @@ export async function generateMetadata({ params }) {
 }
 
 const NotFound = () => (
-  <div className="space-y-3 text-center font-geist">
-    <h1 className="text-2xl font-semibold text-white">404 - Not Found</h1>
-    <p className="text-sm text-white/70 sm:text-base">
+  <div className="space-y-3 text-center font-sans">
+    <h1 className="text-2xl font-semibold text-ink">404 - Not Found</h1>
+    <p className="text-sm text-ink/70 sm:text-base">
       The requested project page could not be found.
     </p>
     <div className="mt-4 flex justify-center">
@@ -67,7 +67,7 @@ const ProjectPage = async ({ params }) => {
     : null;
 
   return (
-    <PageContainer className="flex flex-col gap-8 mt-10 mb-10 pt-8 text-body font-geist text-white/80">
+    <PageContainer className="flex flex-col gap-8 mt-10 mb-10 pt-8 text-body font-sans text-ink/80">
       {Project ? <Project /> : <NotFound />}
     </PageContainer>
   );

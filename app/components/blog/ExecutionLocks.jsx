@@ -130,7 +130,7 @@ export default function ExecutionLocks({ caption, interval = 3200 }) {
 
   return (
     <figure className="not-prose my-7 space-y-3" ref={ref}>
-      <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5">
+      <div className="rounded-[3px] plate border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5">
         {/* Clickable layer tabs with custom SVG icons */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="Execution enforcement layers">
           {LAYERS.map((item, i) => {
@@ -167,7 +167,7 @@ export default function ExecutionLocks({ caption, interval = 3200 }) {
 
         {/* Selected layer details + live check outcomes */}
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-[2px] border border-white/10 bg-white/[0.02] p-3">
+          <div className="rounded-[2px] plate border border-white/10 bg-[#0d0d0d] p-3">
             <div className="text-[9.5px] uppercase tracking-wider text-white/40">Enforced rules</div>
             <ul className="mt-2 space-y-1 text-[10.5px] text-white/75">
               {active.rules.map((rule) => (
@@ -178,7 +178,7 @@ export default function ExecutionLocks({ caption, interval = 3200 }) {
             </ul>
           </div>
 
-          <div className="rounded-[2px] border border-white/10 bg-white/[0.02] p-3">
+          <div className="rounded-[2px] plate border border-white/10 bg-[#0d0d0d] p-3">
             <div className="text-[9.5px] uppercase tracking-wider text-white/40">What happens at runtime</div>
             <ul className="mt-2 space-y-1.5 text-[10.5px]">
               {active.tests.map((test) => (
@@ -201,7 +201,7 @@ export default function ExecutionLocks({ caption, interval = 3200 }) {
         </p>
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">
           {caption}
         </figcaption>
       )}

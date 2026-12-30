@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import rough from "roughjs";
 
-const INK = "#e5e5e5";
-const MID = "#949494";
-const DIM = "#525252";
+const INK = "#1c1c1a";
+const MID = "#73736d";
+const DIM = "#a3a39c";
 const SEED = 29;
 
 function addText(svg, x, y, text, size = 10, fill = MID, anchor = "middle") {
@@ -17,7 +17,7 @@ function addText(svg, x, y, text, size = 10, fill = MID, anchor = "middle") {
   el.setAttribute("fill", fill);
   el.setAttribute("font-size", String(size));
   el.setAttribute("text-anchor", anchor);
-  el.setAttribute("font-family", "var(--font-geist-sans), sans-serif");
+  el.setAttribute("font-family", "var(--font-sans-sans), sans-serif");
   el.textContent = text;
   svg.appendChild(el);
 }
@@ -435,13 +435,13 @@ export default function EssaySketchPlate({ post }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group block rounded-md border border-white/[0.08] bg-white/[0.015] p-5 transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.025]"
+      className="group block rounded-md border border-ink/[0.08] bg-ink/[0.015] p-5 transition-colors duration-200 hover:border-ink/20 hover:bg-ink/[0.025]"
     >
-      <div className="flex items-center justify-between gap-3 pb-3 text-xs text-white/40">
-        <span className="truncate text-white/75 transition-colors group-hover:text-white">
+      <div className="flex items-center justify-between gap-3 pb-3 text-xs text-ink/65">
+        <span className="truncate text-ink/75 transition-colors group-hover:text-ink">
           {post.title}
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-white/45 transition-colors group-hover:text-white">
+        <span className="inline-flex shrink-0 items-center gap-1 text-ink/65 transition-colors group-hover:text-ink">
           <span>Read</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>

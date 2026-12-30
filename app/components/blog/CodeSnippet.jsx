@@ -26,7 +26,7 @@ const CodeSnippet = ({children}) => {
     .trim()
 
   return (
-    <div className="relative w-full max-w-[50rem] overflow-x-auto my-4 border-[1.5px] border-imgborder rounded-[3px]">
+    <div className="relative w-full max-w-[50rem] overflow-x-auto my-4 plate border border-white/10 bg-[#0d0d0d] rounded-[3px]">
       <CopyButton text={cleanedCode} />
       <pre className="rounded-s px-4 my-1">
         <code className="text-[13px] font-semibold font-mono whitespace-pre-wrap break-words text-white">

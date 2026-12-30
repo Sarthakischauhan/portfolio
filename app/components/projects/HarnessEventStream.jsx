@@ -21,7 +21,7 @@ const toneClass = {
 export default function HarnessEventStream() {
   return (
     <figure className="min-w-0 space-y-3">
-      <div className="overflow-hidden rounded-lg border border-white/10 bg-white/[0.02]">
+      <div className="overflow-hidden rounded-lg plate border border-white/10 bg-[#0d0d0d]">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/45">
           <span>harness.run(&quot;Summarize README.md&quot;)</span>
           <span aria-hidden="true">sink</span>
@@ -36,7 +36,7 @@ export default function HarnessEventStream() {
           ))}
         </ol>
       </div>
-      <figcaption className="text-[11px] leading-relaxed tracking-wide text-white/45">An example run, as a subscriber sees it. Every event also carries the run and session ids, a sequence number, and a timestamp.</figcaption>
+      <figcaption className="text-[11px] leading-relaxed tracking-wide text-ink/60">An example run, as a subscriber sees it. Every event also carries the run and session ids, a sequence number, and a timestamp.</figcaption>
     </figure>
   );
 }

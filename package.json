@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "6.0.1",
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/kalam": "^5.3.0",
     "@mdx-js/loader": "^3.1.1",
@@ -17,7 +18,6 @@
     "@sarchauhan/chat": "0.0.2",
     "@sarchauhan/code-markdown": "^0.0.2",
     "@types/mdx": "^2.0.13",
-    "geist": "^1.7.0",
     "lucide-react": "^0.447.0",
     "next": "^16.5.0",
     "react": "^18",

@@ -36,9 +36,9 @@ export async function generateMetadata({ params }) {
 }
 
 const NotFound = () => (
-  <div className="space-y-3 text-center font-geist">
-    <h1 className="text-2xl font-semibold text-white">404 - Not Found</h1>
-    <p className="text-sm text-white/70 sm:text-base">
+  <div className="space-y-3 text-center font-sans">
+    <h1 className="text-2xl font-semibold text-ink">404 - Not Found</h1>
+    <p className="text-sm text-ink/70 sm:text-base">
       The requested blog post could not be found.
     </p>
     <div className="mt-4 flex justify-center">
@@ -68,7 +68,7 @@ const BlogPost = async ({ params }) => {
 
   return (
     <>
-      <PageContainer className="prose-invert prose-sm flex flex-col gap-8 pb-20 pt-7 text-body font-geist text-white/80 prose-h2:text-xl prose-h2:font-medium prose-h2:tracking-tight prose-h2:text-white/95 sm:pb-24 sm:pt-14">
+      <PageContainer className="prose-sm flex flex-col gap-8 pb-20 pt-7 text-body font-sans text-ink/80 prose-h2:text-xl prose-h2:font-medium prose-h2:tracking-tight prose-h2:text-ink/95 sm:pb-24 sm:pt-14">
         <div className="relative">
           {Blog ? <BlogTableOfContents key={slug} containerId="blog-article" /> : null}
           <article id="blog-article">{Blog ? <Blog /> : <NotFound />}</article>

@@ -1,137 +1,51 @@
-# Portfolio Design System
+# Portfolio design
 
-This `DESIGN.md` file defines the visual language and design tokens for the portfolio. It serves as the source of truth for both human developers and AI coding agents to ensure a cohesive, highly performant UI.
+The source of truth for how the site looks and moves. Tokens live in `app/globals.css` and `tailwind.config.js`.
 
-## Brand & Vibe
-The portfolio reflects a precise, modern, and highly technical engineering background, drawing on experience building robust design systems and complex full-stack workflows in Go, Python, and TypeScript. 
+## Direction
 
-The aesthetic features a deep monochromatic base—utilizing varying shades of black and dark gray—paired with desaturated, "dusty" accent colors. This muted approach ensures excellent code readability and a sophisticated UI while efficiently showcasing architectural decisions, RAG pipelines, and vector database integrations without visual clutter.
+A quiet, light page where the work supplies the color. One narrow column, one typeface, two type weights. References: Benji Taylor (interactions that reward curiosity), Lee Robinson (plain text, no ornament), Vercel's design team (small, precise state changes).
 
-## Colors
-The core UI palette relies entirely on contrast (brightness and darkness of grays) to maintain a minimal aesthetic. The muted accents are reserved exclusively for code syntax, tags, and subtle interactive states.
+The page should answer three questions fast: who is this, what have they built, what do they think about.
 
-```yaml
-colors:
-  # Monochromatic Base
-  background: "#000000"
-  surface: "#171717"
-  overlay: "#262626"
-  foreground: "#EDEDED"
-  subtext: "#A3A3A3"
-  comment: "#737373"
-  border: "#525252"
-  
-  # Muted Accents
-  accent-rose: "#db6767"
-  accent-indigo: "#6374d0"
-  accent-sage: "#799e7c"
-  accent-mustard: "#cda059"
-  accent-teal: "#5a9a95"
-  accent-terracotta: "#d08a61"
-  accent-dustyblue: "#8ca0cc"
-```
+## Color
 
-## Typography
-The typography system uses Geist Sans for UI elements and IBM Plex Mono for code snippets and engineering metrics. Inter is also available for exceptions.
+| Token | Value | Use |
+| --- | --- | --- |
+| `paper` | `#fdfdfb` | Page ground |
+| `ink` | `#141413` | Text. Secondary text is `ink/65`, never lighter |
+| `ink/8` | | Hairlines |
 
-```yaml
-typography:
-  headline-display: "700 48px/1.2 'Geist Sans', sans-serif"
-  headline-lg: "600 32px/1.3 'Geist Sans', sans-serif"
-  headline-md: "600 24px/1.4 'Geist Sans', sans-serif"
-  body-lg: "400 18px/1.6 'Geist Sans', sans-serif"
-  body-md: "400 16px/1.5 'Geist Sans', sans-serif"
-  body-sm: "400 14px/1.5 'Geist Sans', sans-serif"
-  code-md: "400 14px/1.5 'IBM Plex Mono', monospace"
-```
+There is no accent color. Color comes from the project cards.
 
-## Spacing & Grid
-The application relies on a strict 4px/8px baseline rhythm to ensure predictable vertical scaling and horizontal alignment across all breakpoints.
+Diagrams, code and the Chat SDK stage keep a dark ground. Give their container the `plate` class. `text-white` and `border-white` belong inside a plate only.
 
-```yaml
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "32px"
-  2xl: "64px"
-```
+## Type
 
-## Shapes
-Interactive components utilize subtle border radii. We avoid completely sharp corners to keep the UI modern, but keep the radii relatively tight (`8px`) to maintain a structured, engineering-focused layout.
+**Schibsted Grotesk**, variable, self-hosted. Its capital I has serifs, so "AI" never reads as "Al", and this site says "AI" a lot. IBM Plex Mono is for code.
 
-```yaml
-rounded:
-  none: "0px"
-  sm: "4px"
-  md: "8px"
-  lg: "12px"
-  full: "9999px"
-```
+Home is one size (15/24). Hierarchy comes from weight (400 and 600) and ink opacity, not size.
 
-## Component Tokens
-Composite tokens for standard UI elements. They rely on the monochromatic base with subtle border treatments for separation.
+## Pixels
 
-```yaml
-components:
-  button-primary:
-    backgroundColor: "{colors.foreground}"
-    textColor: "{colors.background}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.md}"
-    padding: "{spacing.md}"
-  
-  button-secondary:
-    backgroundColor: "transparent"
-    textColor: "{colors.foreground}"
-    border: "1px solid {colors.border}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.md}"
-    padding: "{spacing.md}"
-  
-  project-card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
-    border: "1px solid {colors.border}"
-    
-  tech-badge:
-    backgroundColor: "{colors.overlay}"
-    textColor: "{colors.foreground}"
-    typography: "{typography.body-sm}"
-    rounded: "{rounded.full}"
-    padding: "{spacing.xs} {spacing.sm}"
-```
+The dog and the project backdrops share one pixel grid: one image pixel is two CSS pixels. Backdrops are drawn by `scripts/generate-backdrops.py`; don't scale them with `background-size: cover`, which makes the dither uneven.
 
-## Code Block Theme Map
-This defines the syntax highlighting rules mapped directly to our muted palette.
+## Motion
 
-```ts
-import type { CodeTheme } from "../types";
+Every animation answers something the visitor did, or reports a real change. Nothing loops at rest and nothing animates on scroll.
 
-export const portfolioMutedTheme: CodeTheme = {
-  name: "portfolio-muted",
-  shikiTheme: "github-dark",
-  colors: {
-    background: "#0A0A0A", // Deepest black for the code block base
-    foreground: "#EDEDED", // Off-white for standard text
-    comment: "#737373",    // Muted mid-gray so it recedes
-    keyword: "#db6767",    // Muted rose red for keywords
-    string: "#799e7c",     // Desaturated sage green for strings
-    function: "#6374d0",   // Soft indigo for function calls
-    variable: "#EDEDED",   // Matches foreground
-    number: "#d08a61",     // Muted terracotta/orange for numbers
-    operator: "#6b6b6b",   // Dark gray, but light enough to read
-    punctuation: "#525252",// Darker gray to stay out of the way
-    type: "#cda059",       // Muted mustard yellow for types/interfaces
-    tag: "#5a9a95",        // Soft teal for HTML/JSX tags
-    attribute: "#8ca0cc",  // Light, dusty blue for attributes
-    constant: "#d08a61",   // Matches number (terracotta)
-    surface: "#171717",    // Slightly elevated background for inline code or borders
-    overlay: "#262626",    // Lighter gray for text selection or hover states
-    subtext: "#A3A3A3",    // Medium gray for secondary info
-  },
-};
-```
+| Element | Trigger | What it does |
+| --- | --- | --- |
+| Name | Hover | A pulse of weight runs through the letters |
+| Clock | The minute changes | Only the changed digits roll |
+| Dog | Click | Trots and brings the next status |
+| Osmo orb | Click | Plays one turn of a conversation, including the 800 ms wait it describes |
+| Captures | Click | Grow out of the card, and shrink back on close |
+| Lists | Hover | One highlight glides between rows |
+| Install command | Click | Copies, and the icon becomes a check |
+
+Ease with `--ease-out`, 200 to 420 ms. Animate `transform` and `opacity`; the name is the one exception. All of it is off under `prefers-reduced-motion`.
+
+## Content
+
+Captures are real product screenshots. Don't invent metrics, quotes or logos.

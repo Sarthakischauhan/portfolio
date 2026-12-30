@@ -1,18 +1,33 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Code2, Terminal } from "lucide-react";
 import data from "../public/data.json";
 import { publicBlogPosts } from "./lib/publicBlogPosts";
+import { siteName } from "./lib/site";
 import {
   BlogSymbol,
-  GaussianSplatViewer,
-  HomeBio,
-  ProjectSketches,
-  SdkList,
+  Clock,
+  CopyInstall,
+  HoverList,
+  NameWave,
+  ProjectCard,
+  StatusDog,
 } from "./components";
 
-const posts = [...publicBlogPosts].sort(
-  (a, b) => new Date(b.date_posted) - new Date(a.date_posted)
-);
+const posts = [...publicBlogPosts]
+  .sort((a, b) => new Date(b.date_posted) - new Date(a.date_posted))
+  .slice(0, 3);
+
+const toolIcons = { "chat-sdk": Code2, "symphony-harness": Terminal };
+
+const links = [
+  { label: "Email", href: "mailto:sarthakchauhann@gmail.com" },
+  { label: "GitHub", href: "https://github.com/Sarthakischauhan" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/sarthakchauhan01/" },
+  { label: "X", href: "https://x.com/sarchauhann" },
+  { label: "Résumé", href: "/Resume.pdf" },
+];
+
+const newTab = { target: "_blank", rel: "noopener noreferrer" };
 
 function formatDate(dateStr) {
   return new Date(`${dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -22,91 +37,125 @@ function formatDate(dateStr) {
   });
 }
 
-function getReadTime(tags = []) {
-  return tags.find((t) => t.toLowerCase().includes("min read")) || "";
+function TeslaMark() {
+  return (
+    <svg viewBox="0 0 24 24" fill="#e31937" aria-hidden="true" className="mr-1 inline-block h-[0.95em] w-[0.95em] align-[-0.1em]">
+      <path d="M12 5.4 14.6 4c3.1.1 5.6.6 8 1.7-.7 1-2 1.5-2 1.5-.4-1.3-2.5-1.7-5.3-1.7L12 23 8.7 5.5C5.9 5.5 3.8 5.9 3.4 7.2c0 0-1.3-.5-2-1.5C3.8 4.6 6.3 4.1 9.4 4L12 5.4ZM12 2.9c3.3 0 7 .5 10.8 2.1.5-.9.6-1.3.6-1.3C19.3 2 15.4 1.5 12 1.5S4.7 2 .6 3.7c0 0 .2.5.6 1.3C5 3.4 8.7 2.9 12 2.9Z" />
+    </svg>
+  );
 }
 
 export default function Home() {
-  const projects = data.projects.slice(0, 3);
-
   return (
-    <main className="flex min-h-[calc(100dvh-56px)] flex-col overflow-x-hidden bg-black font-geist text-white">
-      {/* Pure #000 dark-void Gaussian Splat of San Francisco */}
-      <section aria-label="San Francisco Skyline Gaussian Splat" className="w-full bg-black">
-        <div className="mx-auto max-w-4xl">
-          <GaussianSplatViewer className="h-[36dvh] min-h-[240px] max-h-[340px]" />
+    <main className="mx-auto w-full max-w-xl px-6 pb-16 pt-10 text-[15px] leading-6 sm:pt-20">
+      <header>
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/D.png" alt="" width={44} height={44} className="h-11 w-11 rounded-full" />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-semibold">
+              <NameWave>{siteName}</NameWave>
+            </h1>
+            <p className="text-ink/65">Software Engineer</p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p>Bay Area, CA</p>
+            <p className="text-ink/65">
+              <Clock />
+            </p>
+          </div>
+        </div>
+
+        <p className="mb-3 mt-7 max-w-[30rem] text-ink/75">
+          I build voice AI agents at{" "}
+          <a href="https://www.tesla.com" {...newTab} className="ink-link whitespace-nowrap font-semibold text-ink">
+            <TeslaMark />
+            Tesla
+          </a>
+          . I also build open-source tools for developers and write about how AI works.
+        </p>
+        <StatusDog />
+      </header>
+
+      <section aria-labelledby="projects" className="mt-12">
+        <h2 id="projects" className="mb-4 font-semibold">
+          Projects
+        </h2>
+        <div className="space-y-10">
+          {data.projects.slice(0, 3).map((project, i) => (
+            <ProjectCard key={project.name} project={project} eager={i < 2} />
+          ))}
         </div>
       </section>
 
-      {/* Single aligned column matching navbar width (max-w-xl) */}
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-10 px-8 pb-16 pt-7 sm:px-6">
-        <HomeBio />
+      <section aria-labelledby="writing" className="mt-14">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 id="writing" className="font-semibold">
+            Writing
+          </h2>
+          <Link href="/blog" className="group/link inline-flex items-center gap-1.5 py-1 text-ink/65 transition-colors hover:text-ink">
+            All posts
+            <ArrowUpRight aria-hidden="true" className="nudge h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <HoverList>
+          {posts.map((post) => (
+            <li key={post.slug}>
+              <Link href={`/blog/${post.slug}`} className="group flex min-h-14 items-center gap-3 py-3">
+                <BlogSymbol slug={post.slug} className="h-7 w-7 shrink-0 text-ink/75 transition-colors group-hover:text-ink" />
+                <span className="min-w-0 flex-1">{post.title}</span>
+                <time dateTime={post.date_posted} className="shrink-0 whitespace-nowrap tabular-nums text-ink/65">
+                  {formatDate(post.date_posted)}
+                </time>
+              </Link>
+            </li>
+          ))}
+        </HoverList>
+      </section>
 
-        {/* Projects (borderless Excalidraw drawings) */}
-        <section aria-label="Projects" className="w-full space-y-4">
-          <h2 className="text-sm font-medium text-white/55">Projects</h2>
-          <ProjectSketches projects={projects} />
-        </section>
+      <section aria-labelledby="tools" className="mt-14">
+        <h2 id="tools" className="mb-2 font-semibold">
+          Developer tools
+        </h2>
+        <HoverList>
+          {data.sdks.map((sdk) => {
+            const Icon = toolIcons[sdk.name] || Code2;
+            return (
+              <li key={sdk.name} className="flex items-center gap-1">
+                <Link
+                  href={sdk.href}
+                  {...(sdk.href.startsWith("http") ? newTab : {})}
+                  className="group flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2"
+                >
+                  <Icon aria-hidden="true" strokeWidth={1.5} className="h-5 w-5 shrink-0 text-ink/75" />
+                  <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:justify-between">
+                    <span>{sdk.title}</span>
+                    <span className="text-ink/65">{sdk.tagline}</span>
+                  </span>
+                </Link>
+                <CopyInstall command={sdk.install} />
+              </li>
+            );
+          })}
+        </HoverList>
+      </section>
 
-        {/* SDKs (the libraries the projects are built on) */}
-        <section aria-label="SDKs" className="w-full space-y-3">
-          <h2 className="text-sm font-medium text-white/55">SDKs</h2>
-          <SdkList sdks={data.sdks} />
-        </section>
-
-        {/* Writing (date & read time stacked on top, full width for title & description) */}
-        <section aria-label="Writing" className="w-full space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-medium text-white/55">Writing</h2>
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-0.5 text-xs text-white/50 transition-colors hover:text-white"
-            >
-              <span>All posts</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <ul className="divide-y divide-white/[0.06]">
-            {posts.map((post) => {
-              const readTime = getReadTime(post.tags);
-              return (
-                <li key={post.slug}>
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="group -mx-2.5 flex items-center gap-4 rounded-md px-2.5 py-4 transition-colors hover:bg-white/[0.035]"
-                  >
-                    <BlogSymbol
-                      slug={post.slug}
-                      className="h-8 w-8 shrink-0 text-white/60 transition-colors group-hover:text-white"
-                    />
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-xs text-white/40">
-                        <div className="flex items-center gap-1.5 tabular-nums">
-                          <span>{formatDate(post.date_posted)}</span>
-                          {readTime ? (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span>{readTime}</span>
-                            </>
-                          ) : null}
-                        </div>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/75 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-                      </div>
-                      <div className="text-sm font-medium leading-snug text-white/90 transition-colors group-hover:text-white">
-                        {post.title}
-                      </div>
-                      <p className="text-xs leading-relaxed text-white/45">
-                        {post.desc}
-                      </p>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
+      <footer className="mt-12">
+        <ul className="flex flex-wrap gap-x-7">
+          {links.map(({ label, href }) => (
+            <li key={label}>
+              <a
+                href={href}
+                {...(href.startsWith("mailto:") ? {} : newTab)}
+                className="group/link inline-flex min-h-11 items-center gap-1"
+              >
+                {label}
+                <ArrowUpRight aria-hidden="true" className="nudge h-3.5 w-3.5 text-ink/50" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </footer>
     </main>
   );
 }
