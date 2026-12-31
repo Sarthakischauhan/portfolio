@@ -147,7 +147,7 @@ export default function ProjectCard({ project }) {
           Code
         </a>
       </div>
-      <p className="mt-1 text-pretty text-ink/65">{project.desc}</p>
+      <p className="mt-1 text-pretty text-ink/65">{project.tagline}</p>
 
       <dialog
         ref={dialog}

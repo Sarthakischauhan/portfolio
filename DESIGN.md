@@ -36,10 +36,11 @@ Every shot is the real product in a Mac window, floating on a painted landscape.
 
 - Captures come from each project's own site; never mock up a product. Symphony is always the TUI.
 - Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
-- Osmo's recording moves a camera in on the voice picker, the agent's browser and the screen drawing, so they read at card size. The first frame has the picker open.
+- Text in a recording must read at card size (about 530px wide). Record in a small window so text reflows, then move a camera to the action. Osmo's first frame has the picker open.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
-- The window fills 92% of its card. Record apps in a small window (about 1120x700) so their text stays readable, and let people click to see it full size.
+- The window fills 92% of its card. Clicking opens it full size.
+- Copy is one technical line per project: what it is and what it's built on. The intro is one sentence.
 - Keep the scene's detail near the edges. The window covers the middle.
 
 ## Layout

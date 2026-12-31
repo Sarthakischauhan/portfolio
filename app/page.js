@@ -46,12 +46,8 @@ export default function Home() {
           Software engineer building voice AI agents at{" "}
           <a href="https://www.tesla.com" {...newTab} className="ink-link text-ink">
             Tesla
-          </a>{" "}
-          and open-source tools for developers.
-        </p>
-        <p className="text-pretty text-ink/75">
-          I also make Symphony, Osmo and Somnia, three apps built on one agent runtime I wrote in
-          Python. Have a hard problem? Email me.
+          </a>
+          , and an open-source agent runtime in Python.
         </p>
         {/* The links are 44px tall to tap, so pull in the space that adds */}
         <div className="!-mb-2.5 !mt-1.5 flex flex-wrap gap-x-5">

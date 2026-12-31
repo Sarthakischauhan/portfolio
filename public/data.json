@@ -3,7 +3,7 @@
     {
       "name": "symphony",
       "title": "Symphony",
-      "tagline": "Open-source coding agent",
+      "tagline": "Model-agnostic coding agent for TUI, web and ACP",
       "href": "https://symphony.sarchauhan.dev",
       "pypi": "https://pypi.org/project/symphony-code/",
       "github": "https://github.com/Sarthakischauhan/symphony",
@@ -12,7 +12,7 @@
     {
       "name": "osmo",
       "title": "Osmo",
-      "tagline": "Voice-first workspace",
+      "tagline": "Voice agent that drives browsers and desktops",
       "href": "https://osmo.sarchauhan.dev",
       "github": "https://github.com/Sarthakischauhan/osmo",
       "desc": "A voice-first workspace you run yourself. Talk to the orb, hand research and browser work to a background agent, and keep notes, calendar, and automations in one place."
@@ -20,7 +20,7 @@
     {
       "name": "somnia",
       "title": "Somnia",
-      "tagline": "Memory for coding agents",
+      "tagline": "Agent memory on Postgres and pgvector",
       "href": "https://somnia.sarchauhan.dev",
       "desc": "Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint.",
       "github": "https://github.com/Sarthakischauhan/somnia"
