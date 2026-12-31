@@ -7,7 +7,7 @@ import PageContainer from "./PageContainer";
 import ThemeToggle from "./ThemeToggle";
 import { siteName } from "@/app/lib/site";
 
-/** The one navigation, on every page. It lines up with the page below it. */
+/** The one navigation, on every page. It shares its column with the page below. */
 export default function Navbar() {
   const pathname = usePathname();
   const home = pathname === "/";
@@ -17,7 +17,6 @@ export default function Navbar() {
   return (
     <PageContainer
       as="nav"
-      width={home ? "wide" : "text"}
       aria-label="Main navigation"
       className="flex items-center justify-between gap-4 pt-6 text-[15px] leading-6 sm:pt-14"
     >

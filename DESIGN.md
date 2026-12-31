@@ -38,7 +38,7 @@ Every shot is the whole product in a Mac window, floating on a painted landscape
 - Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
-- The page has one width and one left edge (`PageContainer width="wide"`). Each window covers about half the screen, and running text stops at 36rem. Record apps in a small window (about 1120x700) so their text stays readable.
+- The window fills 92% of its card. Record apps in a small window (about 1120x700) so their text stays readable, and let people click to see it full size.
 - Keep the scene's detail near the edges. The window covers the middle.
 
 ## Layout
@@ -48,10 +48,10 @@ Three components own the spacing. Don't set page margins anywhere else.
 | Component | Owns |
 | --- | --- |
 | `Navbar` | The one navigation, on every page: face, name, theme, and a Writing link on posts and project pages |
-| `PageContainer` | Column width, side gutters (24px), the gap under the navigation, the bottom of the page |
-| `Section` | A heading, 16px to its content, and the gap above: 80px, or 64px on phones |
+| `PageContainer` | The one column on every page (40% of the screen, 528 to 768px), side gutters (24px), the gap under the navigation, the bottom of the page |
+| `Section` | A heading, 16px to its content, and the 64px gap above |
 
-Projects sit 64px apart (48px on phones). Neighbouring lists stretch to the same height.
+Projects sit 48px apart. Sections stack; nothing sits side by side. Check layouts at 1600x1035 and 1920x1080 too, not just laptop sizes.
 
 ## Motion
 

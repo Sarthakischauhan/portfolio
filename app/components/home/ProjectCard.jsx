@@ -122,10 +122,10 @@ export default function ProjectCard({ project }) {
         ref={scene}
         onClick={open}
         aria-label={`Expand the ${project.title} demo`}
-        className="capture relative flex aspect-[4/3] w-full sm:aspect-[16/10] cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
+        className="capture relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-xl"
       >
         <Scene name={project.name} />
-        <span ref={card} className="mac-window w-[92%] sm:w-[84%]">
+        <span ref={card} className="mac-window w-[92%]">
           <TitleBar title={project.title} />
           <AppDemo {...demo} near={near} playing={onStage && !still && !expanded} />
         </span>
@@ -147,7 +147,7 @@ export default function ProjectCard({ project }) {
           Code
         </a>
       </div>
-      <p className="mt-1 max-w-[36rem] text-pretty text-ink/65">{project.desc}</p>
+      <p className="mt-1 text-pretty text-ink/65">{project.desc}</p>
 
       <dialog
         ref={dialog}
