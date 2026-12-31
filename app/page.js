@@ -70,7 +70,7 @@ export default function Home() {
       </header>
 
       <Section id="projects" title="Projects">
-        <div className="space-y-12">
+        <div className="space-y-10">
           {data.projects.slice(0, 3).map((project) => (
             <ProjectCard key={project.name} project={project} />
           ))}
@@ -131,7 +131,7 @@ export default function Home() {
         </HoverList>
       </Section>
 
-      <footer className="mt-16 flex items-center justify-between gap-4">
+      <footer className="mt-14 flex items-center justify-between gap-4">
         <StatusDog />
         <p className="shrink-0 whitespace-nowrap text-ink/65 max-[359px]:hidden">
           <span className="max-sm:sr-only">Bay Area, </span>

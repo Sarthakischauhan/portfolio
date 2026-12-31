@@ -210,9 +210,9 @@ body {
   opacity: 1;
 }
 
-/* Every page is one column, 40% of the screen, between a readable minimum and maximum */
+/* Every page is one column, 36% of the screen, between a readable minimum and maximum */
 :root {
-  --column: clamp(33rem, 40vw, 48rem);
+  --column: clamp(32rem, 36vw, 42rem);
 }
 .page-column {
   width: min(100%, var(--column) + 3rem);

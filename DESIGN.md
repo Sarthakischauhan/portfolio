@@ -48,10 +48,10 @@ Three components own the spacing. Don't set page margins anywhere else.
 | Component | Owns |
 | --- | --- |
 | `Navbar` | The one navigation, on every page: face, name, theme, and a Writing link on posts and project pages |
-| `PageContainer` | The one column on every page (40% of the screen, 528 to 768px), side gutters (24px), the gap under the navigation, the bottom of the page |
-| `Section` | A heading, 16px to its content, and the 64px gap above |
+| `PageContainer` | The one column on every page (36% of the screen, 512 to 672px), side gutters (24px), the gap under the navigation, the bottom of the page |
+| `Section` | A heading, 16px to its content, and the 56px gap above |
 
-Projects sit 48px apart. Sections stack; nothing sits side by side. Check layouts at 1600x1035 and 1920x1080 too, not just laptop sizes.
+Projects sit 40px apart. Sections stack; nothing sits side by side. Check layouts at 1600x1035 and 1920x1080 too, not just laptop sizes.
 
 ## Motion
 
