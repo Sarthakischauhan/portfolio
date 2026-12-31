@@ -3,47 +3,55 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 237, 237, 237;
-  --background-start-rgb: 0, 0, 0;
-  --background-end-rgb: 0, 0, 0;
-  --background-start-hex: #000000;
+  --paper: 253 253 251;
+  --ink: 20 20 19;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  background-color: #000000;
-  color-scheme: dark;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.16) #000000;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background-color: rgb(var(--paper));
+  color-scheme: light;
 }
 
 body {
-  color: #ededed;
-  background-color: #000000;
-  font-family: var(--font-geist-sans), sans-serif;
+  color: rgb(var(--ink));
+  background-color: rgb(var(--paper));
+  font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: rgb(var(--ink) / 0.12);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+:root[data-theme="dark"] {
+  --paper: 12 12 11;
+  --ink: 238 238 234;
+  color-scheme: dark;
+}
+
+/* The theme toggle draws its own reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@layer base {
+  /* Diagrams and code keep their dark ground on the light page. */
+  .plate {
+    color: rgb(255 255 255 / 0.8);
+    color-scheme: dark;
+  }
+  .plate :focus-visible {
+    outline-color: #fff;
+  }
 }
 
 @layer utilities {
@@ -57,10 +65,6 @@ body {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
-
-.home-tesla-link {
-  cursor: url("/logos/tesla-mark.svg") 12 12, pointer;
 }
 
 @keyframes page-enter {
@@ -104,5 +108,272 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cs-pulse {
     animation: none;
+  }
+}
+
+/* ---------- Home: micro-interactions. Each one answers an action. ---------- */
+
+.nudge {
+  transition: transform 200ms var(--ease-out);
+}
+.group\/link:hover .nudge {
+  transform: translate(2px, -2px);
+}
+
+.ink-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 280ms var(--ease-out);
+}
+.ink-link:hover {
+  background-size: 100% 1px;
+}
+
+@keyframes name-wave {
+  40% {
+    font-weight: 900;
+  }
+}
+.name-wave:hover .name-wave-letter {
+  animation: name-wave 520ms ease-in-out calc(var(--i) * 28ms);
+}
+
+@keyframes clock-digit {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+.clock-digit {
+  animation: clock-digit 360ms var(--ease-out);
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateX(-6px);
+  }
+}
+.swap-in {
+  animation: swap-in 320ms var(--ease-out);
+}
+
+/* The dog wags on hover and trots when it fetches the next status */
+@keyframes dog-step {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes dog-wag {
+  50% {
+    transform: translateX(1px);
+  }
+}
+@keyframes dog-trot {
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+.dog {
+  overflow: visible;
+}
+.status-dog:hover .dog-tail {
+  animation: dog-wag 240ms steps(1) infinite;
+}
+.status-dog[data-running="true"] .dog {
+  animation: dog-trot 320ms steps(4) 2;
+}
+.status-dog[data-running="true"] .dog-legs-a {
+  animation: dog-step 160ms steps(1) infinite;
+}
+.status-dog[data-running="true"] .dog-legs-b {
+  animation: dog-step 160ms steps(1) -80ms infinite;
+}
+
+.row-highlight {
+  position: absolute;
+  inset-inline: -12px;
+  top: 0;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.045);
+  opacity: 0;
+  transition:
+    transform 260ms var(--ease-out),
+    height 260ms var(--ease-out),
+    opacity 150ms;
+}
+.row-highlight[data-on="true"] {
+  opacity: 1;
+}
+
+/* Every page is one column, 36% of the screen, between a readable minimum and maximum */
+:root {
+  --column: clamp(32rem, 36vw, 42rem);
+}
+.page-column {
+  width: min(100%, var(--column) + 3rem);
+}
+
+/* A Mac window, drawn once and used in the card and the lightbox */
+.mac-window {
+  --mac-bar: 246 246 245;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(var(--mac-bar));
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.22),
+    0 2px 6px rgb(0 0 0 / 0.12),
+    0 22px 44px -10px rgb(0 0 0 / 0.42);
+}
+[data-theme="dark"] .mac-window {
+  --mac-bar: 32 32 31;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.8),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.2),
+    0 22px 44px -10px rgb(0 0 0 / 0.7);
+}
+.mac-bar {
+  position: relative;
+  display: flex;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: rgb(var(--ink) / 0.65);
+}
+.mac-lights {
+  position: absolute;
+  left: 9px;
+  display: flex;
+  gap: 6px;
+}
+.mac-lights i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.mac-lights i:nth-child(2) {
+  background: #febc2e;
+}
+.mac-lights i:nth-child(3) {
+  background: #28c840;
+}
+@media (max-width: 640px) {
+  .capture .mac-window {
+    border-radius: 7px;
+  }
+  .capture .mac-bar {
+    height: 18px;
+    font-size: 9px;
+  }
+  .capture .mac-lights {
+    left: 7px;
+    gap: 4px;
+  }
+  .capture .mac-lights i {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* The window lifts off the scene when pointed at, and settles when pressed */
+.capture .mac-window {
+  transition: transform 420ms var(--ease-out);
+}
+.capture:hover .mac-window {
+  transform: translateY(-4px);
+}
+.capture:active .mac-window {
+  transform: scale(0.985);
+}
+
+/* The recording sits exactly over its own first frame */
+.app-demo {
+  position: relative;
+  display: block;
+}
+.app-demo img {
+  width: 100%;
+  height: auto;
+}
+.app-demo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lightbox {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: none;
+  overflow: visible;
+  cursor: zoom-out;
+}
+.lightbox .app-demo {
+  width: fit-content;
+}
+.lightbox img {
+  width: auto;
+  height: auto;
+  max-width: min(1600px, calc(100vw - 32px));
+  max-height: calc(100dvh - 72px);
+}
+/* On a phone the whole window would shrink past reading, so fill the height and pan */
+@media (max-width: 640px) {
+  .lightbox-frame {
+    width: calc(100vw - 16px);
+  }
+  .lightbox-pan {
+    overflow-x: auto;
+  }
+  .lightbox img {
+    height: 62dvh;
+    max-width: none;
+  }
+}
+.lightbox::backdrop {
+  background: rgb(253 253 251 / 0.94);
+  animation: lightbox-fade 240ms ease-out;
+}
+[data-theme="dark"] .lightbox::backdrop {
+  background: rgb(12 12 11 / 0.94);
+}
+.lightbox[data-closing]::backdrop {
+  opacity: 0;
+  transition: opacity 240ms;
+}
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-wave-letter,
+  .clock-digit,
+  .swap-in,
+  .dog,
+  .dog *,
+  .capture .mac-window,
+  .row-highlight,
+  .nudge,
+  .lightbox::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }

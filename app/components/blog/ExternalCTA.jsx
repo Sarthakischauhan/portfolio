@@ -4,7 +4,7 @@ const ExternalCTA = ({action, content, icon}) => {
       <Link
         href={action}
         rel="noopener noreferrer"
-        className="group inline-flex items-center space-x-1 text-[14px] font-medium text-gray-300 hover:text-gray-100 bg-[#202020] hover:bg-[#282828] border border-[rgba(255,255,255,0.1)] rounded px-2.5 py-1.5 transition-colors duration-150"
+        className="group inline-flex items-center space-x-1 text-[14px] font-medium text-ink/80 hover:text-ink bg-ink/[0.04] hover:bg-ink/[0.08] border border-ink/10 rounded px-2.5 py-1.5 transition-colors duration-150"
       >
         <span>{content}</span>
         {icon}

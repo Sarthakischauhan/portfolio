@@ -493,7 +493,7 @@ export default function SketchScene({ scene, caption, interval = 1900 }) {
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frame}>
-      <div className="rounded-[3px] border border-white/10 bg-[#0d0d0d] px-3 py-4">
+      <div className="rounded-[3px] plate border border-white/10 bg-[#0d0d0d] px-3 py-4">
         <div className="mb-2 flex items-center justify-between gap-3 px-1">
           <p className="text-[13px] tracking-wide text-[#cda059]" style={{ fontFamily: "Kalam, cursive" }}>{step.kicker}</p>
           {steps.length > 1 && (
@@ -526,7 +526,7 @@ export default function SketchScene({ scene, caption, interval = 1900 }) {
         )}
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">{caption}</figcaption>
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">{caption}</figcaption>
       )}
     </figure>
   );

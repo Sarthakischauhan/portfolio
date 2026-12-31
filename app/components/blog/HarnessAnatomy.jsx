@@ -94,7 +94,7 @@ export default function HarnessAnatomy({ caption, interval = 2000 }) {
           setPlaying(false);
           setIndex((i) => (i + 1) % PHASES.length);
         }}
-        className="cursor-pointer rounded-[3px] border border-white/10 bg-[#0d0d0d] p-4 sm:p-5"
+        className="cursor-pointer rounded-[3px] plate border border-white/10 bg-[#0d0d0d] p-4 sm:p-5"
       >
         <svg
           viewBox="0 0 460 218"
@@ -370,7 +370,7 @@ export default function HarnessAnatomy({ caption, interval = 2000 }) {
         </svg>
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">
           {caption}
         </figcaption>
       )}

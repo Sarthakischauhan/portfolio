@@ -25,21 +25,21 @@ export default function BlogHeader({ children, date }) {
   const formattedDate = formatMonthYear(date);
 
   return (
-    <header className="not-prose mt-10 border-b border-white/[0.08] pb-5 text-left font-geist sm:pb-6">
+    <header className="not-prose border-b border-ink/[0.08] pb-5 text-left font-sans sm:pb-6">
       {title ? (
-        <h1 className="m-0 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:max-w-md sm:text-[42px] sm:leading-[1.1] sm:text-balance">
+        <h1 className="m-0 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:max-w-md sm:text-[42px] sm:leading-[1.1] sm:text-balance">
           {title.props.children}
         </h1>
       ) : null}
 
-      <div className="mt-3.5 flex items-center gap-2 text-[13px] text-white/50 sm:mt-4">
+      <div className="mt-3.5 flex items-center gap-2 text-[13px] text-ink/65 sm:mt-4">
         <Image
           src="/D.png"
           alt={siteName}
           width={20}
           height={20}
           priority
-          className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+          className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-ink/15"
         />
         <div className="flex flex-wrap items-center gap-1.5">
           {formattedDate ? (
@@ -48,13 +48,13 @@ export default function BlogHeader({ children, date }) {
             </time>
           ) : null}
           {formattedDate ? (
-            <span aria-hidden="true" className="text-white/30">
+            <span aria-hidden="true" className="text-ink/65">
               ·
             </span>
           ) : null}
           <Link
             href="/"
-            className="transition-colors hover:text-white/85"
+            className="transition-colors hover:text-ink/85"
           >
             {siteName}
           </Link>

@@ -1,9 +1,15 @@
 import localFont from "next/font/local";
-import { GeistSans } from 'geist/font/sans';
 import "./globals.css";
 import "@sarchauhan/code-markdown/styles.css";
 import { Navbar } from "./components";
 import { siteDescription, siteName, siteTitle, siteUrl } from "./lib/site";
+
+const schibstedGrotesk = localFont({
+  variable: "--font-sans",
+  display: "swap",
+  src: "../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2",
+  weight: "400 900",
+});
 
 const ibmPlexMono = localFont({
   variable: "--font-ibm-mono",
@@ -70,7 +76,15 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fdfdfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0b" },
+  ],
 };
+
+// Runs before first paint, so a saved or system dark theme never flashes light
+const themeScript = `try{var t=localStorage.getItem("theme")}catch(e){}
+document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -100,7 +114,8 @@ const personJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${ibmPlexMono.variable} ${GeistSans.variable} antialiased`}>
+      <body className={`${ibmPlexMono.variable} ${schibstedGrotesk.variable} antialiased`}>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

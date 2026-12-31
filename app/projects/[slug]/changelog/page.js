@@ -31,7 +31,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles",
 });
 
-const linkStyle = "rounded-sm hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+const linkStyle = "rounded-sm hover:text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
 
 export default async function ChangelogPage({ params }) {
   const { slug } = await params;
@@ -43,12 +43,12 @@ export default async function ChangelogPage({ params }) {
   const [latest] = releases;
 
   return (
-    <PageContainer as="main" className="relative mb-10 mt-10 pt-8 font-geist text-body text-white/80">
+    <PageContainer className="relative font-sans text-body text-ink/80">
       <header className="space-y-4">
-        <Link href={`/projects/${slug}`} className={`text-[11px] tracking-wide text-white/55 ${linkStyle}`}>
+        <Link href={`/projects/${slug}`} className={`text-[11px] tracking-wide text-ink/65 ${linkStyle}`}>
           {project.name}
         </Link>
-        <h1 className="text-name-heading font-medium text-white">Changelog</h1>
+        <h1 className="text-name-heading font-medium text-ink">Changelog</h1>
       </header>
 
       <div className="relative mt-8 min-[800px]:mt-10">
@@ -57,7 +57,7 @@ export default async function ChangelogPage({ params }) {
           className="mb-6 min-[800px]:absolute min-[800px]:inset-y-0 min-[800px]:right-full min-[800px]:mb-0 min-[800px]:mr-10 min-[800px]:w-24"
         >
           <div className="min-[800px]:sticky min-[800px]:top-8 min-[800px]:max-h-[calc(100dvh-4rem)] min-[800px]:overflow-y-auto">
-            <h2 id="release-index" className="mb-2 text-xs font-medium tracking-wide text-white/55">
+            <h2 id="release-index" className="mb-2 text-xs font-medium tracking-wide text-ink/65">
               Releases
             </h2>
             <ul className="flex flex-wrap gap-x-4 min-[800px]:flex-col">
@@ -65,10 +65,10 @@ export default async function ChangelogPage({ params }) {
                 <li key={tag}>
                   <a
                     href={`#${tag}`}
-                    className={`inline-flex min-h-8 items-center gap-2 whitespace-nowrap font-mono text-xs ${tag === latest.tag ? "text-white" : "text-white/60"} ${linkStyle}`}
+                    className={`inline-flex min-h-8 items-center gap-2 whitespace-nowrap font-mono text-xs ${tag === latest.tag ? "text-ink" : "text-ink/65"} ${linkStyle}`}
                   >
                     {tag.replace(/^chat-/, "v")}
-                    {tag === latest.tag && <span className="font-geist text-[11px] text-white/55">latest</span>}
+                    {tag === latest.tag && <span className="font-sans text-[11px] text-ink/65">latest</span>}
                   </a>
                 </li>
               ))}
@@ -76,26 +76,26 @@ export default async function ChangelogPage({ params }) {
           </div>
         </nav>
 
-        <div className="border-t border-white/10">
+        <div className="border-t border-ink/10">
           {releases.map(({ tag, date, title, summary, changes, body }) => (
             <article
               key={tag}
               id={tag}
               aria-labelledby={`${tag}-title`}
-              className="scroll-mt-8 border-b border-white/10 py-6 last:border-b-0"
+              className="scroll-mt-8 border-b border-ink/10 py-6 last:border-b-0"
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs">
-                <a href={`${project.source}/releases/tag/${tag}`} className={`font-mono font-medium text-white ${linkStyle}`}>
+                <a href={`${project.source}/releases/tag/${tag}`} className={`font-mono font-medium text-ink ${linkStyle}`}>
                   {tag.replace(/^chat-/, "v")}
                   <span className="sr-only"> on GitHub</span>
                 </a>
-                <time dateTime={date} className="text-[11px] tracking-wide text-white/55">
+                <time dateTime={date} className="text-[11px] tracking-wide text-ink/65">
                   {dateFormat.format(new Date(date.length === 10 ? `${date}T12:00:00Z` : date))}
                 </time>
               </div>
-              <h2 id={`${tag}-title`} className="mt-4 font-medium text-white">{title}</h2>
+              <h2 id={`${tag}-title`} className="mt-4 font-medium text-ink">{title}</h2>
               {body && (
-                <div className="prose prose-invert prose-sm mt-2 max-w-none break-words text-xs leading-relaxed tracking-wide prose-headings:font-medium prose-a:underline-offset-4 prose-pre:overflow-x-auto prose-li:my-0 prose-li:pl-1 [&_li+li]:mt-2 [&_li>p:first-child]:mt-0 [&_li>p:last-child]:mb-0">
+                <div className="prose prose-sm dark:prose-invert mt-2 max-w-none break-words text-xs leading-relaxed tracking-wide prose-headings:font-medium prose-a:underline-offset-4 prose-pre:overflow-x-auto prose-li:my-0 prose-li:pl-1 [&_li+li]:mt-2 [&_li>p:first-child]:mt-0 [&_li>p:last-child]:mb-0">
                   <Markdown
                     remarkPlugins={[remarkGfm]}
                     skipHtml
@@ -116,7 +116,7 @@ export default async function ChangelogPage({ params }) {
               )}
               {summary && <p className="mt-2 leading-relaxed tracking-wide">{summary}</p>}
               {changes && (
-                <ul className="mt-3 list-disc space-y-2 pl-4 text-xs [&>li]:pl-1 leading-relaxed tracking-wide text-white/60">
+                <ul className="mt-3 list-disc space-y-2 pl-4 text-xs [&>li]:pl-1 leading-relaxed tracking-wide text-ink/65">
                   {changes.map((change) => <li key={change}>{change}</li>)}
                 </ul>
               )}

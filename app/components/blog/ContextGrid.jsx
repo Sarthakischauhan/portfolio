@@ -121,7 +121,7 @@ export default function ContextGrid({ caption, interval = 2360 }) {
 
   return (
     <figure className="not-prose my-8 space-y-3" ref={frame}>
-      <div className="rounded-[3px] border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5 sm:text-xs">
+      <div className="rounded-[3px] plate border border-white/10 bg-[#0a0a0a] p-4 font-mono text-[11px] leading-relaxed text-white/80 sm:p-5 sm:text-xs">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-semibold text-white">{fmt(used)}</span>
           <span className="text-white/45">/ {WINDOW.toLocaleString("en-US")} tokens</span>
@@ -196,7 +196,7 @@ export default function ContextGrid({ caption, interval = 2360 }) {
         </div>
       </div>
       {caption && (
-        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-white/50">
+        <figcaption className="text-center text-[11px] leading-relaxed tracking-wide text-ink/60">
           {caption}
         </figcaption>
       )}

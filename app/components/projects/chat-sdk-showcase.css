@@ -1,21 +1,21 @@
 /* Portfolio shell only. SDK internals are styled by the isolated generated stylesheet. */
 .sdk-gallery { min-width: 0; }
-.sdk-sidebar { padding: 16px 0; border-block: 1px solid #ffffff1a; margin-bottom: 24px; }
+.sdk-sidebar { padding: 16px 0; border-block: 1px solid rgb(var(--ink) / 0.1); margin-bottom: 24px; }
 .sdk-sidebar-heading { display: flex; align-items: center; gap: 16px; }
-.sdk-mobile-menu { display: flex; flex: 1; min-width: 0; min-height: 40px; justify-content: space-between; align-items: center; gap: 16px; font-size: 11px; color: #a3a3a3; text-align: left; }
-.sdk-mobile-menu span:last-child { color: #737373; }
+.sdk-mobile-menu { display: flex; flex: 1; min-width: 0; min-height: 40px; justify-content: space-between; align-items: center; gap: 16px; font-size: 11px; color: rgb(var(--ink) / 0.65); text-align: left; }
+.sdk-mobile-menu span:last-child { color: rgb(var(--ink) / 0.6); }
 .sdk-theme { display: flex; gap: 4px; }
-.sdk-theme button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #737373; }
-.sdk-theme button[aria-pressed="true"] { color: #ededed; background: #262626; }
+.sdk-theme button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: rgb(var(--ink) / 0.6); }
+.sdk-theme button[aria-pressed="true"] { color: rgb(var(--ink)); background: rgb(var(--ink) / 0.08); }
 .sdk-sidebar nav { display: none; }
 .sdk-sidebar nav.sdk-nav-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding-top: 8px; }
-.sdk-sidebar nav a { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 11px; color: #a3a3a3; padding: 8px; border-radius: 8px; }
-.sdk-sidebar nav a:hover, .sdk-sidebar nav a[aria-current] { color: #ededed; background: #171717; }
+.sdk-sidebar nav a { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 11px; color: rgb(var(--ink) / 0.65); padding: 8px; border-radius: 8px; }
+.sdk-sidebar nav a:hover, .sdk-sidebar nav a[aria-current] { color: rgb(var(--ink)); background: rgb(var(--ink) / 0.05); }
 .sdk-example { min-width: 0; margin-bottom: 32px; scroll-margin-top: 24px; }
 .sdk-example-heading { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
 .sdk-example-heading > div { min-width: 0; }
-.sdk-example-heading h3 { color: #ededed; font-size: 13px; font-weight: 500; }
-.sdk-example-heading p { margin-top: 8px; font-size: 11px; line-height: 1.65; letter-spacing: .025em; color: #a3a3a3; }
+.sdk-example-heading h3 { color: rgb(var(--ink)); font-size: 13px; font-weight: 500; }
+.sdk-example-heading p { margin-top: 8px; font-size: 11px; line-height: 1.65; letter-spacing: .025em; color: rgb(var(--ink) / 0.65); }
 .sdk-stage {
   --sdk-stage-bg: #0a0a0a; --sdk-stage-fg: #ededed; --sdk-stage-muted: #a3a3a3;
   --sdk-stage-border: #ffffff1a; --sdk-stage-control: #171717;
@@ -38,7 +38,7 @@
 /* Override theme tokens, never individual widget layouts or typography selectors. */
 .sdk-preview.chat-root {
   min-width: 0; padding: 24px 16px; border: 0; border-radius: 0; overflow-x: auto;
-  --chat-font-sans: var(--font-geist-sans), sans-serif;
+  --chat-font-sans: var(--font-sans), sans-serif;
   --chat-font-mono: var(--font-ibm-mono), monospace;
   --chat-primary: #ededed; --chat-primary-fg: #0a0a0a;
   --chat-body-size: 13px; --chat-body-sm-size: 12px;
@@ -64,15 +64,15 @@
 .sdk-heading-rail { display: none; }
 .sdk-desktop-label { display: none; }
 @media (min-width: 900px) {
-  .sdk-heading-rail { position: fixed; z-index: 30; display: flex; flex-direction: column; top: 50%; left: calc(50% - 344px); transform: translateY(-50%); }
+  .sdk-heading-rail { position: fixed; z-index: 30; display: flex; flex-direction: column; top: 50%; left: calc(50% - var(--column) / 2 - 80px); transform: translateY(-50%); }
   .sdk-heading-rail a { position: relative; display: flex; align-items: center; width: 40px; height: 32px; padding: 8px; border-radius: 4px; }
-  .sdk-rail-bar { display: block; width: 16px; height: 2px; border-radius: 1px; background: #525252; transition: width 140ms ease, background 140ms ease; }
-  .sdk-heading-rail a[aria-current] .sdk-rail-bar { width: 24px; background: #ededed; }
-  .sdk-heading-rail a:hover .sdk-rail-bar, .sdk-heading-rail a:focus-visible .sdk-rail-bar { width: 24px; background: #a3a3a3; }
-  .sdk-rail-label { position: absolute; left: 100%; padding: 6px 10px; border: 1px solid #ffffff1a; border-radius: 4px; background: #171717; color: #ededed; font-size: 11px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 140ms ease; }
+  .sdk-rail-bar { display: block; width: 16px; height: 2px; border-radius: 1px; background: rgb(var(--ink) / 0.3); transition: width 140ms ease, background 140ms ease; }
+  .sdk-heading-rail a[aria-current] .sdk-rail-bar { width: 24px; background: rgb(var(--ink)); }
+  .sdk-heading-rail a:hover .sdk-rail-bar, .sdk-heading-rail a:focus-visible .sdk-rail-bar { width: 24px; background: rgb(var(--ink) / 0.65); }
+  .sdk-rail-label { position: absolute; left: 100%; padding: 6px 10px; border: 1px solid rgb(var(--ink) / 0.1); border-radius: 4px; background: rgb(var(--paper)); color: rgb(var(--ink)); font-size: 11px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 140ms ease; }
   .sdk-heading-rail a:hover .sdk-rail-label, .sdk-heading-rail a:focus-visible .sdk-rail-label { opacity: 1; }
   .sdk-mobile-menu, .sdk-sidebar nav.sdk-nav-open { display: none; }
-  .sdk-desktop-label { display: block; flex: 1; color: #a3a3a3; font-size: 11px; }
+  .sdk-desktop-label { display: block; flex: 1; color: rgb(var(--ink) / 0.65); font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .sdk-rail-bar, .sdk-rail-label { transition: none; } }
 

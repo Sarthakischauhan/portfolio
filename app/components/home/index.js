@@ -1,5 +1,7 @@
 export { BlogSymbol } from "./BlogSymbols";
-export { default as GaussianSplatViewer } from "./GaussianSplatViewer";
-export { default as HomeBio } from "./HomeBio";
-export { default as ProjectSketches } from "./ProjectSketches";
-export { default as SdkList } from "./SdkList";
+export { default as Clock } from "./Clock";
+export { default as CopyInstall } from "./CopyInstall";
+export { default as HoverList } from "./HoverList";
+export { default as NameWave } from "./NameWave";
+export { default as ProjectCard } from "./ProjectCard";
+export { default as StatusDog } from "./StatusDog";
