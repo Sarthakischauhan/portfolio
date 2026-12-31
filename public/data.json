@@ -3,7 +3,7 @@
     {
       "name": "symphony",
       "title": "Symphony",
-      "tagline": "Model-agnostic coding agent for TUI, web and ACP",
+      "tagline": "Coding agent for any model: TUI, web, ACP",
       "href": "https://symphony.sarchauhan.dev",
       "pypi": "https://pypi.org/project/symphony-code/",
       "github": "https://github.com/Sarthakischauhan/symphony",
