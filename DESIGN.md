@@ -36,7 +36,7 @@ Every shot is the real product in a Mac window, floating on a painted landscape.
 
 - Captures come from each project's own site; never mock up a product. Symphony is always the TUI.
 - Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
-- Text in a recording must read at card size (about 530px wide). Record in a small window so text reflows, then move a camera to the action. Osmo's first frame has the picker open.
+- Record at the smallest window that still fits everything: Symphony at 86 columns (its full logo), Somnia at 1000x625, Osmo at 1088x680. Osmo's camera zooms no closer than the full chat column. Never crop a title, a line of text or a column. Osmo's first frame has the picker open.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
 - The window fills 92% of its card. Clicking opens it full size.
