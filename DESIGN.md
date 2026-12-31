@@ -32,10 +32,11 @@ Home is one size (15/24). Hierarchy comes from weight (400 and 600) and ink opac
 
 ## Product shots
 
-Every shot is the whole product in a Mac window, floating on a painted landscape. Each project owns a place: Osmo a mountain lake, Somnia a sea of clouds, Symphony a desert. Light theme is day and dark theme is night, for the scene and the product together.
+Every shot is the real product in a Mac window, floating on a painted landscape. Each project owns a place: Osmo a mountain lake, Somnia a sea of clouds, Symphony a desert. Light theme is day and dark theme is night, for the scene and the product together.
 
 - Captures come from each project's own site; never mock up a product. Symphony is always the TUI.
 - Each app has a silent recording, `public/home/<name>-{light,dark}.mp4` at 1920x1200, and its first frame as `.webp`. Both themes must have the same timing.
+- Osmo's recording moves a camera in on the voice picker, the agent's browser and the screen drawing, so they read at card size. The first frame has the picker open.
 - Scenes live in `public/home/scenes/` at 1200x750.
 - The window is CSS (`.mac-window`), so captures should not include their own title bar.
 - The window fills 92% of its card. Record apps in a small window (about 1120x700) so their text stays readable, and let people click to see it full size.

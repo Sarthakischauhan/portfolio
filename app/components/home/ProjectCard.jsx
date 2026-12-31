@@ -7,7 +7,7 @@ import useStage from "./useStage";
 
 // Recordings of each app running, with a light and a dark version of the same length
 const DEMOS = {
-  osmo: "Osmo answering a question about what slows down a spoken reply",
+  osmo: "Osmo switching to another voice model, browsing the docs for an answer, then drawing it on the screen",
   symphony: "Symphony working on a task in the terminal",
   somnia: "Somnia’s dashboard of memories saved by coding agents",
 };
