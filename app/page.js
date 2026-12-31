@@ -50,7 +50,7 @@ export default function Home() {
           and open-source tools for developers.
         </p>
         <p className="text-pretty text-ink/75">
-          I also make Osmo, Somnia and Symphony, three apps built on one agent runtime I wrote in
+          I also make Symphony, Osmo and Somnia, three apps built on one agent runtime I wrote in
           Python. Have a hard problem? Email me.
         </p>
         {/* The links are 44px tall to tap, so pull in the space that adds */}

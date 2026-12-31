@@ -1,6 +1,15 @@
 {
   "projects": [
     {
+      "name": "symphony",
+      "title": "Symphony",
+      "tagline": "Open-source coding agent",
+      "href": "https://symphony.sarchauhan.dev",
+      "pypi": "https://pypi.org/project/symphony-code/",
+      "github": "https://github.com/Sarthakischauhan/symphony",
+      "desc": "An open-source coding agent for your terminal, browser, and ACP editors—any model, approvals, subagents, and a reusable Python harness."
+    },
+    {
       "name": "osmo",
       "title": "Osmo",
       "tagline": "Voice-first workspace",
@@ -15,15 +24,6 @@
       "href": "https://somnia.sarchauhan.dev",
       "desc": "Shared memory for coding agents. Agents submit completed sessions, and scheduled dreaming passes consolidate them into durable memories and a resume checkpoint.",
       "github": "https://github.com/Sarthakischauhan/somnia"
-    },
-    {
-      "name": "symphony",
-      "title": "Symphony",
-      "tagline": "Open-source coding agent",
-      "href": "https://symphony.sarchauhan.dev",
-      "pypi": "https://pypi.org/project/symphony-code/",
-      "github": "https://github.com/Sarthakischauhan/symphony",
-      "desc": "An open-source coding agent for your terminal, browser, and ACP editors—any model, approvals, subagents, and a reusable Python harness."
     }
   ],
   "sdks": [
